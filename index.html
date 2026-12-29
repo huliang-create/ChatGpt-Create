@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掌控板编程天地 · 学期备课</title><style>*{box-sizing:border-box}body{margin:3vw auto;width:94%;max-width:1050px;font:16px system-ui;background:#f4f6f9;color:#183141}button{cursor:pointer;border:none}#viewPanel{background:#f4f6f9;min-height:100vh;color:#192e40}
+#viewPanel .topbar{background:white;border-bottom:1px solid #dde5ec;box-shadow:none}
+#viewPanel .topbar .t1{color:#183141;font-size:18px}
+#viewPanel .wrap{max-width:1380px;gap:24px;padding:20px}
+#sidenav{width:186px;max-height:calc(100vh - 100px);overflow:auto;box-shadow:none;border:1px solid #e2e8ee}
+#sidenav small{display:block;color:#627486;margin:12px 14px 5px}
+#sidenav button{padding:9px 14px;border-radius:7px}
+#sidenav button.on,#sidenav button:hover{background:#e1f3ef;color:#086457}
+#viewPanel .panel,.plan{background:white;border:1px solid #dee6ec;border-radius:14px;box-shadow:none;padding:22px}
+#viewPanel .btn-b,.plan a{background:#086e60;color:white;border-radius:8px}
+.plan h2{font-size:24px;margin:8px 0 16px}
+.plan small,.plan p{color:#576d7c;line-height:1.7}
+.plan button,.plan a{padding:11px 14px;font-size:14px;display:inline-block;text-decoration:none;margin:4px 3px 4px 0}
+.plan button{color:#145f59;background:#edf6f4;border-radius:8px}
+.plan button:hover{background:#d4eee7}
+#lessonList{display:grid;gap:4px;margin-top:14px}
+#lessonList button{margin:0;display:flex;text-align:left;align-items:center;background:#fff;color:#223950;gap:14px;padding:12px}
+#lessonList span{color:#6c8297;font:14px monospace}
+#lessonList button[aria-pressed=true]{background:#123c42;color:white}
+#lessonList button[aria-pressed=true] span{color:#8de5cc}
+#lessonList button:hover{outline:1px solid #0b8778}
+#planning{display:grid;grid-template-columns:minmax(215px,34%) 1fr;gap:18px;align-items:start}
+#lessonBody{position:sticky;top:88px}
+#lessonBody article{display:grid;grid-template-columns:78px 1fr;border-top:1px solid #e3ebee;padding:16px 0;line-height:1.7;font-size:15px}
+#lessonBody strong{color:#097165}
+@media(max-width:860px){#sidenav{width:100%;flex-wrap:nowrap;overflow:auto}#sidenav section{display:flex}#sidenav small{display:none}#sidenav button{white-space:nowrap;width:auto}#viewPanel .wrap{padding:10px;gap:12px}}
+@media(max-width:680px){#planning{display:flex;flex-direction:column}#planning .plan{width:100%}#lessonList{max-height:165px;overflow:auto}#lessonBody{position:static}}
+[data-go]{display:none}</style><h1>学期备课</h1><div class="tabpage on" id="tab-course">
+<div id="planning">
+<div class="plan"><small>六年级　/　17 课时</small><h2>过程与控制</h2><div id="lessonList"></div></div>
+<div class="plan" id="lessonBody">
+<small id="lessonNo"></small><h2 id="lessonName"></h2>
+<svg width="100%" height="76" viewBox="0 0 408 76" role="img" aria-label="输入、计算、输出"><rect width="408" height="76" rx="10" fill="#eef6f5"/><path d="M103 38h48l-6 -5m6 5-6 5M257 38h48l-6 -5m6 5-6 5" stroke="#147768" fill="none" stroke-width="2"/><g fill="#14675a" text-anchor="middle" font-size="16"><text x="59" y="44">输入</text><text x="204" y="44">计算</text><text x="350" y="44">输出</text></g></svg>
+<p>40 分钟　·　每组 1–2 人　·　每组一块掌控板</p>
+<div aria-live="polite" id="lessonSteps"></div>
+<a href="lab.html"  id="tryLab">进入小夜灯实验 →</a>
+<button type="button" data-go="groups">查看分组</button><button type="button" data-go="tasks">管理任务</button><button type="button" data-go="community">查看作品</button>
+</div></div></div>
+<script>
+(function(){
+var lessons=[
+['说清小夜灯的规则','灯什么时候该亮？','各自用一句话描述输入、判断和两种结果。','比较两人的说法，测试比界线小、相等和大的读数。','换成声音提醒器，各自说出规则。'],
+['用流程图检查算法','两条判断路线最终去哪儿？','画出小夜灯的判断分支和返回箭头。','一人沿图模拟，一人读出亮暗交替的数据。','指出漏掉循环会发生什么。'],
+['按键与计数','按住按键就算很多次吗？','分别预测按下、保持、松开的结果。','轮流测试短按和长按，记录计数变化。','解释一次按下如何只记一次。'],
+['拆解智能教室','教室里有哪些独立工作的小系统？','画出照明和提醒模块的边界。','互换图纸，指出各模块的输入、计算和输出。','说明替换一个模块会影响什么。'],
+['观察传感器','按键和光线的读数有什么不同？','预测遮住传感器后读数的变化。','记录明处、暗处与按键的多次读数。','举例区分开关量和连续量。'],
+['找到合适的阈值','换到窗边，原来的规则还管用吗？','选择两种环境，估计分界值。','分别测量，调整参数并检验边界情况。','用数据解释阈值的选择。'],
+['组合条件','怎样只在天暗而且允许时亮灯？','列出两个条件的四种组合。','交换操控，逐项测试并换用“或”比较。','解释哪两种情况结果改变了。'],
+['看懂关键代码','怎样让灯亮得更久？','圈出 mPython 示例中控制时间的语句。','各改一个参数，比较预测和实测。','说清修改的是条件还是输出。'],
+['寻找反馈','灯亮了会改变下一次读数吗？','画出光线从灯到传感器的路径。','比较遮挡和不遮挡时的测量，必要时用模拟数据。','说明系统有没有形成反馈。'],
+['让亮度稳定','灯为什么在临界处闪烁？','预测一组上下波动的读数。','比较一个阈值与两个阈值时的开关次数。','用记录说明哪种方案更稳定。'],
+['测试与排错','AI 写的程序一定对吗？','先写出三个能检验程序的输入。','找出判断方向错误的地方，修复后复测。','展示一个能证明原程序有错的例子。'],
+['比较算法效率','三个按键依次检查，顺序有影响吗？','列出最常按的键，预测比较次数。','对同一串按键比较两种分支顺序的判断总次数。','说明换一组输入后结论是否改变。'],
+['放学系统设计','怎样避免重复发送？','各画一次正常和重复操作的流程。','用本地显示模拟状态变化，交换方案评议。','说明谁有权复位。'],
+['放学系统原型','系统需要记住什么？','确定按键、状态和屏幕提示。','只用虚拟班级本地模拟，测试重复按键与复位。','解释一段关键判断。'],
+['异常与安全','如果断网或误按怎么办？','列出一个风险和保护办法。','模拟未确认和发送失败，不接入真实系统。','说明为什么不能直接显示发送成功。'],
+['自主创作','校园里还有什么问题值得解决？','独立提出需求，再选定小组方案。','分工制作原型，交换测试并做一次修改。','提交修改前后的证据。'],
+['展示与迁移','换一个场景还能用吗？','每人准备一条设计理由。','小组互测，换一个输入设备重新描述规则。','个人讲解，教师依据两个场景确认能力。']
+];
+var list=document.getElementById('lessonList');
+lessons.forEach(function(row,i){
+var b=document.createElement('button'),n=String(i+1).padStart(2,'0');
+b.innerHTML='<span>'+n+'</span>'+row[0];
+b.onclick=function(){
+Array.from(list.children).forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+document.getElementById('lessonNo').textContent='第 '+n+' 课　/　'+(i<3?'算法回顾':i<8?'系统与模块':i<12?'验证与优化':'综合实践');
+document.getElementById('lessonName').textContent=row[0];
+document.getElementById('lessonSteps').innerHTML=['5 分钟','8 分钟','20 分钟','7 分钟'].map(function(t,j){return '<article><strong>'+t+'</strong>'+row[j+1]+(j===2?' 10 分钟后交换操作。':'')+'</article>'}).join('');
+document.getElementById('tryLab').style.display=i?'none':'inline-block';
+};
+list.appendChild(b);
+});
+list.firstChild.click();
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){document.querySelector('#sidenav [data-tab="'+b.dataset.go+'"]').click();window.scrollTo(0,0)}});
+})();
+</script>
+</html>

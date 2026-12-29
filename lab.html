@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自动小夜灯 · 算法闯关</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#132f38;font:16px/1.6 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:5vw 24px}header,footer{display:flex;align-items:center;justify-content:space-between;color:#416269}h1{font-size:clamp(26px,4vw,38px);margin:25px 0}section{display:grid;grid-template-columns:1fr 1fr;border-radius:24px;overflow:hidden;background:white;box-shadow:0 16px 50px #153c4310}article{padding:clamp(20px,3.3vw,42px);min-width:0}aside{background:#10373e;color:#dcf3ef;padding:28px;display:flex;flex-direction:column;justify-content:center}canvas{width:100%;aspect-ratio:4/3}h2{font-size:22px}a{color:inherit}textarea,button,select{font:inherit;max-width:100%;border:1px solid #bccdcc;border-radius:10px;background:white;padding:10px;color:inherit}textarea{width:100%;min-height:122px;resize:vertical}button{cursor:pointer;padding:10px 19px}button.primary{background:#096b5d;color:white;border:none}input{width:100%;accent-color:#1fb599;min-height:34px}small{color:#097062}footer{margin-top:22px}#msg{color:#95510e;margin:10px 0}label{display:block;margin:14px 0}select{margin-left:14px}#draft{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;color:#43656b}details{margin:12px 0}@media(max-width:740px){section{display:flex;flex-direction:column}aside{padding:14px 22px}canvas{width:220px;max-width:100%;margin:auto}}
+</style>
+<main><header><b>掌控板编程天地　/　算法闯关</b><a href="./" id="back">返回课程</a></header>
+<h1>让小夜灯在天暗时亮起</h1>
+<section><aside><canvas width="800" height="600" aria-label="模拟掌控板的三盏灯"></canvas>
+<div id="reading" aria-live="polite"></div><input aria-label="模拟光线" type="range" min="0" max="400" value="200" disabled></aside>
+<article><small id="step"></small><div id="task"></div><div role="status" id="msg"></div><footer><button id="prev">上一步</button><button id="next" class="primary">下一步</button></footer></article></section></main>
+<script>
+const el=id=>document.getElementById(id),slider=document.querySelector('input'),ctx=document.querySelector('canvas').getContext('2d');
+let stage=0,rule='',choices=['','',''],transfer='';
+if(location.protocol==='file:')el('back').hidden=true;
+function draw(){
+ const v=Number(slider.value),active=stage>=2,on=active&&v<200;
+ ctx.clearRect(0,0,800,600);
+ ctx.fillStyle='#163038';ctx.strokeStyle='#527982';ctx.lineWidth=4;
+ ctx.beginPath();ctx.roundRect(70,68,660,464,62);ctx.fill();ctx.stroke();
+ for(let x of [234,400,566]){
+ if(on){let g=ctx.createRadialGradient(x,160,15,x,160,118);g.addColorStop(0,'#ffce61bc');g.addColorStop(1,'#ffce6100');ctx.fillStyle=g;ctx.fillRect(x-118,42,236,236)}
+ ctx.beginPath();ctx.arc(x,160,26,0,7);ctx.fillStyle=on?'#fff1b1':'#45616a';ctx.fill();ctx.stroke()}
+ ctx.fillStyle='#081f28';ctx.fillRect(242,241,316,166);
+ ctx.textAlign='center';ctx.fillStyle='#c5f7e5';ctx.font='52px monospace';ctx.fillText(active?String(v):'?',400,342);
+ for(let x of [156,644]){ctx.beginPath();ctx.arc(x,325,36,0,7);ctx.stroke();ctx.font='30px monospace';ctx.fillText(x===156?'A':'B',x,336)}
+ for(let x=150;x<=650;x+=100){ctx.fillStyle='#d7b472';ctx.fillRect(x-20,472,40,58)}
+ el('reading').textContent=active?'模拟光线 '+v+'　/　'+(on?'亮灯':'关灯'):'光线读数越小，环境越暗';
+ slider.disabled=!active;
+}
+slider.oninput=draw;
+function render(){
+ el('msg').textContent='';el('step').textContent=['01　写规则','02　猜结果','03　动手验证','04　换个场景','练习记录'][stage];
+ el('prev').hidden=!stage;el('next').textContent=['下一步','验证预测','换个场景','查看记录','重新练习'][stage];
+ const t=el('task');
+ if(stage===0){
+ t.innerHTML='<h2>怎样让掌控板自己开灯和关灯？</h2><label for="rule">用自己的话写给掌控板听。</label><textarea maxlength="500" id="rule"></textarea><details><summary>给我一点提示</summary>先检测什么？什么时候亮？其他时候呢？只检测一次够吗？</details>';
+ el('rule').value=rule;el('rule').oninput=e=>rule=e.target.value;
+ }else if(stage===1){
+ t.innerHTML='<h2>试试这条规则</h2>不断检测光线。读数小于 200 就亮灯，否则关灯。'+[199,200,201].map((v,i)=>'<label>光线读数 '+v+'<select><option value="">请选择</option><option>亮灯</option><option>关灯</option></select></label>').join('');
+ t.querySelectorAll('select').forEach((s,i)=>{s.value=choices[i];s.onchange=()=>choices[i]=s.value});
+ }else if(stage===2){
+ slider.value=200;t.innerHTML='<h2>拖动滑块，检查预测</h2>'+[199,200,201].map((v,i)=>'<p><button>'+v+'</button>　预测 '+choices[i]+'　实际 '+(v<200?'亮灯':'关灯')+'</p>').join('')+'读数正好是 200，算小于 200 吗？';
+ t.querySelectorAll('button').forEach(b=>b.onclick=()=>{slider.value=b.textContent;draw()});
+ }else if(stage===3){
+ t.innerHTML='<h2>换做教室声音提醒器呢？</h2><label for="transfer">声音越大，读数越大。请写出新的亮灯和关灯规则。</label><textarea maxlength="500" id="transfer"></textarea>';
+ el('transfer').value=transfer;el('transfer').oninput=e=>transfer=e.target.value;
+ }else{
+ t.innerHTML='<h2>向同伴解释两条规则</h2><div id="draft"></div><p>请老师听听你的解释。记录只在本页保留。</p>';
+ el('draft').textContent='小夜灯\n'+rule+'\n\n预测（199 / 200 / 201）\n'+choices.join(' / ')+'\n\n声音提醒器\n'+transfer;
+ }
+ draw();
+}
+el('next').onclick=()=>{
+ if((stage===0&&!rule.trim())||(stage===3&&!transfer.trim()))return el('msg').textContent='先写下你的想法。';
+ if(stage===1&&choices.includes(''))return el('msg').textContent='还有读数没选，猜错了也可以试。';
+ if(stage===4){if(!confirm('清除本次记录并重新开始？'))return;rule=transfer='';choices=['','',''];stage=-1}
+ stage++;render()
+};
+el('prev').onclick=()=>{stage--;render()};render();
+</script></html>
