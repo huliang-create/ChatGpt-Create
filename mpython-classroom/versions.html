@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>版本博物馆 · 掌控AI编程平台</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f6f4f0; color:#333; padding:24px 16px 60px; }
+.wrap { max-width:980px; margin:0 auto; }
+.head { text-align:center; margin-bottom:22px; }
+.head img { width:64px; height:64px; border-radius:16px; object-fit:contain; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:10px; }
+.head h1 { font-size:28px; color:#2c3e50; letter-spacing:2px; }
+.head p { color:#999; font-size:14px; margin-top:6px; }
+.topbtns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 20px; }
+.topbtns a { padding:8px 16px; border-radius:10px; font-size:13px; text-decoration:none; background:#fff; color:#f08c1e; border:1px solid #fbd9a8; }
+.topbtns a.pri { background:#f08c1e; color:#fff; border-color:#f08c1e; }
+.filters { background:#fff; border-radius:16px; padding:14px 16px; box-shadow:0 2px 10px rgba(0,0,0,.04); margin-bottom:20px; }
+.frow { display:flex; align-items:flex-start; gap:8px; padding:5px 0; }
+.frow b { font-size:12px; color:#aaa; min-width:52px; padding-top:5px; font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+.chip { padding:4px 11px; border-radius:20px; background:#f3f1ec; color:#777; font-size:12px; cursor:pointer; user-select:none; border:1px solid transparent; transition:.15s; }
+.chip:hover { background:#fdf0de; color:#e07f10; }
+.chip.on { background:#f08c1e; color:#fff; }
+.count { color:#bbb; font-size:12px; padding:4px 2px 10px; }
+.ver { background:#fff; border-radius:16px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,.04); margin-bottom:14px; }
+.vtop { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:2px; }
+.tag { display:inline-block; padding:2px 12px; border-radius:20px; font-size:13px; font-weight:700; color:#fff; letter-spacing:.5px; }
+.tag.v1 { background:#8fa8b8; } .tag.v2 { background:#6c8fa8; } .tag.v3 { background:#5f8fbf; }
+.tag.v4 { background:#f08c1e; } .tag.new { background:#e05252; }
+.ver h2 { font-size:19px; color:#2c3e50; margin:6px 0 4px; }
+.date { color:#bbb; font-size:13px; margin-bottom:10px; }
+.cats { margin-bottom:8px; }
+.cats span { display:inline-block; font-size:11px; padding:2px 8px; border-radius:6px; background:#eef4fa; color:#6c8fa8; margin-right:5px; margin-bottom:4px; }
+.ver ul { list-style:none; }
+.ver li { color:#666; font-size:14px; line-height:1.85; padding-left:18px; position:relative; }
+.ver li::before { content:'·'; color:#f08c1e; font-weight:bold; font-size:18px; position:absolute; left:4px; top:-2px; }
+.ver li em { font-style:normal; color:#2c3e50; font-weight:600; }
+.links { margin-top:10px; }
+.links a { display:inline-block; padding:6px 14px; border-radius:8px; font-size:12px; background:#fdf0de; color:#e07f10; text-decoration:none; margin:4px 6px 0 0; }
+.empty { text-align:center; color:#bbb; padding:40px 0; font-size:14px; }
+.foot { text-align:center; color:#c9c4bc; font-size:12px; margin-top:26px; line-height:1.9; }
+@media (max-width:600px){
+  body { padding:14px 10px 40px; }
+  .head h1 { font-size:22px; }
+  .ver { padding:14px; }
+  .frow { flex-direction:column; gap:4px; }
+  .frow b { padding-top:0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img src="assets/classroom.svg" alt="校徽" onerror="this.style.display='none'">
+    <h1>版本博物馆</h1>
+    <p>掌控AI编程平台 · 每一次迭代都值得被记住</p>
+  </div>
+  <div class="topbtns">
+    <a class="pri" href="掌控板编程客户端_v4.4.exe" download>💻 下载桌面客户端（32KB）</a>
+    <a href="workbench.html">返回工作台</a>
+    <a href="index.html">登录页</a>
+    <a href="admin.html">管理后台</a>
+  </div>
+
+  <div class="filters">
+    <div class="frow"><b>版本</b><div class="chips" id="fVer"></div></div>
+    <div class="frow"><b>分类</b><div class="chips" id="fCat"></div></div>
+  </div>
+  <div class="count" id="cnt"></div>
+  <div id="list"></div>
+
+  <div class="foot">信息科技课堂 · 掌控AI编程平台<br>存档页面见 archive/ 目录</div>
+</div>
+<script>
+var VERS = [
+{v:'4.7', date:'2026-12-22', title:'后台代进学生空间 · 老师分组与权限卡 · 奖励积分 · 测试用虚拟班', cats:['账号与权限','小组协作','积分与模型','后台管理'], newTag:true, items:[
+  ['<em>免密进空间</em>：后台「学生管理」每行多一个「🚪 进入空间」，点一下新窗口直接以这个学生身份打开工作台，不用密码',''],
+  ['<em>对话记录显示真实姓名</em>：后台对话管理里显示班级 + 真实姓名，不再显示昵称；搜索也只按姓名和标题',''],
+  ['<em>重置昵称</em>：学生管理每行「重置昵称」，一键把昵称改回真实姓名，并给学生发一条私信告知',''],
+  ['<em>组长只能老师指定</em>：去掉原来的「分组完成推送选组长」和学生的「去选组长」；组长在后台指定，名单里 👑 排最前',''],
+  ['<em>小组号与改名</em>：每组按先后自动编号「第1组 · 组名」（不写名字就是「第N组」）；学生在小组空间和分组页都不能改组名，只有后台能改（留空恢复默认名）',''],
+  ['<em>分组管理改版</em>：还没分组的同学排在最上面，点名字就能选组或新建组；小组用卡片显示，点卡片弹窗里改组名、定组长、移成员、加人、调积分、解散',''],
+  ['<em>二次确认</em>：改积分、设组长、移人、解散、整班统一积分、发奖励、发卡等操作都先弹确认框',''],
+  ['<em>小组积分</em>：可设「默认小组积分」（以后新建的小组按它发分），可对整班所有小组统设为 / 统一增加，也可在卡片里单独调',''],
+  ['<em>奖励积分</em>：新增「🎁 奖励积分」，班级 / 小组 / 个人三种都能多选，选好数量与原因一键发放，并发消息通知学生（同一学生只加一次）',''],
+  ['<em>权限卡</em>：AI 生图权限改成发卡——「AI 头像生成卡」「AI 作品封面生成卡（作品图片就是封面）」「AI 个性化工作台卡（花纹卡）」，每种按张发，每生成一张扣 1 张，扣完找老师领',''],
+  ['<em>测试页用虚拟班</em>：测试页（/test/）单独一套数据，自带「虚拟班」6 名虚拟学生，和正式的班级数据互不影响，可以放心试','']
+]},
+{v:'4.6', date:'2026-12-22', title:'积分明细 · 学生可查每一笔积分来源与消耗', cats:['积分与模型','账号与权限'], items:[
+  ['<em>积分可点</em>：工作台右上角「积分 12 ▾」、个人中心的「我的积分」点开就是明细',''],
+  ['<em>来源与消耗</em>：每一笔加减都记一条——对话提问、求助提示、生成流程 / 生成代码 / 调整代码、老师加减分、作品被点赞 / 收藏 / 评优、退回，带时间与变动后余额',''],
+  ['<em>汇总与筛选</em>：顶部看当前积分 / 一共获得 / 一共用掉，可按「全部 / 来源 + / 消耗 −」筛选',''],
+  ['<em>说明</em>：v4.6 之前的余额没有历史流水，从这一版起每一笔都有记录','']
+]},
+{v:'4.5', date:'2026-12-22', title:'个人空间可仿真 · 头像更丰富 · 消息升级（搜索 / 已发 / 附带任务）· 测试页面', cats:['编程与仿真','消息与通知','任务与评价','账号与权限','后台管理'], items:[
+  ['<em>个人空间</em>：点开自己的项目，跟社区一样能看流程、看代码、运行仿真、连接掌控板、下载代码',''],
+  ['<em>头像</em>：头像库从 16 个扩到 32 个；老师另有 5 个专属头像（🧑‍🏫 👩‍🏫 👨‍🏫 🎓 📖），个人中心和「编辑外观」都能选',''],
+  ['<em>老师消息入口</em>：只保留右上角「💬 消息」一个按钮，点开弹窗看信息列表 / 我发出的，可直接同意或不同意申请，不再跳转后台',''],
+  ['<em>发消息搜索</em>：个人消息可按班级筛选并搜姓名 / 昵称；小组消息可按班级筛选并搜小组名或组员',''],
+  ['<em>实时消息</em>：老师端和学生端每 5 秒自动检查新消息，新消息马上显示红点，强提醒立即弹窗，弱提醒有小提示',''],
+  ['<em>我发出的消息</em>：后台可查看已发出的全部消息，按班级 / 小组 / 个人筛选，带已读人数，可删除撤回',''],
+  ['<em>输入框</em>：发消息的输入框加大到 6 行、字号加大，学生端消息详情更清楚',''],
+  ['<em>附带任务</em>：发消息时可选任务库里的任务一起发出（学生点「去完成」）；也可新建任务只存进任务库（暂不发布）；还能单独把任务推送到学生编程界面',''],
+  ['<em>任务库</em>：任务管理里新增「只存任务库（暂不发布）」，列表标出「任务库·未发布」徽章',''],
+  ['<em>测试页面</em>：后台侧栏「🧪 测试页面」进入 /test/ 开头的同套页面（功能完全一样，链接不同），开发时先在测试页验证，学生用的正式页不受影响','']
+]},
+{v:'1.0', date:'2026-12-07 上线', title:'自然语言编程工具', cats:['编程与仿真','数据与稳定'], items:[
+  ['用自然语言描述创意，AI 生成掌控板 MicroPython 代码',''],
+  ['串口连接真板，一键刷入 / 运行 / 停止',''],
+  ['代码可复制、可下载 main.py',''],
+  ['桌面 exe 壳同步开发（v2.5 ~ v2.7）','']
+]},
+{v:'2.0', date:'2026-12-08 ~ 12-16 多轮迭代', title:'账号系统与班级化管理', cats:['账号与权限','后台管理','积分与模型','小组协作'], items:[
+  ['学生账号体系：选班级 + 姓名 + 密码登录，初始密码自助修改',''],
+  ['班级管理：批量导入 / AI 整理名单 / 手动添加',''],
+  ['积分体系：个人积分 + 小组积分分离，批量配置',''],
+  ['作品上墙、任务栏、小组空间（组队 / 组长 / 小组作品区）',''],
+  ['管理后台：模型配置、界面自定义（站名 / 副标题 / 校徽）','']
+], links:[['打开登录页','archive/v31/index.html'],['打开工作台','archive/v31/workbench.html'],['打开编程页','archive/v31/preview.html'],['打开管理后台','archive/v31/admin.html']]},
+{v:'3.0', date:'2026-12-16 起', title:'对话式创意引导 + 板载仿真器', cats:['编程与仿真','账号与权限'], items:[
+  ['DeepSeek 风对话主页：AI 引导学生完善创意，多轮连续对话',''],
+  ['右侧活动区：流程 / 代码 / 运行 三环节自由切换',''],
+  ['掌控板仿真器：按键、触摸键、光线、麦克风可交互，OLED 与 RGB 灯真实呈现',''],
+  ['访客账号体系：一键创建与重置，入口开关由后台控制',''],
+  ['对话轮数可按生限制，后台有对话记录与消耗统计','']
+]},
+{v:'3.1', date:'2026-12-16', title:'三步链路内测版', cats:['编程与仿真'], items:[
+  ['对话主页配色定型，流程 → 代码 → 运行 三环节打通',''],
+  ['先出可编辑「系统运行流程」，再一键生成 MicroPython 代码','']
+]},
+{v:'3.2', date:'2026-12-17 上线', title:'积分计费 + 任务引导 + 自举种子', cats:['积分与模型','任务与评价','数据与稳定','账号与权限'], items:[
+  ['积分计费：对话 1 分 / 整理流程 0.5 / 生成代码 2 / 调整 0.5，后台可改；先查余额、成功后扣',''],
+  ['任务引导：把老师最新任务注入对话，AI 自然往任务上引（界面不出现"任务引导"字眼）',''],
+  ['流程与代码均可编辑，输入框让 AI 继续调整程序',''],
+  ['串口刷真板；访客账号有效期（到期拒登、可续期或永久）',''],
+  ['seed 自举 + 快照/恢复接口：实例重建不丢数据',''],
+  ['178 名学生名单导入完成','']
+]},
+{v:'3.2.2', date:'2026-12-18', title:'仿真器全量显示改造', cats:['编程与仿真','数据与稳定'], items:[
+  ['修根因 bug：new Function 单数组问题导致的 oled 未定义，程序现在都能跑',''],
+  ['OLED 字符格模型：汉字占 2 格、ASCII 占 1 格，定位准确',''],
+  ['WiFi 假设密码正确直接联网，urequests 走代理可用',''],
+  ['加速度姿态下拉、蜂鸣器真响',''],
+  ['转换器补齐：% 格式化、f-string、中文标识符等','']
+]},
+{v:'3.3', date:'2026-12-20 上线', title:'放学系统对接 + 对话评分', cats:['任务与评价','编程与仿真','积分与模型','消息与通知'], items:[
+  ['放学系统任务对接：后台配地址 / SSID / 密码，直拉 24 个班数据',''],
+  ['对话机制改造：50 轮上限 + 轮数申请审批、求助消耗 2 分、选项按钮',''],
+  ['S / A / B / C 四级评分（AI 打 + 老师可改）',''],
+  ['统一黑底终端：报错红、提示绿，报错可免费一键修','']
+]},
+{v:'3.5', date:'2026-12-20 上线', title:'任务分型 + 编程社区', cats:['任务与评价','社区与作品','后台管理','账号与权限','积分与模型'], items:[
+  ['任务分个人 / 小组两类：小组任务全组交一份',''],
+  ['AI 整理任务要求；任务可设截止日期与时间',''],
+  ['「编程社区」三分类：自由创作 / 小组任务 / 访客',''],
+  ['发布弹窗：AI 封面（seedream）、敏感词检测、点赞',''],
+  ['后台新增「对话管理」，评分标准 / 轮数 / 默认积分各归其位，学生可禁用',''],
+  ['游客通道开关 + 口令；文字模型 / 图片模型分开配置','']
+]},
+{v:'3.6', date:'2026-12-20 上线', title:'模型与积分配置', cats:['积分与模型','后台管理','账号与权限'], items:[
+  ['图片 / 文字模型都改服务商下拉：火山方舟 · 阿里百炼 · 硅基流动 · 自定义，接口地址自动带出',''],
+  ['内容安全升级为 AI 语义检测（可开关）',''],
+  ['学生默认积分搬到「模型与积分配置」，支持统一减少',''],
+  ['「访客通道」简化为一个大开关；新增「系统设置」（改密码 + 数据备份）','']
+]},
+{v:'3.7', date:'2026-12-20 上线', title:'豆包图片模型重绑', cats:['积分与模型','社区与作品'], items:[
+  ['默认模型改为 doubao-seedream-5-0-flash-260915，size 按模型自适应',''],
+  ['测试失败自动按候选顺序换模型，出图即自动保存绑定，旧配置自动迁移','']
+]},
+{v:'3.8', date:'2026-12-20 上线', title:'模型配置合一 + 按钮无反馈修复', cats:['后台管理','积分与模型'], items:[
+  ['修根因：裁剪弹窗 DOM 排在 script 之后，导致整个脚本中断、全页按钮无反应',''],
+  ['文字 / 图片模型合并为一个「模型配置」面板，下拉切换，共用测试与保存按钮 + toast 反馈','']
+]},
+{v:'3.9', date:'2026-12-21 上线', title:'后台管理系统手机适配', cats:['移动适配','后台管理'], items:[
+  ['760px 媒体查询：导航横向滑动、输入 16px 防缩放、按钮加大',''],
+  ['定宽内联改 100%、表格横向滚动、裁剪弹窗适配手机','']
+]},
+{v:'4.0', date:'2026-12-21 上线', title:'学生端手机适配', cats:['移动适配','编程与仿真'], items:[
+  ['820px 断点：对话记录改抽屉，流程 / 代码 / 运行改全屏面板，生成后自动弹出',''],
+  ['输入 16px 防缩放；保存作品弹窗全宽','']
+]},
+{v:'4.1', date:'2026-12-21', title:'数据云端镜像持久化', cats:['数据与稳定'], items:[
+  ['新增 cloudsync.js：数据目录实时镜像到对象存储，启动自动恢复、写盘即上传、退出前刷盘',''],
+  ['部署实例数改为 1，实测重启后积分与作品不再回滚',''],
+  ['后台新增云端同步面板与 /api/admin/cloud 接口','']
+]},
+{v:'4.2', date:'2026-12-22 上线', title:'教师账号 + 社区改版', cats:['账号与权限','社区与作品','编程与仿真','后台管理'], items:[
+  ['教师账号登录：下拉选名字 + 首次改密；班级管理支持增删（连带学生）',''],
+  ['社区改竖版卡片 + 搜索 + 悬停 + 弹窗（流程 / 代码 / 运行 / 下载 / 点赞 / 收藏 / 评论 / 评优置顶）',''],
+  ['编程界面：扣分前确认弹窗、共用空态框、黑底绿注释真实行号、清空程序、轮数与提示次数显示','']
+]},
+{v:'4.3', date:'2026-12-22 上线', title:'信息中心与社区修复', cats:['消息与通知','社区与作品','后台管理','编程与仿真'], items:[
+  ['修 nextId 数组 bug（社区点自己作品却打开别人的）+ 历史作品 id 修复',''],
+  ['敏感词改为只记录不拦截，汇总进「信息中心」（敏感词 / 学生留言 / 借用申请 三类筛选）',''],
+  ['学生「有话对老师说」、借掌控板申请（名额满也发老师）；学生可禁言',''],
+  ['社区筛选与版本号；保存作品先问是否发布、重复问是否更新',''],
+  ['仿真提示条，WiFi 连不上有提示','']
+]},
+{v:'4.4', date:'2026-12-22', title:'信息列表 + 游客 + 消息 + 课堂任务 + 分组 + 改编 + 激励 + 客户端', cats:['消息与通知','账号与权限','任务与评价','社区与作品','小组协作','积分与模型','后台管理','移动适配','数据与稳定'], items:[
+  ['<em>信息列表</em>：教师 / 学生各有一个，小卡片 + 可下滑 + 名字 + 类型 + 内容（超长省略），点击进对应后台板块',''],
+  ['<em>游客</em>：全站「访客」改「游客」；删除访客班；游客只需口令，登录页有入口，后台「游客管理」开关',''],
+  ['<em>消息</em>：老师可发班级 / 小组 / 个人消息，可选强提醒或普通提醒，未读数量在图标显示；信息中心新增「解除轮数申请」可一键同意',''],
+  ['<em>后台直达</em>：教师从工作台进后台免密、可返回；学生进不去；直接开 admin 子页仍需密码；登录页可返回',''],
+  ['<em>外观自定义</em>：换背景、AI 生成花纹、AI 头像、作品图片；权限按个人 / 小组 / 班级多选在「模型与积分配置」开启，没开不显示按钮',''],
+  ['<em>后台排序</em>：侧栏板块可拖动调整顺序',''],
+  ['<em>教师显示</em>：名字后不加"老师"、括号只留"教师"、去掉图标与黄字',''],
+  ['<em>昵称</em>：AI 敏感词检测、限 6 字；头像 AI 生成固定风格与尺寸，社区卡片显示头像',''],
+  ['<em>发布作品</em>：封面可选表情图标，AI 封面固定长宽；强制选择「是否允许他人改编」',''],
+  ['<em>课堂任务</em>：原「学习任务」改名；分班级（个人）/ 小组两类，发布可选必做 / 选做；必做设截止时间，到点自动解除、老师可提前结束、可补做、可导出 CSV；必做期间编程界面强制「现在为任务时间」',''],
+  ['<em>作品评级</em>：S / A / B / C 手动评级与清除，评级标准入口在后台',''],
+  ['<em>小组分组</em>：开启后学生端消息提示；学生点别人名字自己自动编入，一人即可组队；后台可拖动调整成员，点「完成」推送选组长 → 小组空间显示组员、组长置顶带标记',''],
+  ['<em>仿真</em>：个人空间分享到小组空间的程序也能仿真运行',''],
+  ['<em>改编</em>：打开别人作品可「改编」跳转编辑，再发布提示「改编自 谁谁谁」',''],
+  ['<em>社区激励</em>：点赞 +1、收藏 +2、被评优秀 +10 积分，标准可改（模型与积分配置）',''],
+  ['<em>桌面客户端</em>：下载 exe（32KB 单文件，学校元素图标），双击即用 Edge 应用窗口打开平台',''],
+  ['<em>版本博物馆</em>：本页，按版本与分类筛选，v1.0 → v4.4 全部子版本可见','']
+]}
+];
+var CATS = ['编程与仿真','任务与评价','社区与作品','小组协作','积分与模型','后台管理','移动适配','数据与稳定','账号与权限','消息与通知'];
+var curV = '', curC = '';
+function el(id){ return document.getElementById(id); }
+function buildFilters(){
+  var fv = el('fVer'), fc = el('fCat');
+  var h = '<span class="chip' + (curV === '' ? ' on' : '') + '" data-v="">全部版本</span>';
+  for (var i = 0; i < VERS.length; i++){
+    var v = VERS[i].v;
+    h += '<span class="chip' + (curV === v ? ' on' : '') + '" data-v="' + v + '">v' + v + '</span>';
+  }
+  fv.innerHTML = h;
+  var h2 = '<span class="chip' + (curC === '' ? ' on' : '') + '" data-c="">全部分类</span>';
+  for (var j = 0; j < CATS.length; j++){
+    h2 += '<span class="chip' + (curC === CATS[j] ? ' on' : '') + '" data-c="' + CATS[j] + '">' + CATS[j] + '</span>';
+  }
+  fc.innerHTML = h2;
+  fv.onclick = function(e){ var t = e.target; if (!t.dataset || t.dataset.v === undefined) return; curV = t.dataset.v; buildFilters(); render(); };
+  fc.onclick = function(e){ var t = e.target; if (!t.dataset || t.dataset.c === undefined) return; curC = t.dataset.c; buildFilters(); render(); };
+}
+function render(){
+  var out = '', n = 0, shown = 0;
+  for (var i = VERS.length - 1; i >= 0; i--){
+    var x = VERS[i];
+    if (curV && x.v !== curV) continue;
+    if (curC && x.cats.indexOf(curC) < 0) continue;
+    var items = x.items;
+    if (curC){ items = items.filter(function(it){ return it[0].indexOf('<em>') >= 0 || true; }); }
+    shown++;
+    var cls = x.v.charAt(0) === '4' ? 'v4' : (x.v.charAt(0) === '3' ? 'v3' : (x.v.charAt(0) === '2' ? 'v2' : 'v1'));
+    out += '<div class="ver"><div class="vtop"><span class="tag ' + cls + '">v' + x.v + '</span>' + (x.newTag ? '<span class="tag new">最新</span>' : '') + '</div>';
+    out += '<h2>' + x.title + '</h2><div class="date">' + x.date + '</div>';
+    out += '<div class="cats">';
+    for (var c = 0; c < x.cats.length; c++) out += '<span>' + x.cats[c] + '</span>';
+    out += '</div><ul>';
+    for (var k = 0; k < items.length; k++){
+      n++;
+      out += '<li>' + items[k][0] + (items[k][1] ? ' ' + items[k][1] : '') + '</li>';
+    }
+    out += '</ul>';
+    if (x.links && !curV && !curC){
+      out += '<div class="links">';
+      for (var m = 0; m < x.links.length; m++) out += '<a href="' + x.links[m][1] + '" target="_blank">' + x.links[m][0] + '</a>';
+      out += '</div>';
+    }
+    out += '</div>';
+  }
+  el('list').innerHTML = out || '<div class="empty">没有符合条件的版本</div>';
+  el('cnt').textContent = '共 ' + shown + ' 个版本 · ' + n + ' 条改动记录';
+}
+buildFilters();
+render();
+</script>
+</body>
+</html>

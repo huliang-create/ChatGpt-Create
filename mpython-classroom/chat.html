@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌控AI编程平台 · 创意对话</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --line:#e5e7eb; --ink:#111827; --ink2:#6b7280;
+  --org:#4d6bfe; --org-d:#3b5bdb; --org-soft:#eef1ff; --red:#e5484d; --green:#30a46c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#e0cdb2;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 顶栏 ---------- */
+header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hd-left{display:flex;align-items:center;gap:10px;min-width:0}
+.hd-logo{width:34px;height:34px;object-fit:contain;border-radius:8px}
+.hd-name{font-size:17px;font-weight:700;white-space:nowrap}
+.hd-ver{font-size:11px;background:var(--org);color:#fff;border-radius:99px;padding:2px 8px;font-weight:700}
+.hd-right{display:flex;align-items:center;gap:12px}
+.hd-credits{font-size:13px;background:var(--org-soft);border:1px solid #c7d2fe;color:var(--org-d);border-radius:99px;padding:4px 12px;font-weight:700;white-space:nowrap}
+.hd-space{font-size:13px;font-weight:700;color:#fff;background:var(--org);border-radius:99px;padding:6px 14px;text-decoration:none;white-space:nowrap}
+.hd-space:hover{background:var(--org-d)}
+.hd-user{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer;padding:5px 10px;border-radius:10px;white-space:nowrap}
+.hd-user:hover{background:#f6ecdd}
+.hd-quit{font-size:12px;color:var(--ink2);padding:5px 10px;border-radius:10px;border:1px solid var(--line)}
+.hd-quit:hover{color:var(--red);border-color:var(--red)}
+
+/* ---------- v3.2 新增 ---------- */
+.cv-task{margin-top:18px;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;text-align:center}
+.cv-task-tt{font-size:12px;color:var(--ink2)}
+.cv-task-title{font-size:16px;font-weight:700;color:var(--ink);margin-top:2px}
+.cv-task-desc{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.7;white-space:pre-wrap}
+.step-hint{font-size:12px;color:var(--ink2);padding:0 2px 8px}
+.step-hint b{color:var(--org-d)}
+.flow-edit{width:100%;min-height:250px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.9;font-family:inherit;color:var(--ink);background:#fff;outline:none;box-sizing:border-box}
+.flow-edit:focus{border-color:var(--org)}
+.code-edit{width:100%;min-height:280px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.7;font-family:Consolas,Menlo,monospace;color:#1e293b;background:#f8fafc;outline:none;white-space:pre;overflow:auto;box-sizing:border-box}
+.code-edit:focus{border-color:var(--org)}
+.adj-box{display:flex;gap:8px;margin-top:10px}
+.adj-box input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;outline:none;color:var(--ink)}
+.adj-box input:focus{border-color:var(--org)}
+.big-next{display:block;width:100%;margin-top:10px;padding:11px;font-size:14px;font-weight:700;border-radius:12px;background:var(--org);color:#fff;border:none;cursor:pointer;transition:.15s}
+.big-next:hover{background:var(--org-d)}
+.big-next:disabled{opacity:.5;cursor:not-allowed}
+.run-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.run-title{font-size:13px;font-weight:700;color:var(--ink)}
+.btn-xs{font-size:12.5px;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;transition:.15s;margin-left:6px}
+.btn-xs:hover{border-color:var(--org);color:var(--org-d)}
+.btn-xs.on{background:var(--green);border-color:var(--green);color:#fff}
+.btn-xs:disabled{opacity:.5}
+#serialLog{display:none;font-size:11px;color:var(--ink2);background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px;max-height:100px;overflow:auto;line-height:1.6;white-space:pre-wrap;font-family:Consolas,monospace}
+.pc{color:var(--org-d);font-weight:700;font-size:.92em}
+
+/* ---------- 通知条 ---------- */
+#notice{display:none;background:#fff7e8;border-bottom:1px solid #f2ddba;color:#7a5b2f;font-size:13px;padding:7px 40px 7px 16px;position:relative}
+#notice .cls{position:absolute;right:10px;top:6px;color:#b08d5f;font-size:15px}
+
+/* ---------- 主区 ---------- */
+main{display:flex;height:calc(100vh - 56px)}
+main.has-notice{height:calc(100vh - 56px - 34px)}
+
+/* ---------- 左侧栏 ---------- */
+#sidebar{width:258px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+.btn-new{margin:12px;padding:10px;border:1.5px dashed var(--org);color:var(--org-d);border-radius:12px;font-size:14px;font-weight:700;transition:.15s}
+.btn-new:hover{background:var(--org-soft)}
+.side-tt{font-size:12px;color:var(--ink2);padding:8px 16px 4px;letter-spacing:1px}
+#chatList{flex:1;overflow-y:auto;padding:0 8px}
+.ci{position:relative;padding:9px 12px;border-radius:10px;font-size:13.5px;cursor:pointer;margin-bottom:2px;display:flex;align-items:center;gap:7px}
+.ci:hover{background:#f6ecdd}
+.ci.on{background:var(--org-soft);border:1px solid #f3d3a5;font-weight:600}
+.ci .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .ops{display:none;gap:2px}
+.ci:hover .ops{display:flex}
+.ci .ops button{font-size:12px;padding:2px 5px;border-radius:6px;color:var(--ink2)}
+.ci .ops button:hover{background:#fff;color:var(--org-d)}
+.side-empty{text-align:center;color:#c3b09a;font-size:12px;padding:18px 0}
+
+/* 历史创意折叠区 */
+#ideaBox{border-top:1px solid var(--line);max-height:34%;display:flex;flex-direction:column}
+#ideaBox .hd{padding:9px 16px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}
+#ideaBox .hd:hover{color:var(--org-d)}
+#ideaBox .arr{transition:.2s;font-size:10px}
+#ideaBox.open .arr{transform:rotate(90deg)}
+#ideaList{display:none;overflow-y:auto;padding:0 8px 8px}
+#ideaBox.open #ideaList{display:block}
+.idea-it{padding:7px 12px;font-size:12.5px;border-radius:8px;cursor:pointer;color:#6b5540;margin-bottom:2px}
+.idea-it:hover{background:#f6ecdd}
+.idea-it .v{color:var(--org);font-weight:700;margin-right:4px}
+
+/* 底部小图标 */
+.side-foot{border-top:1px solid var(--line);padding:8px 10px;display:flex;justify-content:space-around}
+.side-foot a{font-size:19px;text-decoration:none;opacity:.75;transition:.15s;position:relative}
+.side-foot a:hover{opacity:1;transform:translateY(-2px)}
+.side-foot a span{position:absolute;bottom:130%;left:50%;transform:translateX(-50%);background:#3d2f1e;color:#fff;font-size:11px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
+.side-foot a:hover span{display:block}
+
+/* ---------- 中间区 ---------- */
+#center{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+
+/* 封面态 */
+#cover{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+#cover .cv-logo{width:96px;height:96px;object-fit:contain;margin-bottom:18px;filter:drop-shadow(0 6px 14px rgba(240,140,30,.25))}
+#cover h1{font-size:30px;letter-spacing:2px;margin-bottom:8px}
+#cover .cv-sub{color:var(--ink2);font-size:14.5px;margin-bottom:34px}
+.cv-inputbox{width:min(680px,92%);background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:6px 8px 6px 20px;display:flex;align-items:flex-end;box-shadow:0 8px 28px rgba(120,84,30,.08);transition:.2s}
+.cv-inputbox:focus-within{border-color:var(--org);box-shadow:0 8px 32px rgba(240,140,30,.16)}
+.cv-inputbox textarea{flex:1;border:none;outline:none;resize:none;font-size:15.5px;line-height:1.6;padding:12px 0;max-height:160px;font-family:inherit;background:transparent;color:var(--ink)}
+.btn-send{width:42px;height:42px;border-radius:14px;background:var(--org);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;margin-left:8px}
+.btn-send:hover{background:var(--org-d)}
+.btn-send:disabled{background:#e5d5bd;cursor:not-allowed}
+.cv-chips{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center;max-width:680px}
+.chip{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;color:var(--ink2);transition:.15s}
+.chip:hover{border-color:var(--org);color:var(--org-d);background:var(--org-soft)}
+.cv-tips{margin-top:30px;font-size:12.5px;color:#b6a48e;text-align:center;line-height:2}
+
+/* 对话态 */
+#chatView{flex:1;display:none;flex-direction:column;min-height:0}
+#msgs{flex:1;overflow-y:auto;padding:26px 0 10px}
+.msg-row{display:flex;margin:0 auto 20px;max-width:760px;padding:0 20px;gap:10px}
+.msg-row.user{flex-direction:row-reverse}
+.msg-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#fff;border:1px solid var(--line)}
+.msg-row.user .msg-av{background:var(--org-soft)}
+.bubble{max-width:78%;padding:11px 15px;border-radius:16px;font-size:14.5px;line-height:1.75;word-break:break-word;white-space:pre-wrap}
+.msg-row.user .bubble{background:var(--org);color:#fff;border-top-right-radius:4px}
+.msg-row.ai .bubble{background:#fff;border:1px solid var(--line);border-top-left-radius:4px}
+.bubble.sys{background:#fdf2f2;border:1px solid #f3c9c9;color:var(--red);font-size:13px}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#d8c3a5;animation:tp 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
+#composer{border-top:1px solid var(--line);background:var(--panel);padding:12px 20px 10px}
+.cp-inner{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:6px 8px 6px 18px;transition:.2s}
+.cp-inner:focus-within{border-color:var(--org)}
+#ta{flex:1;border:none;outline:none;resize:none;font-size:15px;line-height:1.6;padding:10px 0;max-height:150px;font-family:inherit;background:transparent;color:var(--ink)}
+.cp-meta{max-width:760px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:11.5px;color:#b6a48e}
+#leftNum{color:var(--green);font-weight:600}
+#leftNum.low{color:var(--red)}
+
+/* ---------- 右侧活动区 ---------- */
+#panel{width:500px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;transition:margin-right .25s}
+#panel.closed{margin-right:-500px}
+#panelToggle{position:absolute;top:14px;right:14px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12.5px;color:var(--ink2)}
+#panelToggle:hover{color:var(--org-d);border-color:var(--org)}
+.pvtop{position:sticky;top:0;z-index:26;background:var(--panel);padding:10px 10px 0;flex-shrink:0}
+.pvtop .btn-savework{width:100%;padding:11px 14px;border:none;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff;background:linear-gradient(90deg,#ff9f1c,#fb5607);box-shadow:0 6px 16px rgba(251,86,7,.32);cursor:pointer;transition:.15s}
+.pvtop .btn-savework:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(251,86,7,.42)}
+.pvtop .btn-savework:disabled{opacity:.55;transform:none}
+.pvtop .tabs{padding:6px 2px 0}
+#btnSerial,#btnClearProg{font-weight:800}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tab{flex:1;padding:13px 0;text-align:center;font-size:14.5px;font-weight:700;color:var(--ink2);border-bottom:2.5px solid transparent;transition:.15s}
+.tab:hover{color:var(--org-d)}
+.tab.on{color:#fff;background:linear-gradient(90deg,#ff9f1c,#fb8500);border-bottom-color:transparent;border-radius:10px 10px 0 0;box-shadow:0 3px 10px rgba(251,133,0,.32)}
+.panes{flex:1;overflow:hidden;position:relative}
+.pane{position:absolute;inset:0;overflow-y:auto;padding:16px;display:none}
+.pane.on{display:block}
+.pane-empty{text-align:center;color:#b6a48e;font-size:13px;padding:60px 20px;line-height:2}
+.pane-empty .big{font-size:40px;display:block;margin-bottom:10px}
+.pane-empty button{margin-top:12px;background:var(--org);color:#fff;border-radius:10px;padding:8px 20px;font-size:13px;font-weight:700}
+
+/* 流程 */
+.flow-step{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.flow-no{width:26px;height:26px;border-radius:50%;background:var(--org);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.flow-tx{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:13.5px;line-height:1.65}
+.flow-raw{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.9;white-space:pre-wrap}
+.pane-bar{display:flex;justify-content:flex-end;margin-bottom:12px;gap:8px}
+.btn-sm{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 12px;color:var(--ink2);background:#fff}
+.btn-sm:hover{color:var(--org-d);border-color:var(--org)}
+.btn-sm.pri{background:var(--org);border-color:var(--org);color:#fff;font-weight:700}
+.btn-sm.pri:hover{background:var(--org-d)}
+
+/* 通用生成框（流程 / 代码 共用一个框） */
+.genbox{border:1.5px dashed #d8dfec;border-radius:14px;background:#fbfcff;min-height:240px;display:flex;flex-direction:column}
+.genbox.has{border-style:solid;border-color:var(--line);background:#fff}
+.genbox-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa7bd;font-size:13.5px;line-height:1.9;padding:34px 22px}
+.genbox .flow-edit{border:none;background:transparent;border-radius:14px;min-height:240px}
+.null-tip{font-size:12px;color:var(--red);margin-top:8px;text-align:center}
+
+/* 代码（黑底 + 绿色注释 + 行号） */
+.codebox{background:#0d1117;border-radius:12px;overflow:hidden;font-size:12.5px;border:1px solid #1f2733}
+.codebox .chead{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#161b22;color:#8b949e;font-size:12px}
+.codewrap{display:flex;background:#0d1117;overflow:auto;max-height:calc(100vh - 300px);font-family:Consolas,Menlo,monospace;font-size:12.5px;line-height:1.7}
+.cl-gutter{margin:0;padding:10px 8px 10px 10px;background:#0b0f14;color:#4d5763;text-align:right;user-select:none;white-space:pre;flex-shrink:0;font-family:inherit;font-size:inherit;line-height:inherit}
+.cl-edit{position:relative;flex:1;min-width:0}
+.cl-hl{margin:0;padding:10px 12px;color:#e6edf3;white-space:pre;font-family:inherit;font-size:inherit;line-height:inherit;pointer-events:none;min-height:280px;tab-size:4}
+.cl-ta{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:10px 12px;border:none;outline:none;resize:none;background:transparent;color:transparent;caret-color:#e6edf3;font-family:inherit;font-size:inherit;line-height:inherit;white-space:pre;overflow:hidden;tab-size:4}
+.cl-ta::selection{background:rgba(77,107,254,.35)}
+.c-kw{color:#ff7b72}.c-str{color:#a5d6ff}.c-cm{color:#3fb950}.c-num{color:#79c0ff}
+
+/* 运行 */
+#simBox{width:100%}
+.run-tip{font-size:12px;color:var(--ink2);background:#fff8ec;border:1px solid #f2ddba;border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.7}
+
+/* 历史创意抽屉 */
+#drawer{position:fixed;top:0;right:-640px;width:620px;max-width:94vw;height:100vh;background:#fff;box-shadow:-8px 0 30px rgba(60,40,10,.18);z-index:60;transition:right .25s;display:flex;flex-direction:column}
+#drawer.open{right:0}
+#drawer .dhead{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+#drawer .dhead b{font-size:15px}
+#drawer .dbody{flex:1;overflow-y:auto;padding:16px 18px}
+#drawer .dsec{margin-bottom:16px}
+#drawer .dsec h4{font-size:13px;color:var(--org-d);margin-bottom:7px}
+#drawer .dsec .ct{background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+#drawer pre.code{background:#23272e;color:#e6edf3;border-radius:10px;padding:12px;font-size:12px;overflow:auto;max-height:320px;font-family:Consolas,monospace;line-height:1.6}
+#mask{position:fixed;inset:0;background:rgba(50,35,15,.3);z-index:55;display:none}
+#mask.on{display:block}
+
+/* v3.5 保存作品弹窗 */
+.wk-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:center;justify-content:center;z-index:120;padding:16px}
+.wk-mask.on{display:flex}
+.wk-box{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.wk-tt{font-size:16px;font-weight:700}
+.wk-sub{font-size:12px;color:var(--ink2);margin:3px 0 10px}
+.wk-lab{font-size:12.5px;font-weight:700;color:#374151;margin:10px 0 5px}
+.wk-in,.wk-ta,.wk-sel{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;font-family:inherit;color:var(--ink);outline:none;box-sizing:border-box;background:#fff}
+.wk-in:focus,.wk-ta:focus,.wk-sel:focus{border-color:var(--org)}
+.wk-ta{min-height:60px;resize:vertical;line-height:1.6}
+.wk-fixed{display:inline-block;background:var(--org-soft);border:1px solid #c7d2fe;color:var(--org-d);font-size:12.5px;font-weight:700;border-radius:99px;padding:4px 12px}
+.wk-tip{font-size:11.5px;color:var(--ink2);margin-top:5px;line-height:1.5}
+.wk-cover{display:flex;gap:10px;align-items:center}
+.wk-cbtn{flex:none;font-size:12.5px;font-weight:700;border-radius:10px;padding:8px 12px;background:var(--org-soft);color:var(--org-d);border:1px solid #c7d2fe;cursor:pointer}
+.wk-cbtn:disabled{opacity:.5}
+.wk-cimg{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--line);display:none;background:#f3f4f6}
+.wk-cph{width:64px;height:64px;border-radius:10px;border:1px dashed #d1d5db;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:11px;text-align:center}
+.wk-foot{display:flex;gap:10px;margin-top:16px}
+.wk-foot button{flex:1;padding:10px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.wk-cancel{background:#f3f4f6;color:#374151}
+.wk-ok{background:var(--org);color:#fff}
+.wk-ok:disabled{opacity:.5}
+
+/* toast */
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#3d2f1e;color:#fff;padding:9px 22px;border-radius:99px;font-size:13.5px;z-index:99;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+
+/* ---------- v3.3 对话工具 / 选项 / 统一终端 ---------- */
+.ai-col{display:flex;flex-direction:column;gap:8px;max-width:78%;align-items:flex-start}
+.ai-col .bubble{max-width:100%}
+.opt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt-tip{font-size:11.5px;color:var(--ink2);flex-basis:100%}
+.opt-btn{font-size:13px;background:#fff;border:1.5px solid #c7d2fe;color:var(--org-d);border-radius:99px;padding:6px 14px;transition:.15s}
+.opt-btn:hover{background:var(--org-soft)}
+.opt-btn.sel{background:var(--org);color:#fff;border-color:var(--org)}
+.opt-send{font-size:12.5px;background:var(--org);color:#fff;border-radius:99px;padding:6px 14px;font-weight:700}
+.genflow-btn{font-size:12.5px;background:var(--org-soft);border:1px solid #c7d2fe;color:var(--org-d);border-radius:10px;padding:6px 12px;font-weight:700}
+.genflow-btn:hover{background:#e0e7ff}
+.hint-badge{display:inline-block;font-size:11px;background:#fff7e8;color:#a16207;border-radius:6px;padding:1px 6px;margin-right:6px}
+.cp-tools{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hint-btn{font-size:12.5px;border:1px solid #f2ddba;background:#fffaf0;color:#92700c;border-radius:10px;padding:6px 12px;font-weight:700}
+.hint-btn:hover{border-color:var(--org);color:var(--org-d)}
+.hint-btn:disabled{opacity:.5}
+.round-info{margin-left:auto;margin-right:12px;font-size:12px;color:var(--ink2)}
+.round-info b{color:var(--org-d)}
+.term-head{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:12px;color:var(--ink2)}
+.term-head .lg{margin-left:auto;font-size:11px}
+#runTerm{background:#0d1117;color:#e6edf3;border-radius:10px;padding:10px 12px;height:200px;overflow:auto;font-size:12px;font-family:Consolas,Menlo,monospace;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+#fixBar{display:none;margin-top:8px}
+#btnFix{font-size:13px;background:#fff5f5;border:1.5px solid #f3b4b4;color:#c92a2a;border-radius:10px;padding:8px 14px;font-weight:700}
+#btnFix:hover{background:#ffe3e3}
+@media (max-width:1100px){ #panel{width:420px} #panel.closed{margin-right:-420px} }
+/* ================= 手机端适配 ================= */
+#mMenu{display:none}
+#panelClose{display:none}
+#sideMask{display:none;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:65}
+#sideMask.on{display:block}
+@media (max-width:820px){
+  header{height:50px;padding:0 10px;gap:6px}
+  .hd-left{gap:7px}
+  #mMenu{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:var(--org-soft);color:var(--org-d);font-size:17px;flex:none}
+  .hd-logo{width:26px;height:26px;border-radius:8px}
+  .hd-name{font-size:14.5px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hd-ver{display:none}
+  .hd-right{gap:6px}
+  .hd-credits{font-size:12px}
+  .hd-space{font-size:12px;padding:5px 10px}
+  .hd-user{padding:4px 6px;gap:3px}
+  #hdNick{display:none}
+  .hd-quit{font-size:12px;padding:6px 10px}
+  main{height:calc(100dvh - 50px)}
+  main.has-notice{height:calc(100dvh - 50px - 34px)}
+
+  /* 左侧栏 → 抽屉 */
+  #sidebar{position:fixed;left:0;top:0;bottom:0;z-index:70;width:84vw;max-width:330px;transform:translateX(-103%);transition:transform .22s;box-shadow:10px 0 30px rgba(0,0,0,.18)}
+  #sidebar.mopen{transform:none}
+
+  /* 右侧活动区 → 全屏层 */
+  #panel{position:fixed;inset:0;width:auto;z-index:80;border-left:none;margin-right:0!important;transform:translateX(100%);transition:transform .22s}
+  #panel.mopen{transform:none}
+  #panelClose{display:block;font-size:15px;color:var(--ink2);padding:0 10px;flex:none}
+  .tabs{padding:0 6px}
+  .tab{padding:13px 0;font-size:14px}
+  #panelToggle{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));top:auto;z-index:40;background:var(--org);color:#fff;border:none;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 22px rgba(77,107,254,.35)}
+  .pane{padding:12px}
+
+  /* 封面 */
+  #cover{padding:16px 14px 26px}
+  #cover .cv-logo{width:62px;height:62px;margin-bottom:10px}
+  #cover h1{font-size:21px;letter-spacing:1px}
+  #cover .cv-sub{font-size:13px;margin-bottom:16px;text-align:center;line-height:1.6}
+  .cv-inputbox{width:100%;padding:4px 6px 4px 14px;border-radius:16px}
+  #cvTa,#ta{font-size:16px}
+  .cv-chips{gap:8px;margin-top:14px}
+  .chip{font-size:12.5px;padding:7px 12px}
+  .cv-tips{margin-top:16px;font-size:12px;line-height:1.9}
+  .cv-task{width:100%}
+
+  /* 对话 */
+  #msgs{padding:12px 0 4px}
+  .msg-row{padding:0 10px;gap:8px;margin-bottom:14px}
+  .msg-av{width:28px;height:28px;font-size:14px}
+  .bubble{max-width:86%;font-size:14.5px;padding:10px 13px;line-height:1.7}
+  .ai-col{max-width:88%}
+  #composer{padding:8px 10px calc(6px + env(safe-area-inset-bottom))}
+  .cp-inner{padding:4px 6px 4px 14px;border-radius:16px}
+  .btn-send{width:40px;height:40px;font-size:17px}
+  .cp-tools{gap:8px;margin-top:8px}
+  .hint-btn{font-size:12px;padding:7px 11px}
+  .cp-meta{font-size:11px}
+  .opt-row button{font-size:12.5px;padding:7px 12px}
+
+  /* 面板内元素 */
+  .code-edit{font-size:12.5px;min-height:220px}
+  #flowTa{min-height:170px}
+  #runTerm{height:140px;font-size:11.5px}
+  #simBox{overflow-x:auto}
+  .pane-bar{flex-wrap:wrap;justify-content:flex-start}
+  .adj-box{flex-direction:column;align-items:stretch}
+  .adj-box button{width:100%}
+
+  /* 抽屉 / 弹窗 */
+  #drawer{width:100%;max-width:100%}
+  .wk-mask{padding:10px}
+  .wk-box{max-width:100%;width:100%;max-height:88dvh;padding:16px 14px}
+  .wk-in,.wk-ta,.wk-sel{font-size:16px}
+  .wk-cover{flex-wrap:wrap}
+  #toast{top:56px;left:12px;right:12px;transform:none;text-align:center;font-size:13px;border-radius:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-left">
+    <button id="mMenu" title="对话记录">☰</button>
+    <img class="hd-logo" id="hdLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234d6bfe'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E🤖%3C/text%3E%3C/svg%3E" alt="">
+    <span class="hd-name" id="hdName">掌控AI编程平台</span>
+    <span class="hd-ver">v4.7</span>
+  </div>
+  <div class="hd-right">
+    <button class="hd-space" id="hdMsgBtn" type="button" style="border:none;cursor:pointer;font-family:inherit;position:relative">💬 消息<span id="hdMsgN" style="display:none;margin-left:4px;background:#e03131;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;font-weight:800"></span></button>
+    <a class="hd-space" id="hdSpace" href="workbench.html">🧑‍💻 学生空间</a>
+    <span class="hd-credits" id="hdCredits">👑 --</span>
+    <div class="hd-user" id="hdUser" title="个人中心"><span id="hdAvatar">🙂</span><span id="hdNick">--</span></div>
+    <button class="hd-quit" id="btnQuit">退出</button>
+  </div>
+</header>
+<div id="notice"><span id="noticeTx"></span><button class="cls" onclick="hideNotice()">✕</button></div>
+
+<main id="main">
+  <!-- 左侧栏 -->
+  <aside id="sidebar">
+    <button class="btn-new" id="btnNew">＋ 新对话</button>
+    <div class="side-tt">对话记录</div>
+    <div id="chatList"><div class="side-empty">还没有对话，开始第一个创意吧</div></div>
+    <div id="ideaBox">
+      <div class="hd" id="ideaHd"><span class="arr">▶</span>📁 历史创意（v2.0）</div>
+      <div id="ideaList"></div>
+    </div>
+  </aside>
+
+  <!-- 中间 -->
+  <section id="center">
+    <button id="panelToggle">▶ 收起面板</button>
+
+    <!-- 封面态 -->
+    <div id="cover">
+      <img class="cv-logo" id="cvLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234d6bfe'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E🤖%3C/text%3E%3C/svg%3E" alt="">
+      <h1 id="cvName">掌控AI编程平台</h1>
+      <div class="cv-sub" id="cvSub">和 AI 老师聊一聊，把你的掌控板创意想清楚</div>
+      <div class="cv-inputbox">
+        <textarea id="cvTa" rows="2" placeholder="写下你的创意，比如：我想做一个光控小夜灯…" maxlength="500"></textarea>
+        <button class="btn-send" id="cvSend" title="发送">➤</button>
+      </div>
+      <div class="cv-task" id="cvTask" style="display:none">
+        <div class="cv-task-tt">📌 今天要完成</div>
+        <div class="cv-task-title" id="cvTaskTitle"></div>
+        <div class="cv-task-desc" id="cvTaskDesc"></div>
+      </div>
+      <div class="cv-chips">
+        <div class="chip" data-q="我想做一个光控小夜灯，天黑了自动亮起来">💡 光控小夜灯</div>
+        <div class="chip" data-q="我想做一个按键计数器，按一下A键数字加一">🔢 按键计数器</div>
+        <div class="chip" data-q="我想做一个噪音提醒器，教室太吵时亮红灯提醒我">🔊 噪音提醒器</div>
+        <div class="chip" data-q="我想做一个天气预报器，能显示今天的天气">🌤️ 天气预报器</div>
+      </div>
+      <div class="cv-tips" id="cvTips">发送后 AI 老师会一步步帮你把创意补充完整<br>聊完点右边的「流程 → 代码 → 运行」，就能看到作品在掌控板上跑起来</div>
+    </div>
+
+    <!-- 对话态 -->
+    <div id="chatView">
+      <div id="msgs"></div>
+      <div id="composer">
+        <div class="cp-tools">
+          <button class="hint-btn" id="btnHint">💡 求助一下</button>
+          <button class="hint-btn" id="btnAskRounds" style="display:none">🙋 申请加轮数</button>
+        </div>
+        <div class="cp-inner">
+          <textarea id="ta" rows="1" placeholder="继续说你的想法…（Enter 发送，Shift+Enter 换行）" maxlength="500"></textarea>
+          <button class="btn-send" id="btnSend" title="发送">➤</button>
+        </div>
+        <div class="cp-meta"><span id="leftNum"></span><span class="round-info" id="roundInfo"></span><span id="charNum"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧活动区 -->
+  <aside id="panel">
+    <div class="pvtop">
+      <button class="btn-savework" id="btnSaveWork">🏆 保存为作品</button>
+      <div class="tabs">
+        <button id="panelClose" title="关闭">✕</button>
+        <div class="tab on" data-pane="flow">📋 流程</div>
+        <div class="tab" data-pane="code">💻 代码</div>
+        <div class="tab" data-pane="run">🎮 运行</div>
+      </div>
+    </div>
+    <div class="panes">
+      <div class="pane on" id="pane-flow">
+        <div class="step-hint"><b>第 2 步</b> · 看看流程对不对，不满意可以直接改文字，改完会自动保存</div>
+        <div class="genbox" id="flowBox">
+          <div class="genbox-empty" id="flowEmpty">请在对话进行聊天吧，整理好了思路再点击下方按钮</div>
+          <textarea id="flowTa" class="flow-edit" placeholder="流程会出现在这里" style="display:none"></textarea>
+        </div>
+        <div class="null-tip" id="flowNullTip" style="display:none">流程是空的，可以再点下面「重新整理」试一次</div>
+        <button class="big-next" id="btnGenFlow"></button>
+        <div id="flowActs" style="display:none">
+          <div class="pane-bar" style="margin-top:10px"><button class="btn-sm" id="btnReFlow"></button></div>
+          <button class="big-next" id="btnFlowToCode" style="margin-top:0"></button>
+        </div>
+      </div>
+      <div class="pane" id="pane-code">
+        <div class="step-hint"><b>第 3 步</b> · 代码可以直接改，也可以在下面告诉 AI 想改哪里</div>
+        <div class="genbox" id="codeFrame">
+          <div class="genbox-empty" id="codeEmpty">请在对话进行聊天吧，整理好了思路再点击下方按钮</div>
+          <div id="codeBoxWrap" style="display:none">
+            <div class="codebox">
+              <div class="chead"><span>main.py</span><span id="codeLines">0 行</span></div>
+              <div class="codewrap" id="codeWrap">
+                <pre class="cl-gutter" id="codeGutter">1</pre>
+                <div class="cl-edit">
+                  <pre class="cl-hl" id="codeHl" aria-hidden="true"></pre>
+                  <textarea id="codeTa" class="cl-ta" spellcheck="false" wrap="off"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="null-tip" id="codeNullTip" style="display:none">代码是空的，可以再点下面「重新生成」试一次</div>
+        <button class="big-next" id="btnGenCode"></button>
+        <div id="codeActs" style="display:none">
+          <div class="pane-bar" style="margin-top:10px;justify-content:space-between">
+            <button class="btn-sm" id="btnReCode"></button>
+            <span>
+              <button class="btn-sm" id="btnCopy">📋 复制</button>
+              <button class="btn-sm" id="btnDl">⬇ 下载</button>
+            </span>
+          </div>
+          <div class="adj-box">
+            <input id="adjInput" placeholder="想改哪里？比如：把红灯改成蓝灯" maxlength="200">
+            <button class="btn-sm pri" id="btnAdjust"></button>
+          </div>
+          <button class="big-next" id="btnCodeToRun">▶ 去运行仿真 →</button>
+        </div>
+      </div>
+      <div class="pane" id="pane-run">
+        <div class="run-head">
+          <span class="run-title">🎮 运行仿真</span>
+          <span>
+            <button class="btn-xs" id="btnSerial">🔌 连接掌控板</button>
+            <button class="btn-xs" id="btnFlash" style="display:none">⬇ 刷入运行</button>
+            <button class="btn-xs" id="btnClearProg">🧹 清空程序</button>
+          </span>
+        </div>
+        <div id="simBox"></div>
+        <div class="pane-empty" id="runEmpty"><span class="big">🕹️</span>还没有代码<br>先到「代码」页生成程序<br>再回来点「运行」<button id="btnGoCode">去生成代码</button></div>
+        <div class="term-head">
+          <span>📺 输出（仿真 + 掌控板）</span>
+          <span class="lg">白=正常语句　<span style="color:#c92a2a;font-weight:700">红=报错</span>　<span style="color:#2f9e44;font-weight:700">绿=提示</span>　<span style="color:#b08900;font-weight:700">黄=注意</span></span>
+          <button class="btn-xs" id="btnTermClear">清空</button>
+        </div>
+        <div id="runTerm"></div>
+        <div id="fixBar"><button id="btnFix">🔧 帮我把报错修好（免费）</button></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="sideMask"></div>
+<!-- 历史创意抽屉 -->
+<div id="mask"></div>
+<div id="drawer">
+  <div class="dhead"><b id="dTitle">历史创意</b><button class="btn-sm" id="dClose">✕ 关闭</button></div>
+  <div class="dbody" id="dBody"></div>
+</div>
+
+<div class="wk-mask" id="wkMask">
+  <div class="wk-box">
+    <div class="wk-tt">🏆 保存作品</div>
+    <div class="wk-sub">填好信息，下一步可以自己决定要不要发布到编程社区～</div>
+    <div class="wk-lab">作品名字</div>
+    <input class="wk-in" id="wkTitle" maxlength="20" placeholder="给作品起个名字，比如：会变色的灯">
+    <div class="wk-lab">作品类别</div>
+    <div>
+      <span class="wk-fixed" id="wkCatFixed" style="display:none"></span>
+      <select class="wk-sel" id="wkSub" style="display:none"></select>
+    </div>
+    <div class="wk-tip" id="wkCatTip"></div>
+    <div class="wk-lab">一句话介绍</div>
+    <textarea class="wk-ta" id="wkDesc" maxlength="80" placeholder="它是什么、能做什么，用一句话说说"></textarea>
+    <div class="wk-lab">封面图（可选）</div>
+    <div class="wk-cover">
+      <button class="wk-cbtn" id="wkCoverBtn" type="button">✨ AI 生成封面</button>
+      <img class="wk-cimg" id="wkCoverImg" alt="">
+      <div class="wk-cph" id="wkCoverPh">还没有<br>封面</div>
+    </div>
+    <div class="wk-tip" id="wkCoverTip">生成封面要等十几秒，也可以不生成直接保存。</div>
+    <div class="wk-lab">或者选一个表情当封面（不用等 AI）</div>
+    <div id="wkEmojiRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+    <div class="wk-lab">允许别人改编我的作品吗？（发布到社区必选）</div>
+    <div style="display:flex;gap:16px;margin-bottom:6px">
+      <label style="font-weight:400;margin:0;font-size:14px"><input type="radio" name="wkRemix" value="yes" style="width:auto;margin-right:5px">可以改编</label>
+      <label style="font-weight:400;margin:0;font-size:14px"><input type="radio" name="wkRemix" value="no" style="width:auto;margin-right:5px">不允许改编</label>
+    </div>
+    <div class="wk-tip" id="wkFromTip" style="display:none"></div>
+    <div class="wk-foot">
+      <button class="wk-cancel" id="wkCancel" type="button">取消</button>
+      <button class="wk-ok" id="wkOk" type="button">下一步</button>
+    </div>
+  </div>
+</div>
+<div class="wk-mask" id="askMask">
+  <div class="wk-box" style="max-width:360px;text-align:center">
+    <div class="wk-tt" style="font-size:15px">请确认</div>
+    <div id="askText" style="font-size:14.5px;color:var(--ink);margin:14px 0 18px;line-height:1.7"></div>
+    <div class="wk-foot" style="margin-top:0">
+      <button class="wk-cancel" id="askNo" type="button">再想想</button>
+      <button class="wk-ok" id="askYes" type="button">确认</button>
+    </div>
+  </div>
+</div>
+<div class="wk-mask" id="pwdMask">
+  <div class="wk-box" style="max-width:380px">
+    <div class="wk-tt">🔑 首次使用，请先改密码</div>
+    <div class="wk-sub">第一次登录要把初始密码 123456 改掉，改完就能开始用啦。</div>
+    <div class="wk-lab">新密码（至少 6 位）</div>
+    <input class="wk-in" id="np1" type="password" maxlength="40" placeholder="输入新密码" autocomplete="off">
+    <div class="wk-lab">再输一遍新密码</div>
+    <input class="wk-in" id="np2" type="password" maxlength="40" placeholder="再输入一次" autocomplete="off">
+    <div class="wk-tip" id="npTip">用自己记得住的数字+字母，不要告诉同学哦。</div>
+    <div class="wk-foot">
+      <button class="wk-ok" id="npOk" type="button" style="flex:1">改好了，开始使用</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="sim.js"></script>
+<script src="serial.js"></script>
+<script>
+/* ================= 基础 ================= */
+var API = '';
+var TOKEN = '';
+try { TOKEN = localStorage.getItem('stuToken') || ''; } catch (e) {}
+if (!TOKEN) location.href = '/';
+
+var ME = null;
+var SITE = {};
+var CHATS = [];
+var state = { chatId: null, title: '', messages: [], flow: '', code: '', sending: false, simReady: false, rounds: null, hints: 0 };
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._tm); t._tm=setTimeout(function(){t.style.display='none';},2400); }
+var _askCb = null;
+function _askClose(){ $('askMask').classList.remove('on'); var cb = _askCb; _askCb = null; $('askYes').textContent = '确认'; $('askNo').textContent = '再想想'; return cb; }
+function askConfirm(text, cb, yesLabel, noLabel){ _askCb = cb; $('askText').textContent = text; $('askYes').textContent = yesLabel || '确认'; $('askNo').textContent = noLabel || '再想想'; $('askMask').classList.add('on'); }
+function needConfirm(text, fn){ if (ME && ME.isTeacher) { fn(); return; } askConfirm(text, fn); }
+$('askYes').addEventListener('click', function(){ var cb = _askClose(); if (cb) cb(true); });
+$('askNo').addEventListener('click', function(){ var cb = _askClose(); if (cb) cb(false); });
+function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({ 'x-stu-token': TOKEN }, opts.body ? { 'Content-Type':'application/json' } : {});
+  if (opts.body && typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
+  return fetch(API + path, opts).then(function(r){ return r.json().catch(function(){ return { ok:false, error:'服务器开小差了' }; }); });
+}
+function autoGrow(ta){ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight, 150)+'px'; }
+
+/* ================= 初始化 ================= */
+function boot(){
+  api('/api/auth/me').then(function(j){
+    if (!j || !j.ok) { try{localStorage.removeItem('stuToken');}catch(e){} location.href='/'; return; }
+    ME = j.student || j;
+    var isT = !!ME.isTeacher;
+    $('hdNick').textContent = (ME.name || '同学');
+    $('hdAvatar').textContent = ME.avatar || (isT ? '🧑‍🏫' : '🙂');
+    if (isT) { $('hdCredits').textContent = '🧑‍🏫 老师账号'; if ($('hdSpace')) $('hdSpace').textContent = '🧑‍💻 我的工作台'; tchBadge(); }
+    else if (ME.credits !== undefined) $('hdCredits').textContent = '👑 ' + ME.credits;
+    if (ME.mustChange) setTimeout(openPwdMask, 400);
+    loadSite(); loadChats(); loadIdeas(); loadGuideTask(); loadMe();
+  });
+}
+function loadInboxN(){ tchBadge(); }
+function loadSite(){
+  api('/api/stu/site2').then(function(j){
+    if (!j || !j.ok) return;
+    SITE = j;
+    if (j.welcome) { $('hdName').textContent = j.welcome; $('cvName').textContent = j.welcome; document.title = j.welcome + ' · 创意对话'; }
+    if (j.siteSub) $('cvSub').textContent = j.siteSub;
+    if (j.logo) { $('hdLogo').src = j.logo; $('cvLogo').src = j.logo; }
+    if (j.notice) { $('noticeTx').textContent = j.notice; $('notice').style.display='block'; $('main').classList.add('has-notice'); }
+    paintPrices();
+  });
+}
+function hideNotice(){ $('notice').style.display='none'; $('main').classList.remove('has-notice'); }
+
+/* ================= 会话列表 ================= */
+function loadChats(){
+  api('/api/stu/chats').then(function(j){
+    if (!j || !j.ok) return;
+    CHATS = j.chats || [];
+    renderChatList();
+  });
+}
+function renderChatList(){
+  var box = $('chatList');
+  if (!CHATS.length) { box.innerHTML = '<div class="side-empty">还没有对话，开始第一个创意吧</div>'; return; }
+  box.innerHTML = CHATS.map(function(c){
+    return '<div class="ci' + (c.id===state.chatId?' on':'') + '" data-id="' + esc(c.id) + '">' +
+      '<span>💬</span><span class="t">' + esc(c.title||'新对话') + '</span>' +
+      '<span class="ops"><button data-act="ren" title="重命名">✏️</button><button data-act="del" title="删除">🗑️</button></span></div>';
+  }).join('');
+}
+$('chatList').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  var item = e.target.closest('.ci');
+  if (!item) return;
+  var id = item.getAttribute('data-id');
+  if (btn) {
+    e.stopPropagation();
+    if (btn.getAttribute('data-act')==='del') {
+      if (!confirm('确定删除这个对话吗？删了就找不回来啦')) return;
+      api('/api/stu/chats/del', { method:'POST', body:{ chatId:id } }).then(function(j){
+        if (j && j.ok) { CHATS = CHATS.filter(function(c){return c.id!==id;}); renderChatList(); if (state.chatId===id) goCover(); toast('已删除'); }
+        else toast(j && j.error || '删除失败');
+      });
+    } else {
+      var t = prompt('给对话起个新名字：', item.querySelector('.t').textContent);
+      if (!t || !t.trim()) return;
+      api('/api/stu/chats/rename', { method:'POST', body:{ chatId:id, title:t.trim() } }).then(function(j){
+        if (j && j.ok) { var c = CHATS.find(function(x){return x.id===id;}); if (c) c.title = t.trim(); renderChatList(); if (state.chatId===id) state.title = t.trim(); }
+      });
+    }
+    return;
+  }
+  openChat(id);
+});
+
+/* ================= v3.2：价格 / 任务 / 余额 / 状态保存 ================= */
+var CUR_TASK = null;
+function prices(){ return (SITE && SITE.prices) || { chatCost:0.2, flowCost:0.5, codeCost:2, adjustCost:0.5, hintCost:2 }; }
+function paintPrices(){
+  var p = prices();
+  var map = {
+    btnGenFlow: ['✨ 整理流程', 'flowCost'], btnReFlow: ['↻ 重新整理', 'flowCost'],
+    btnGenCode: ['✨ 生成代码', 'codeCost'], btnReCode: ['↻ 重新生成', 'codeCost'],
+    btnFlowToCode: ['✅ 流程没问题，生成代码 →', 'codeCost'],
+    btnAdjust: ['🔧 调整', 'adjustCost']
+  };
+  Object.keys(map).forEach(function(id){
+    var el = $(id); if (!el) return;
+    var v = p[map[id][1]];
+    el.innerHTML = map[id][0] + (v > 0 ? ' <span class="pc">' + v + '积分</span>' : '');
+  });
+  var hb = $('btnHint');
+  if (hb) { var hc = p.hintCost === undefined ? 2 : p.hintCost; hb.innerHTML = '💡 求助一下（给个小提示）' + (hc > 0 ? ' <span class="pc">' + hc + '积分</span>' : ' 免费'); }
+}
+
+/* ================= v3.3：轮数 / 求助 / 选项 ================= */
+function loadMe(){
+  api('/api/stu/me').then(function(j){
+    if (!j || !j.ok) return;
+    if (j.student && j.student.credits !== undefined) { ME = Object.assign({}, ME, j.student); updBal(j.student.credits); }
+    if (j.rounds) updateRounds(j.rounds);
+  });
+}
+function paintRoundInfo(){
+  var el = $('roundInfo'); if (!el) return;
+  var r = state.rounds || {};
+  var used = Number(r.used) || 0, lim = Number(r.limit) || 0;
+  el.innerHTML = '💬 对话已用 <b>' + used + '</b> 轮' + (lim > 0 ? ' / ' + lim : '')
+    + '　💡 本次对话提示已用 <b>' + (Number(state.hints) || 0) + '</b> 次';
+}
+function updateRounds(r){
+  if (!r) return;
+  state.rounds = r;
+  var ask = $('btnAskRounds');
+  paintRoundInfo();
+  if (!ask) return;
+  if (r.pending) { ask.style.display = ''; ask.disabled = true; ask.textContent = '⏳ 已申请加轮数，等老师同意'; }
+  else if (r.limit && r.limit > 0 && r.used >= r.limit) { ask.style.display = ''; ask.disabled = false; ask.textContent = '🙋 申请加轮数'; }
+  else ask.style.display = 'none';
+}
+function showAskRounds(){
+  var ask = $('btnAskRounds');
+  if (ask && ask.style.display === 'none') { ask.style.display = ''; ask.disabled = false; }
+}
+$('btnAskRounds').addEventListener('click', function(){
+  var btn = this; btn.disabled = true;
+  api('/api/stu/round/request', { method:'POST', body:{ chatId: state.chatId || '', reason: '' } }).then(function(j){
+    if (!j || !j.ok) { btn.disabled = false; toast(j && j.error || '申请失败'); return; }
+    btn.textContent = '⏳ 已申请加轮数，等老师同意'; toast(j.message || '已申请，等老师同意');
+  });
+});
+$('btnHint').addEventListener('click', function(){
+  if (state.sending) { toast('AI 正在回复中，稍等一下'); return; }
+  if (!state.chatId) { toast('先聊一句你的想法，再用求助哦'); return; }
+  var btn = this, hc = prices().hintCost;
+  needConfirm('本次求助将消耗 ' + hc + ' 积分，给一条小提示，确认吗？', function(){
+    btn.disabled = true;
+    api('/api/stu/chat/hint', { method:'POST', body:{ chatId: state.chatId } }).then(function(j){
+      btn.disabled = false;
+      if (!j || !j.ok) { toast(j && j.error || '没拿到提示，稍后再试'); return; }
+      state.messages.push({ role:'assistant', text: j.hint, kind:'hint' });
+      state.hints = (j.hints !== undefined) ? (Number(j.hints) || 0) : (state.hints + 1);
+      renderMsgs(); paintRoundInfo();
+      updBal(j.balance);
+      toast('💡 提示拿到啦，先自己想一想再动手');
+    }).catch(function(){ btn.disabled = false; });
+  });
+});
+function updBal(b){
+  if (b === undefined || b === null) return;
+  if (ME && ME.isTeacher) return;
+  if (ME) ME.credits = b;
+  $('hdCredits').textContent = '👑 ' + b;
+}
+function loadGuideTask(){
+  api('/api/stu/tasks').then(function(j){
+    if (!j || !j.ok) return;
+    if (SITE && SITE.tasksOn === false) return;
+    var t = (j.tasks || []).find(function(x){ return !x.my; });
+    if (!t) return;
+    CUR_TASK = t;
+    $('cvTaskTitle').textContent = t.title;
+    $('cvTaskDesc').textContent = t.desc || '';
+    $('cvTask').style.display = 'block';
+    var chips = document.querySelector('.cv-chips'); if (chips) chips.style.display = 'none';
+    var tips = $('cvTips'); if (tips) tips.style.display = 'none';
+  });
+}
+/* 流程/代码编辑后自动保存（防抖） */
+var _saveTm = null;
+function pushState(now){
+  if (!state.chatId) return;
+  clearTimeout(_saveTm);
+  var run = function(){ api('/api/stu/chat/savestate', { method:'POST', body:{ chatId: state.chatId, flow: state.flow, code: state.code } }); };
+  if (now) run(); else _saveTm = setTimeout(run, 700);
+}
+/* 空态 HTML（loading 覆盖后重建用） */
+var PROMPT_EMPTY = '请在对话进行聊天吧，整理好了思路再点击下方按钮';
+function showPaneLoading(boxId, text){
+  $(boxId).innerHTML = '<div><div class="typing" style="margin:0 auto 12px;display:flex;justify-content:center"><i></i><i></i><i></i></div><div style="text-align:center;color:var(--ink2);font-size:13px">' + esc(text) + '</div></div>';
+}
+
+/* ================= 会话切换 ================= */
+function goCover(){
+  state.chatId = null; state.title=''; state.messages=[]; state.flow=''; state.code=''; state.hints = 0;
+  $('cover').style.display='flex'; $('chatView').style.display='none';
+  renderChatList(); renderFlow(); renderCode(); updateRunPane(); paintRoundInfo();
+}
+$('btnNew').addEventListener('click', goCover);
+
+function openChat(id){
+  if (state.sending) { toast('AI 正在回复中，稍等一下'); return; }
+  api('/api/stu/chats/messages?chatId=' + encodeURIComponent(id)).then(function(j){
+    if (!j || !j.ok) { toast(j && j.error || '打开失败'); return; }
+    state.chatId = id; state.title = j.title || '';
+    state.messages = j.messages || [];
+    state.flow = j.flow || ''; state.code = j.code || ''; state.hints = Number(j.hints) || 0;
+    $('cover').style.display='none'; $('chatView').style.display='flex'; paintRoundInfo();
+    renderMsgs(); renderChatList(); renderFlow(); renderCode(); updateRunPane();
+    loadMe();
+  });
+}
+
+/* ================= 消息渲染与发送 ================= */
+function parseOpts(text){
+  var s0 = String(text || '');
+  var m = /【选项[｜|]\s*(单选|多选)】\s*([^\n]+)/.exec(s0);
+  if (!m) return { clean: s0, opts: [], multi: false };
+  var multi = m[1] === '多选';
+  var opts = m[2].split(/[；;]/).map(function(x){
+    x = x.trim(); if (!x) return null;
+    var mm = /^([A-Da-d])\s*[=＝:：]\s*(.+)$/.exec(x);
+    if (!mm) return null;
+    return { key: mm[1].toUpperCase(), label: mm[2].trim() };
+  }).filter(Boolean);
+  var clean = s0.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
+  return { clean: clean, opts: opts, multi: multi };
+}
+function renderMsgs(){
+  var box = $('msgs');
+  var lastAi = -1;
+  state.messages.forEach(function(m, i){ if (m.role !== 'user') lastAi = i; });
+  var fc = prices().flowCost;
+  box.innerHTML = state.messages.map(function(m, i){
+    if (m.role === 'user') return '<div class="msg-row user"><div class="msg-av">' + esc(ME && ME.avatar || '🙂') + '</div><div class="bubble">' + esc(m.text) + '</div></div>';
+    var po = (m.kind === 'hint') ? parseOpts(m.text) : { clean: String(m.text || ''), opts: [], multi: false };
+    var html = '<div class="ai-col">';
+    html += '<div class="bubble"' + (m.kind === 'hint' ? ' style="background:#fffaf0;border-color:#f2ddba"' : '') + '>'
+      + (m.kind === 'hint' ? '<span class="hint-badge">💡 求助提示</span>' : '') + esc(po.clean) + '</div>';
+    if (po.opts.length) {
+      html += '<div class="opt-row" data-multi="' + (po.multi ? '1' : '0') + '"><div class="opt-tip">'
+        + (po.multi ? '可以选多个：点选后按「发送所选」，也可以直接回复字母（比如 A、C）' : '直接回复字母就可以选，也可以点下面的按钮')
+        + '</div>';
+      po.opts.forEach(function(o){ html += '<button class="opt-btn" data-k="' + esc(o.key) + '">' + esc(o.key) + '. ' + esc(o.label) + '</button>'; });
+      if (po.multi) html += '<button class="opt-send" style="display:none">发送所选</button>';
+      html += '</div>';
+    }
+    if (i === lastAi && m.kind !== 'hint') {
+      html += '<button class="genflow-btn" data-act="genflow">✨ 生成流程' + (fc > 0 ? '（' + fc + '积分）' : '') + '</button>';
+    }
+    html += '</div>';
+    return '<div class="msg-row ai"><div class="msg-av">🤖</div>' + html + '</div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+$('msgs').addEventListener('click', function(e){
+  var gb = e.target.closest('[data-act="genflow"]');
+  if (gb) { genFlow(); document.querySelector('.tab[data-pane="flow"]').click(); return; }
+  var ob = e.target.closest('.opt-btn');
+  if (ob) {
+    var row = ob.closest('.opt-row');
+    if (row.getAttribute('data-multi') === '1') {
+      ob.classList.toggle('sel');
+      var sb = row.querySelector('.opt-send');
+      if (sb) sb.style.display = row.querySelectorAll('.opt-btn.sel').length ? '' : 'none';
+    } else { sendText(ob.getAttribute('data-k')); }
+    return;
+  }
+  var sb2 = e.target.closest('.opt-send');
+  if (sb2) {
+    var row2 = sb2.closest('.opt-row');
+    var ks = Array.prototype.map.call(row2.querySelectorAll('.opt-btn.sel'), function(x){ return x.getAttribute('data-k'); });
+    if (ks.length) sendText(ks.join('、'));
+  }
+});
+function addMsg(role, text){
+  state.messages.push({ role: role, text: text });
+  renderMsgs();
+}
+function addThinking(){
+  var box = $('msgs');
+  var div = document.createElement('div');
+  div.className = 'msg-row ai'; div.id = 'thinkingRow';
+  div.innerHTML = '<div class="msg-av">🤖</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+function removeThinking(){ var r = $('thinkingRow'); if (r) r.remove(); }
+
+function sendText(text){
+  text = String(text || '').trim();
+  if (!text) return;
+  if (state.sending) return;
+  if (text.length > 500) { toast('一次最多 500 字哦'); return; }
+  state.sending = true; setSendEnabled(false);
+
+  var ensure = state.chatId ? Promise.resolve(state.chatId) :
+    api('/api/stu/chats/new', { method:'POST', body:{} }).then(function(j){
+      if (!j || !j.ok) throw new Error(j && j.error || '创建对话失败');
+      state.chatId = j.chatId;
+      $('cover').style.display='none'; $('chatView').style.display='flex';
+      return j.chatId;
+    });
+
+  ensure.then(function(chatId){
+    addMsg('user', text);
+    addThinking();
+    return api('/api/stu/chat', { method:'POST', body:{ chatId: chatId, text: text } }).then(function(j){
+      removeThinking();
+      if (!j || !j.ok) {
+        if (j && j.roundLimit) {
+          state.messages.pop(); renderMsgs();
+          addSysMsg(j.error || '对话轮数用完啦，可以点下方「申请加轮数」');
+          showAskRounds();
+          if (j.used !== undefined) updateRounds({ used: j.used, limit: j.limit, pending: false });
+        } else if (j && j.left === 0) {
+          addSysMsg(j.error || '今天的对话次数用完啦，明天再来吧 🌙');
+          lockInput();
+        } else if (j && j.muted) {
+          state.messages.pop(); renderMsgs();
+          addSysMsg(j.error || '你已被老师禁言，暂时不能发言。有需要可以点「有话对老师说」给老师留言。');
+        } else if (j && j.noCredits) {
+          addSysMsg(j.error || '积分不够啦，找老师加积分吧');
+        } else {
+          addSysMsg(j && j.error || 'AI 暂时没回应，稍后再试试');
+          state.messages.pop(); renderMsgs();
+        }
+        return;
+      }
+      addMsg('assistant', j.reply);
+      if (typeof j.left === 'number' && j.left >= 0) showLeft(j.left);
+      if (j.rounds) updateRounds({ used: j.rounds.used, limit: j.rounds.limit, pending: false });
+      updBal(j.balance);
+      loadChats();
+    });
+  }).catch(function(e){
+    removeThinking();
+    toast(e.message || '网络出了点问题');
+  }).then(function(){
+    state.sending = false; setSendEnabled(true);
+  });
+}
+function addSysMsg(text){
+  var box = $('msgs');
+  var div = document.createElement('div');
+  div.className = 'msg-row ai';
+  div.innerHTML = '<div class="msg-av">📢</div><div class="bubble sys">' + esc(text) + '</div>';
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+function showLeft(n){
+  var el = $('leftNum');
+  el.textContent = '今天还能聊 ' + n + ' 次';
+  el.className = n <= 3 ? 'low' : '';
+  if (n <= 0) lockInput();
+}
+function lockInput(){
+  $('ta').disabled = true; $('ta').placeholder = '今天次数用完啦，明天再来吧';
+  $('btnSend').disabled = true;
+}
+function setSendEnabled(on){
+  $('btnSend').disabled = !on; $('cvSend').disabled = !on;
+}
+
+$('cvSend').addEventListener('click', function(){ var v=$('cvTa').value; $('cvTa').value=''; sendText(v); });
+$('cvTa').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var v=this.value;this.value='';sendText(v);} });
+$('cvTa').addEventListener('input', function(){ autoGrow(this); });
+$('btnSend').addEventListener('click', function(){ var v=$('ta').value; $('ta').value=''; autoGrow($('ta')); sendText(v); });
+$('ta').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var v=this.value;this.value='';autoGrow(this);sendText(v);} });
+$('ta').addEventListener('input', function(){ autoGrow(this); $('charNum').textContent = this.value.length ? (this.value.length + '/500') : ''; });
+document.querySelectorAll('.chip').forEach(function(c){
+  c.addEventListener('click', function(){ $('cvTa').value = this.getAttribute('data-q'); $('cvTa').focus(); autoGrow($('cvTa')); });
+});
+
+/* ================= 右侧面板 ================= */
+/* ===== 手机端：侧栏抽屉 + 面板全屏 ===== */
+function isMobile(){ return window.matchMedia('(max-width:820px)').matches; }
+function closeSideM(){ $('sidebar').classList.remove('mopen'); $('sideMask').classList.remove('on'); }
+function openPanelM(pane){
+  if (!isMobile()) return;
+  if (pane) {
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-pane') === pane); });
+    document.querySelectorAll('.pane').forEach(function(x){ x.classList.remove('on'); });
+    var pe = $('pane-' + pane); if (pe) pe.classList.add('on');
+  }
+  $('panel').classList.add('mopen');
+}
+function closePanelM(){ $('panel').classList.remove('mopen'); }
+if ($('mMenu')) $('mMenu').addEventListener('click', function(){
+  $('sidebar').classList.toggle('mopen');
+  $('sideMask').classList.toggle('on', $('sidebar').classList.contains('mopen'));
+});
+if ($('sideMask')) $('sideMask').addEventListener('click', closeSideM);
+if ($('panelClose')) $('panelClose').addEventListener('click', closePanelM);
+$('chatList').addEventListener('click', function(){ if (isMobile()) closeSideM(); });
+$('btnNew').addEventListener('click', function(){ if (isMobile()) closeSideM(); });
+if (isMobile()) $('panelToggle').textContent = '📋 流程 / 代码 / 运行';
+
+$('panelToggle').addEventListener('click', function(){
+  var p = $('panel');
+  if (isMobile()) { p.classList.contains('mopen') ? closePanelM() : openPanelM(); return; }
+  p.classList.toggle('closed');
+  this.textContent = p.classList.contains('closed') ? '◀ 展开面板' : '▶ 收起面板';
+});
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
+    document.querySelectorAll('.pane').forEach(function(x){ x.classList.remove('on'); });
+    this.classList.add('on');
+    $('pane-' + this.getAttribute('data-pane')).classList.add('on');
+    if (this.getAttribute('data-pane')==='run') ensureSim();
+  });
+});
+
+/* ---- 流程 ---- */
+function renderFlow(){
+  var has = !!String(state.flow || '').trim();
+  $('flowBox').classList.toggle('has', has);
+  $('flowEmpty').style.display = has ? 'none' : 'flex';
+  $('flowEmpty').textContent = PROMPT_EMPTY;
+  $('flowTa').style.display = has ? 'block' : 'none';
+  $('btnGenFlow').style.display = has ? 'none' : 'block';
+  $('flowActs').style.display = has ? 'block' : 'none';
+  if (!has) $('flowNullTip').style.display = 'none';
+  if (has && $('flowTa').value !== state.flow) $('flowTa').value = state.flow;
+}
+$('flowTa').addEventListener('input', function(){ state.flow = this.value; pushState(); });
+function genFlow(){
+  if (!state.chatId) { toast('先在中间聊聊你的创意吧'); return; }
+  if (state.sending) { toast('AI 正在回复中'); return; }
+  var fc = prices().flowCost;
+  needConfirm('本次操作将消耗 ' + fc + ' 积分（整理流程），确认生成吗？', function(){
+    if (state.chatId) pushState(true);
+    $('flowBox').classList.remove('has');
+    $('flowTa').style.display = 'none'; $('flowEmpty').style.display = 'flex';
+    $('btnGenFlow').style.display = 'none'; $('flowActs').style.display = 'none'; $('flowNullTip').style.display = 'none';
+    showPaneLoading('flowEmpty', '正在整理流程…');
+    api('/api/stu/chat/genflow', { method:'POST', body:{ chatId: state.chatId } }).then(function(j){
+      if (!j || !j.ok) { renderFlow(); toast(j && j.error || '生成失败，稍后再试'); return; }
+      state.flow = j.flow || '';
+      renderFlow();
+      if (!String(state.flow).trim()) $('flowNullTip').style.display = 'block';
+      updBal(j.balance);
+      toast('流程整理好啦，检查一下再生成代码');
+      openPanelM('flow');
+    }).catch(function(){ renderFlow(); toast('网络出了点问题'); });
+  });
+}
+$('btnGenFlow').addEventListener('click', genFlow);
+$('btnReFlow').addEventListener('click', genFlow);
+$('btnFlowToCode').addEventListener('click', function(){
+  if (!state.chatId) return;
+  pushState(true);
+  document.querySelector('.tab[data-pane="code"]').click();
+  genCode();
+});
+
+/* ---- 代码 ---- */
+var KW_RE = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(\d+(?:\.\d+)?)\b|\b(def|class|return|if|elif|else|for|while|in|import|from|as|and|or|not|True|False|None|break|continue|pass|lambda|try|except|finally|with|yield|global|nonlocal|is|await|async)\b/g;
+function highlightCode(code){
+  var src = String(code || ''), out = '', last = 0, m;
+  KW_RE.lastIndex = 0;
+  while ((m = KW_RE.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) out += '<span class="c-cm">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="c-str">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="c-num">' + esc(m[3]) + '</span>';
+    else if (m[4]) out += '<span class="c-kw">' + esc(m[4]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  out += esc(src.slice(last));
+  return out;
+}
+function syncCodeView(){
+  var code = String(state.code || '');
+  var ta = $('codeTa'), hl = $('codeHl'), gu = $('codeGutter');
+  if (ta.value !== code) ta.value = code;
+  hl.innerHTML = highlightCode(code) + '\n';
+  var n = code.split('\n').length;
+  var nums = []; for (var i = 1; i <= n; i++) nums.push(i);
+  gu.textContent = nums.join('\n');
+  hl.style.minHeight = '280px';
+  ta.style.height = Math.max(hl.scrollHeight, 280) + 'px';
+  ta.style.width = Math.max(hl.scrollWidth + 16, 200) + 'px';
+  if ($('codeLines')) $('codeLines').textContent = n + ' 行';
+}
+function renderCode(){
+  var has = !!String(state.code || '').trim();
+  $('codeFrame').classList.toggle('has', has);
+  $('codeEmpty').style.display = has ? 'none' : 'flex';
+  $('codeEmpty').textContent = PROMPT_EMPTY;
+  $('codeBoxWrap').style.display = has ? 'block' : 'none';
+  $('btnGenCode').style.display = has ? 'none' : 'block';
+  $('codeActs').style.display = has ? 'block' : 'none';
+  if (!has) $('codeNullTip').style.display = 'none';
+  if (has) syncCodeView();
+  updateRunPane();
+}
+$('codeTa').addEventListener('input', function(){ state.code = this.value; pushState(); syncCodeView(); updateRunPane(); });
+function genCode(){
+  if (!state.chatId) { toast('先在中间聊聊你的创意吧'); return; }
+  if (state.sending) { toast('AI 正在回复中'); return; }
+  var cc = prices().codeCost;
+  needConfirm('本次操作将消耗 ' + cc + ' 积分（生成代码），确认生成吗？', function(){
+    if (state.chatId) pushState(true);
+    $('codeFrame').classList.remove('has');
+    $('codeBoxWrap').style.display = 'none'; $('codeEmpty').style.display = 'flex';
+    $('btnGenCode').style.display = 'none'; $('codeActs').style.display = 'none'; $('codeNullTip').style.display = 'none';
+    showPaneLoading('codeEmpty', '正在编写代码，约需半分钟…');
+    api('/api/stu/chat/gencode', { method:'POST', body:{ chatId: state.chatId } }).then(function(j){
+      if (!j || !j.ok) { renderCode(); toast(j && j.error || '生成失败，稍后再试'); return; }
+      state.code = j.code || '';
+      renderCode();
+      if (!String(state.code).trim()) $('codeNullTip').style.display = 'block';
+      updBal(j.balance);
+      toast('代码生成好啦，点「去运行仿真」看看效果');
+      openPanelM('code');
+    }).catch(function(){ renderCode(); toast('网络出了点问题'); });
+  });
+}
+$('btnGenCode').addEventListener('click', genCode);
+$('btnReCode').addEventListener('click', genCode);
+$('btnCodeToRun').addEventListener('click', function(){
+  document.querySelector('.tab[data-pane="run"]').click();
+  openPanelM('run');
+});
+$('btnAdjust').addEventListener('click', function(){
+  var inp = $('adjInput'); var v = inp.value.trim();
+  if (!v) { toast('先说说想改哪里吧'); return; }
+  if (!state.chatId || !state.code) { toast('还没有代码可以调整'); return; }
+  var btn = this, ac = prices().adjustCost;
+  needConfirm('本次操作将消耗 ' + ac + ' 积分（调整代码），确认生成吗？', function(){
+    btn.disabled = true;
+    inp.value = '';
+    api('/api/stu/chat/adjust', { method:'POST', body:{ chatId: state.chatId, instruction: v } }).then(function(j){
+      btn.disabled = false;
+      if (!j || !j.ok) { toast(j && j.error || '调整失败，稍后再试'); return; }
+      state.code = j.code || state.code;
+      renderCode();
+      updBal(j.balance);
+      toast('✅ 代码调整好啦，点「去运行仿真」看效果');
+    });
+  });
+});
+$('adjInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $('btnAdjust').click(); } });
+$('btnCopy').addEventListener('click', function(){
+  if (!state.code) return;
+  var done = function(){ toast('代码已复制'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(state.code).then(done, function(){ fallbackCopy(); });
+  else fallbackCopy();
+  function fallbackCopy(){
+    var ta = document.createElement('textarea'); ta.value = state.code; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('复制失败，请手动选择'); }
+    ta.remove();
+  }
+});
+$('btnDl').addEventListener('click', function(){
+  if (!state.code) return;
+  var blob = new Blob([state.code], { type:'text/x-python;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'main.py';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  toast('已下载 main.py，可以刷入真掌控板');
+});
+/* ===== v3.5 保存作品弹窗（填信息 → 直接发布到编程社区）===== */
+var WK = { cover: '', taskType: '', taskTitle: '' };
+function openSaveModal(){
+  if (!state.code) { toast('还没有代码，先生成程序'); return; }
+  var show = function(meta){
+    WK.cover = ''; WK.taskType = (meta && meta.taskType) || ''; WK.taskTitle = (meta && meta.taskTitle) || '';
+    $('wkTitle').value = (state.title || '').slice(0, 20);
+    $('wkDesc').value = '';
+    $('wkCoverImg').style.display = 'none'; $('wkCoverImg').removeAttribute('src');
+    $('wkCoverPh').style.display = 'flex';
+    $('wkCoverBtn').disabled = false; $('wkCoverBtn').textContent = '✨ AI 生成封面';
+    if (window.CAPS && !window.CAPS.cover) { $('wkCoverBtn').style.display = 'none'; $('wkCoverTip').textContent = '老师没有开启 AI 生成封面，可以选一个表情当封面，也可以不选。'; }
+    else { $('wkCoverBtn').style.display = ''; $('wkCoverTip').textContent = '生成封面要等十几秒，也可以选表情或不选直接保存。'; }
+    var _rs = document.querySelectorAll('input[name="wkRemix"]'); _rs.forEach(function(r){ r.checked = false; });
+    $('wkFromTip').style.display = (window.REMIX_FROM ? 'block' : 'none');
+    if (window.REMIX_FROM) $('wkFromTip').textContent = '这篇改编自 ' + (window.REMIX_FROM.author || '同学') + ' 的《' + window.REMIX_FROM.title + '》，发布时会自动标注「改编自」。';
+    renderWkEmoji();
+    var cats = (SITE.freeCats && SITE.freeCats.length) ? SITE.freeCats : ['其他'];
+    if (WK.taskType === 'group') {
+      $('wkCatFixed').style.display = 'inline-block';
+      $('wkCatFixed').textContent = '🧑‍🤝‍🧑 小组任务' + (WK.taskTitle ? '：' + WK.taskTitle : '');
+      $('wkSub').style.display = 'none';
+      $('wkCatTip').textContent = '这是小组任务的作品，会自动归到「小组任务」里，不用选分类。';
+    } else {
+      $('wkCatFixed').style.display = 'none';
+      $('wkSub').style.display = 'block';
+      $('wkSub').innerHTML = cats.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+      $('wkCatTip').textContent = '选一个最合适的分类（自由创作，自己选）。';
+    }
+    $('wkMask').classList.add('on');
+  };
+  if (state.chatId) {
+    api('/api/stu/chats/messages?chatId=' + encodeURIComponent(state.chatId)).then(function(j){ show(j && j.ok ? j : null); });
+  } else show(null);
+}
+$('btnSaveWork').addEventListener('click', openSaveModal);
+$('wkCancel').addEventListener('click', function(){ $('wkMask').classList.remove('on'); });
+$('wkMask').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('on'); });
+$('wkCoverBtn').addEventListener('click', function(){
+  var btn = this;
+  var t = $('wkTitle').value.trim(), d = $('wkDesc').value.trim();
+  if (!t && !d) { toast('先写作品名字或一句话介绍，再生成封面'); return; }
+  btn.disabled = true; btn.textContent = '🎨 画封面中…';
+  api('/api/stu/work/cover', { method:'POST', body:{ title: t, desc: d } }).then(function(j){
+    btn.disabled = false; btn.textContent = '✨ 重新生成封面';
+    if (j && j.ok && j.cover) {
+      WK.cover = j.cover;
+      var img = $('wkCoverImg'); img.src = j.cover + '?t=' + Date.now(); img.style.display = 'block';
+      $('wkCoverPh').style.display = 'none';
+    } else {
+      btn.textContent = '✨ AI 生成封面';
+      toast((j && j.error) || '封面生成失败，可以直接保存');
+    }
+  });
+});
+$('wkOk').addEventListener('click', function(){
+  var btn = this;
+  var title = $('wkTitle').value.trim();
+  var desc = $('wkDesc').value.trim();
+  if (!title) { toast('先给作品起个名字'); return; }
+  var sub = (WK.taskType === 'group') ? '' : ($('wkSub').value || '');
+  var firstUser = (state.messages.find(function(m){return m.role==='user';}) || {}).text || '';
+  var payload = {
+    code: state.code, type:'gen',
+    title: title.slice(0,30), desc: desc,
+    idea: (desc || firstUser).slice(0,500),
+    sub: sub, cover: WK.cover,
+    remix: (function(){ var r = document.querySelector('input[name="wkRemix"]:checked'); return r ? r.value : ''; })(),
+    from: (window.REMIX_FROM || null),
+    chatId: state.chatId || '',
+    flow: state.flow || '',
+    rules: state.flow ? state.flow.split('\n').map(function(s){return s.trim();}).filter(Boolean).slice(0,30) : []
+  };
+  var doSave = function(publish, update){
+    payload.publish = !!publish; payload.update = !!update;
+    btn.disabled = true; btn.textContent = update ? '更新中…' : (publish ? '发布中…' : '保存中…');
+    return api('/api/stu/space/save', { method:'POST', body: payload }).then(function(j){
+      btn.disabled = false; btn.textContent = '保存';
+      if (j && j.ok && j.dup) {
+        askConfirm('该程序已被发布过（社区里是 v' + (j.version || 1) + '「' + (j.published && j.published.title || title) + '」），是否需要更新？更新后社区里会变成现在这个最新版本。', function(yes){
+          if (yes) doSave(true, true); else toast('没有更新，社区里还是原来的版本');
+        }, '更新', '不更新');
+        return;
+      }
+      if (j && j.ok) {
+        $('wkMask').classList.remove('on');
+        if (j.published && !j.published.updated) toast('🎉 已发布到编程社区 v' + j.version);
+        else if (j.published && j.published.updated) toast('✅ 已更新，社区里现在是 v' + j.version);
+        else toast('💾 已保存到我的空间（没有发布到社区）');
+      } else toast((j && j.error) || '保存失败');
+    });
+  };
+  // 先问：发布到社区，还是只保存
+  askConfirm('要把「' + title.slice(0,30) + '」发布到编程社区吗？发布后社区里的同学都能看到、能点赞；选「不发布」就只存到你自己的空间。', function(yes){
+    if (yes && !document.querySelector('input[name="wkRemix"]:checked')) { $('wkMask').classList.add('on'); toast('发布到社区前，请先选一下「是否允许他人改编」'); return; }
+    doSave(yes, false);
+  }, '发布到社区', '不发布，只保存');
+});
+
+/* ---- 运行 ---- */
+function updateRunPane(){
+  $('runEmpty').style.display = state.code ? 'none' : 'block';
+  $('simBox').style.display = state.code ? 'block' : 'none';
+}
+function ensureSim(){
+  updateRunPane();
+  if (state.simReady) return;
+  state.simReady = true;
+  if (window.SIM) {
+    SIM.init($('simBox'), { token: TOKEN, getCode: function(){ return state.code || ''; }, term: $('runTerm'), onError: onRunError });
+  } else {
+    $('simBox').innerHTML = '<div class="pane-empty">仿真器加载失败，请刷新页面</div>';
+  }
+}
+$('btnGoCode').addEventListener('click', function(){
+  document.querySelector('.tab[data-pane="code"]').click();
+});
+
+/* ================= 统一输出终端（仿真 + 真板子） ================= */
+var LAST_ERR = '';
+function termLog(text, kind){
+  var t = $('runTerm'); if (!t) return;
+  var col = kind === 'err' ? '#ff7b72' : kind === 'hint' ? '#7ee787' : kind === 'warn' ? '#e3b341' : kind === 'info' ? '#79c0ff' : '#e6edf3';
+  var d = document.createElement('div'); d.style.color = col;
+  d.textContent = text;
+  t.appendChild(d); t.scrollTop = t.scrollHeight;
+}
+function nowTs(){ var n = new Date(); return '[' + ('0'+n.getHours()).slice(-2) + ':' + ('0'+n.getMinutes()).slice(-2) + ':' + ('0'+n.getSeconds()).slice(-2) + '] '; }
+function onRunError(msg){
+  LAST_ERR = String(msg || '');
+  $('fixBar').style.display = LAST_ERR ? 'block' : 'none';
+}
+function slog(t){
+  var str = String(t == null ? '' : t);
+  var kind = 'normal';
+  if (/Traceback|Error|错误|失败|exception/i.test(str)) kind = 'err';
+  else if (/✅|已连接|刷入完成|成功/.test(str)) kind = 'hint';
+  else if (/^(就绪|已断开|开始刷入|当前离线|提示)/.test(str)) kind = 'warn';
+  termLog(nowTs() + str, kind);
+  if (kind === 'err') onRunError(str);
+}
+$('btnTermClear').addEventListener('click', function(){
+  $('runTerm').innerHTML = ''; LAST_ERR = ''; $('fixBar').style.display = 'none';
+});
+$('btnClearProg').addEventListener('click', function(){
+  try { if (window.SIM) { SIM.stop(); SIM.reset(); } } catch(e){}
+  $('runTerm').innerHTML = ''; LAST_ERR = ''; $('fixBar').style.display = 'none';
+  toast('🧹 掌控板里的程序已清空，再点「▶ 运行仿真」重新开始');
+});
+$('btnFix').addEventListener('click', function(){
+  if (!state.chatId || !state.code) { toast('还没有代码可以修'); return; }
+  if (!LAST_ERR) return;
+  var btn = this; btn.disabled = true; btn.textContent = '🔧 正在修…';
+  api('/api/stu/chat/fix', { method:'POST', body:{ chatId: state.chatId, error: LAST_ERR } }).then(function(j){
+    btn.disabled = false; btn.textContent = '🔧 帮我把报错修好（免费）';
+    if (!j || !j.ok) { toast(j && j.error || '修复失败，稍后再试'); return; }
+    state.code = j.code || state.code;
+    renderCode();
+    $('fixBar').style.display = 'none'; LAST_ERR = '';
+    termLog('✅ 报错已修好（不扣积分），再点「运行」试试', 'hint');
+    if (j.note) termLog('老师说明：' + j.note, 'hint');
+    toast('✅ 报错修好啦，不扣积分');
+  }).catch(function(){ btn.disabled = false; btn.textContent = '🔧 帮我把报错修好（免费）'; });
+});
+
+/* ================= 串口：连接真实掌控板 ================= */
+var SER = null, SER_ON = false;
+$('btnSerial').addEventListener('click', async function(){
+  if (!window.MBSerial || !MBSerial.isSupported()) { var msgU = '当前浏览器不支持串口，请用 Chrome 或 Edge 打开这个页面'; toast(msgU); slog(msgU); return; }
+  if (SER_ON) {
+    try { await SER.disconnect(); } catch(e){}
+    SER = null; SER_ON = false;
+    this.textContent = '🔌 连接掌控板'; this.classList.remove('on');
+    $('btnFlash').style.display = 'none';
+    slog('已断开连接');
+    return;
+  }
+  SER = new MBSerial({
+    onStatus: function(){},
+    onOutput: function(t){ if (t && String(t).trim()) slog(String(t).trim()); }
+  });
+  try {
+    await SER.connect();
+    SER_ON = true;
+    this.textContent = '✅ 已连接（点击断开）'; this.classList.add('on');
+    $('btnFlash').style.display = '';
+    slog('✅ 掌控板已连接，点「刷入运行」把程序写进板子');
+    termLog('—— 下面开始显示掌控板回传的内容（和板子屏幕同步）——', 'hint');
+  } catch(e) { var mC = (e && e.message) || String(e); slog('连接失败：' + mC); toast('连接失败：' + mC); SER = null; }
+});
+$('btnFlash').addEventListener('click', async function(){
+  if (!SER || !SER_ON) { toast('先点「连接掌控板」'); return; }
+  if (!state.code) { toast('还没有代码，先生成代码吧'); return; }
+  var btn = this; btn.disabled = true;
+  slog('开始刷入 main.py（' + state.code.split('\n').length + ' 行）…');
+  try {
+    await SER.writeProgram(state.code, function(p){ if (p && p.percent) btn.textContent = '⬇ ' + p.percent + '%'; });
+    slog('✅ 刷入完成，程序已在掌控板上运行啦');
+  } catch(e) { var mF = (e && e.message) || String(e); slog('刷入失败：' + mF); toast('刷入失败：' + mF); }
+  btn.textContent = '⬇ 刷入运行'; btn.disabled = false;
+});
+
+/* 打开运行页时先铺好终端 */
+updateRunPane();
+/* ================= 历史创意 ================= */
+var IDEAS = [];
+$('ideaHd').addEventListener('click', function(){ $('ideaBox').classList.toggle('open'); });
+function loadIdeas(){
+  api('/api/stu/space').then(function(j){
+    if (!j || !j.ok) return;
+    IDEAS = (j.programs || []).slice().reverse();
+    renderIdeas();
+  });
+}
+function renderIdeas(){
+  var box = $('ideaList');
+  if (!IDEAS.length) { box.innerHTML = '<div class="side-empty" style="padding:8px 0">空空如也</div>'; return; }
+  box.innerHTML = IDEAS.map(function(p, i){
+    var t = p.title || (p.idea || '').slice(0, 12) || '未命名';
+    return '<div class="idea-it" data-i="' + i + '"><span class="v">v' + p.version + '</span>' + esc(t) + '</div>';
+  }).join('');
+}
+$('ideaList').addEventListener('click', function(e){
+  var it = e.target.closest('.idea-it'); if (!it) return;
+  var p = IDEAS[Number(it.getAttribute('data-i'))]; if (!p) return;
+  $('dTitle').textContent = 'v' + p.version + '　' + (p.title || '我的创意');
+  var html = '';
+  html += '<div class="dsec"><h4>⏰ 保存时间</h4><div class="ct">' + esc((p.time||'').replace('T',' ').slice(0,19)) + '</div></div>';
+  if (p.idea) html += '<div class="dsec"><h4>💡 我的创意</h4><div class="ct">' + esc(p.idea) + '</div></div>';
+  if (p.rules && p.rules.length) html += '<div class="dsec"><h4>🧭 运行流程</h4><div class="ct">' + esc(p.rules.join('\n')) + '</div></div>';
+  if (p.code) html += '<div class="dsec"><h4>📜 程序代码</h4><pre class="code">' + esc(p.code) + '</pre></div>';
+  $('dBody').innerHTML = html;
+  $('drawer').classList.add('open'); $('mask').classList.add('on');
+});
+$('dClose').addEventListener('click', closeDrawer);
+$('mask').addEventListener('click', closeDrawer);
+function closeDrawer(){ $('drawer').classList.remove('open'); $('mask').classList.remove('on'); }
+
+/* ================= 其他 ================= */
+$('hdUser').addEventListener('click', function(){ location.href = 'workbench.html'; });
+$('btnQuit').addEventListener('click', function(){
+  if (!confirm('退出登录吗？')) return;
+  try { localStorage.removeItem('stuToken'); } catch(e){}
+  location.href = '/';
+});
+
+/* 首次登录改密码弹窗 */
+function openPwdMask(){
+  $('pwdMask').classList.add('on');
+  setTimeout(function(){ try { $('np1').focus(); } catch(e){} }, 120);
+}
+function saveNewPwd(){
+  var a = $('np1').value.trim(), b = $('np2').value.trim();
+  var tip = $('npTip');
+  if (a.length < 6) { tip.textContent = '新密码至少 6 位'; tip.style.color = 'var(--red)'; return; }
+  if (a === b && a === '123456') { tip.textContent = '不能还用 123456 当新密码哦'; tip.style.color = 'var(--red)'; return; }
+  if (a !== b) { tip.textContent = '两次输入的新密码不一样'; tip.style.color = 'var(--red)'; return; }
+  var btn = $('npOk'); btn.disabled = true; btn.textContent = '保存中…';
+  api('/api/stu/me/pwd', { method:'POST', body:{ oldPwd:'123456', newPwd:a } }).then(function(j){
+    btn.disabled = false; btn.textContent = '改好了，开始使用';
+    if (!j || !j.ok) { tip.textContent = (j && j.error) || '改密码失败，稍后再试'; tip.style.color = 'var(--red)'; return; }
+    if (ME) ME.mustChange = false;
+    $('pwdMask').classList.remove('on');
+    toast('✅ 密码改好了，可以开始啦');
+  }).catch(function(){ btn.disabled = false; btn.textContent = '改好了，开始使用'; tip.textContent = '网络错误，稍后再试'; });
+}
+$('npOk').addEventListener('click', saveNewPwd);
+$('np2').addEventListener('keydown', function(e){ if (e.key === 'Enter') saveNewPwd(); });
+
+/* 初始化 */
+renderFlow(); renderCode(); paintRoundInfo(); paintPrices();
+
+boot();
+</script>
+<style>
+#forceBar{display:none;position:fixed;top:54px;left:0;right:0;z-index:40;background:#fff7ed;border-bottom:2px solid #fb5607;color:#9a3412;font-size:13px;font-weight:700;text-align:center;padding:8px 12px}
+#todoBox{margin-top:10px;text-align:left;max-width:520px;width:100%;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 4px 14px rgba(0,0,0,.06);font-size:13px;display:none}
+</style>
+<script>
+/* ===== v4.4：改编 / AI 权限 / 消息列表 / 必做任务强制 / 分组提醒 ===== */
+var CAPS = {}; window.CAPS = CAPS;
+var FORCE_TASK = null; window.REMIX_FROM = null;
+var MSGS = [], MSGS_SEEN = {};
+var EMOJIS = ['🎮','💡','🔊','🌈','🤖','🎵','🚀','⏰','🏠','🌟','🔥','🐱','🧩','📚','🎯','🎨','🛠️','🌱'];
+
+function renderWkEmoji(){
+  var row = document.getElementById('wkEmojiRow'); if (!row) return;
+  row.innerHTML = EMOJIS.map(function(e){ return '<button type="button" data-e="'+e+'" style="font-size:22px;width:38px;height:38px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer;line-height:1">'+e+'</button>'; }).join('')
+    + '<button type="button" data-e="" style="font-size:12px;padding:0 10px;height:38px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer">不用</button>';
+  row.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    WK.cover = b.getAttribute('data-e') || '';
+    var img = document.getElementById('wkCoverImg'); if (img) { img.style.display = 'none'; img.removeAttribute('src'); }
+    var ph = document.getElementById('wkCoverPh'); if (ph) { ph.style.display = 'flex'; ph.textContent = WK.cover || '还没有封面'; }
+    row.querySelectorAll('button').forEach(function(x){ x.style.borderColor = '#e5e7eb'; x.style.background = '#fff'; });
+    b.style.borderColor = '#fb5607'; b.style.background = '#fff7ed';
+  }); });
+}
+api('/api/stu/aicaps').then(function(j){ if (j && j.ok && j.caps) Object.assign(CAPS, j.caps); }).catch(function(){});
+
+/* ---- 必做任务强制 + 待完成任务列表 ---- */
+async function loadGuideTask(){
+  try {
+    var j = await api('/api/stu/tasks');
+    if (!j || !j.ok) return;
+    if (SITE && SITE.tasksOn === false) return;
+    var bar = document.getElementById('forceBar');
+    if (j.force) {
+      FORCE_TASK = j.force;
+      if (!bar) { bar = document.createElement('div'); bar.id = 'forceBar'; document.body.appendChild(bar); }
+      var dl = j.force.deadlineAt ? String(j.force.deadlineAt).replace('T', ' ') : '';
+      bar.style.display = 'block';
+      bar.innerHTML = '⏰ 现在为任务时间：' + esc(j.force.title) + (dl ? '（截止 ' + esc(dl) + '）' : '') + ' · 现在只能做这个任务，做完保存后就能自由编程';
+      var nb = document.getElementById('btnNew'); if (nb) { nb.disabled = true; nb.title = '现在为任务时间，先完成必做任务'; nb.style.opacity = '.4'; }
+      CUR_TASK = j.force;
+      document.getElementById('cvTaskTitle').textContent = '⏰ ' + j.force.title;
+      document.getElementById('cvTaskDesc').textContent = (j.force.desc || '') + (dl ? '\n截止时间：' + dl + '（到点自动解除）' : '');
+      document.getElementById('cvTask').style.display = 'block';
+      var ttl = document.querySelector('.cv-task-tt'); if (ttl) ttl.textContent = '⏰ 现在为任务时间';
+      var chips = document.querySelector('.cv-chips'); if (chips) chips.style.display = 'none';
+      var tips = document.getElementById('cvTips'); if (tips) tips.style.display = 'none';
+    } else {
+      FORCE_TASK = null; if (bar) bar.style.display = 'none';
+      var nb2 = document.getElementById('btnNew'); if (nb2) { nb2.disabled = false; nb2.title = ''; nb2.style.opacity = ''; }
+      var ttl2 = document.querySelector('.cv-task-tt'); if (ttl2) ttl2.textContent = '📌 今天要完成';
+    }
+    var box = document.getElementById('todoBox');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'todoBox';
+      var cv = document.getElementById('cvTask'); if (cv && cv.parentNode) cv.parentNode.insertBefore(box, cv.nextSibling);
+    }
+    var list = j.tasks || [];
+    var pend = list.filter(function(t){ return !t.my; });
+    var done = list.filter(function(t){ return t.my; });
+    var html = '';
+    if (pend.length) html += '<div class="cv-task-tt">📝 待完成任务</div>' + pend.map(function(t){
+      return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="flex:1">' + esc(t.title) + (t.must ? ' <span style="color:#e03131;font-weight:700">必做</span>' : '') + (t.deadlineAt ? ' <span style="font-size:11.5px;color:#9ca3af">截止 ' + esc(String(t.deadlineAt).replace('T',' ')) + '</span>' : '') + '</span><button type="button" class="hero-todo" data-id="' + t.id + '" style="font-size:12px;padding:4px 10px;border:none;border-radius:99px;background:#fb5607;color:#fff;cursor:pointer">开始任务</button></div>';
+    }).join('');
+    if (done.length) html += '<div class="cv-task-tt" style="margin-top:6px">✅ 已完成</div>' + done.map(function(t){
+      return '<div style="padding:3px 0">' + esc(t.title) + ' <span style="font-weight:700;color:#15803d">' + esc(t.my.level || '已提交') + (t.my.level ? ' 级' : '') + '</span>' + (t.my.comment ? ' <span style="font-size:12px;color:#6b7280">' + esc(t.my.comment) + '</span>' : '') + '</div>';
+    }).join('');
+    if (html) {
+      box.innerHTML = html; box.style.display = 'block';
+      box.querySelectorAll('.hero-todo').forEach(function(b){ b.addEventListener('click', function(){
+        var t = list.find(function(x){ return x.id === b.getAttribute('data-id'); }); if (t) startTask(t);
+      }); });
+    } else box.style.display = 'none';
+    /* 从消息里的「去完成」跳过来：?task=任务id */
+    try {
+      var want = new URLSearchParams(location.search).get('task');
+      if (want) {
+        var tw = list.find(function(x){ return x.id === want; });
+        if (tw && !tw.my) { startTask(tw); try { history.replaceState(null, '', location.pathname); } catch (e2) {} }
+        else if (tw && tw.my) toast('这个任务你已经提交过啦 ✅');
+      }
+    } catch (e3) {}
+  } catch (e) {}
+}
+function startTask(t){
+  CUR_TASK = t;
+  toast('✏️ 已开始任务「' + t.title + '」，写下你的想法，做完点「保存为作品」提交');
+  goCover();
+  var ta = document.getElementById('cvTa');
+  if (ta) { ta.value = '我要完成任务：' + t.title + (t.desc ? '，' + t.desc : ''); ta.focus(); }
+}
+
+/* ---- 消息中心（学生）/ 信息列表（老师） ---- */
+function ensureMsgModal(){
+  if (document.getElementById('msgMask')) return;
+  var d = document.createElement('div'); d.id = 'msgMask'; d.className = 'wk-mask';
+  d.innerHTML = '<div class="wk-box" style="max-width:470px"><div class="wk-tt">📨 信息列表</div><div id="msgList" style="max-height:60vh;overflow-y:auto;margin-top:10px"></div><div class="wk-foot" style="margin-top:10px"><button class="wk-cancel" id="msgClose" type="button">关闭</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', function(e){ if (e.target === d) d.classList.remove('on'); });
+  d.querySelector('#msgClose').addEventListener('click', function(){ d.classList.remove('on'); });
+}
+function msgKindLabel(m){
+  return m.scope === 'group' ? '🧑‍🤝‍🧑 小组消息' : (m.scope === 'person' ? '✉️ 老师私信' : '🏫 班级消息');
+}
+function renderMsgList(){
+  ensureMsgModal();
+  var box = document.getElementById('msgList');
+  if (!MSGS.length) { box.innerHTML = '<div style="color:#9ca3af;font-size:13px;padding:16px 0;text-align:center">还没有消息</div>'; return; }
+  box.innerHTML = MSGS.map(function(m){
+    return '<div class="msg-card" data-id="'+m.id+'" style="border:1px solid #e5e7eb;border-left:4px solid ' + (m.read ? '#e5e7eb' : '#fb5607') + ';border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff">'
+      + '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:700;color:#fb5607">' + msgKindLabel(m) + '</span>' + (m.level==='strong' ? '<span style="font-size:11px;background:#fee2e2;color:#b91c1c;border-radius:99px;padding:1px 7px;font-weight:700">强提醒</span>' : '') + (m.read ? '' : '<span style="font-size:11px;color:#2563eb">● 未读</span>')
+      + '<span style="margin-left:auto;font-size:11.5px;color:#9ca3af">' + esc(String(m.fromName||'老师')) + ' · ' + esc(String(m.time||'').slice(5,16).replace('T',' ')) + '</span></div>'
+      + '<div style="font-size:13.5px;color:#111827;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(m.text||'') + '</div>'
+      + '</div>';
+  }).join('');
+  box.querySelectorAll('.msg-card').forEach(function(c){ c.addEventListener('click', function(){
+    var m = MSGS.find(function(x){ return x.id === c.getAttribute('data-id'); }); if (!m) return;
+    if (!m.read) { m.read = true; markMsgRead(m.id); refreshMsgBadge(); }
+    showMsgDetail(m);
+  }); });
+}
+function showMsgDetail(m){
+  var box = document.getElementById('msgList');
+  box.innerHTML = '<div style="font-size:13px;color:#6b7280">' + msgKindLabel(m) + ' · ' + esc(m.fromName || '老师') + ' · ' + esc(String(m.time||'').slice(0,16).replace('T',' ')) + '</div>'
+    + '<div style="font-size:15px;line-height:1.9;white-space:pre-wrap;margin:10px 0 16px">' + esc(m.text || '') + '</div>'
+    + (m.task ? ('<div style="border:1px dashed #fb5607;border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#fff7ed">'
+        + '<div style="font-size:12px;font-weight:800;color:#fb5607;margin-bottom:4px">📋 附带任务' + (m.task.must ? ' · 必做' : '') + (m.task.done ? ' · ✅ 已提交' : '') + '</div>'
+        + '<div style="font-size:15px;font-weight:700;color:#1d3a6e">' + esc(m.task.title || '') + '</div>'
+        + (m.task.desc ? '<div style="font-size:13.5px;color:#374151;margin-top:4px;white-space:pre-wrap">' + esc(m.task.desc) + '</div>' : '')
+        + (m.task.deadline ? '<div style="font-size:12px;color:#9ca3af;margin-top:4px">截止：' + esc(m.task.deadline) + '</div>' : '')
+        + ((m.task.online !== false && !m.task.done) ? '<button type="button" id="msgTaskGo" style="margin-top:8px;font-size:13px;padding:6px 14px;border:none;border-radius:99px;background:#fb5607;color:#fff;cursor:pointer">去完成 →</button>' : '')
+        + '</div>') : '')
+    + '<button type="button" id="msgBack" class="btn-sm">← 返回信息列表</button>';
+  var bk = box.querySelector('#msgBack'); if (bk) bk.addEventListener('click', renderMsgList);
+  var tg = box.querySelector('#msgTaskGo');
+  if (tg) tg.addEventListener('click', function(){
+    try { localStorage.setItem('wbGoTask', m.task.id); } catch (e) {}
+    location.href = 'workbench.html?task=' + encodeURIComponent(m.task.id);
+  });
+}
+function markMsgRead(id){ api('/api/stu/msgs/read', { method:'POST', body:{ id: id } }).catch(function(){}); }
+function refreshMsgBadge(){
+  var n = MSGS.filter(function(m){ return !m.read; }).length;
+  var b = document.getElementById('hdMsgN'); if (!b) return; b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+}
+var _msgLoaded = false;
+function loadMsgs(){
+  if (window._msgBusy) return; window._msgBusy = true;
+  api('/api/stu/msgs').then(function(j){
+    window._msgBusy = false;
+    if (!j || !j.ok) return;
+    var list = j.list || [];
+    var isNew = !_msgLoaded; _msgLoaded = true;
+    MSGS = list; refreshMsgBadge();
+    if (!isNew) {   /* 轮询时发现新消息：弱提醒 toast；强提醒弹窗 */
+      var fresh = MSGS.filter(function(m){ return !m.read && !MSGS_SEEN[m.id]; });
+      if (fresh.length) {
+        if (!(ME && ME.isTeacher)) toast('📩 收到新消息：' + String(fresh[0].text || '').slice(0, 24));
+      }
+    } else { MSGS.forEach(function(m){ if (m.read) MSGS_SEEN[m.id] = 1; }); }
+    var strong = MSGS.filter(function(m){ return m.level === 'strong' && !m.read && !MSGS_SEEN[m.id]; });
+    if (strong.length) {
+      MSGS_SEEN[strong[0].id] = 1;
+      ensureMsgModal(); document.getElementById('msgMask').classList.add('on');
+      showMsgDetail(strong[0]);
+      if (!strong[0].read) { strong[0].read = true; markMsgRead(strong[0].id); }
+      refreshMsgBadge();
+    } else { MSGS.forEach(function(m){ MSGS_SEEN[m.id] = 1; }); }
+  }).catch(function(){ window._msgBusy = false; });
+}
+var TCH_TAB = 'inbox', TCH_DATA = [], TCH_COUNTS = {};
+function openTeacherInbox(tab){
+  TCH_TAB = tab || TCH_TAB || 'inbox';
+  ensureMsgModal();
+  var box = document.getElementById('msgList');
+  document.getElementById('msgMask').classList.add('on');
+  box.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:10px">'
+    + '<button type="button" data-tt="inbox" style="flex:1;padding:8px 0;border-radius:10px;border:1px solid ' + (TCH_TAB==='inbox'?'#fb5607':'#e5e7eb') + ';background:' + (TCH_TAB==='inbox'?'#fff7ed':'#fff') + ';font-weight:700;cursor:pointer">📥 信息列表' + (TCH_COUNTS.unread ? '（' + TCH_COUNTS.unread + '）' : '') + '</button>'
+    + '<button type="button" data-tt="sent" style="flex:1;padding:8px 0;border-radius:10px;border:1px solid ' + (TCH_TAB==='sent'?'#fb5607':'#e5e7eb') + ';background:' + (TCH_TAB==='sent'?'#fff7ed':'#fff') + ';font-weight:700;cursor:pointer">📤 我发出的</button>'
+    + '</div><div id="tchBody"><div style="color:#9ca3af;font-size:13px;padding:12px 0;text-align:center">加载中…</div></div>';
+  box.querySelectorAll('button[data-tt]').forEach(function(b){ b.addEventListener('click', function(){ openTeacherInbox(b.getAttribute('data-tt')); }); });
+  if (TCH_TAB === 'inbox') tchLoadInbox(); else tchLoadSent();
+}
+function tchHd(extra){ var h = { 'x-stu-token': TOKEN }; var t=''; try { t = localStorage.getItem('adminToken')||''; } catch(e){} if (t) h['x-admin-token']=t; if (extra) Object.assign(h, extra); return h; }
+function tchLoadInbox(){
+  var body = document.getElementById('tchBody'); if (!body) return;
+  fetch('/api/admin/inbox', { headers: tchHd() }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) { body.innerHTML = '<div style="color:#b91c1c;font-size:13px">' + esc((j && j.error) || '加载失败') + '</div>'; return; }
+    TCH_COUNTS = j.counts || {}; TCH_DATA = j.list || [];
+    var list = TCH_DATA;
+    if (!list.length) { body.innerHTML = '<div style="color:#9ca3af;font-size:13px;text-align:center;padding:20px 0">还没有消息</div>'; return; }
+    var TN = { sensitive:'🚫 敏感词', note:'💬 学生留言', borrow:'🧰 借用申请', round:'🔁 解除轮数申请' };
+    body.innerHTML = list.map(function(x){
+      var stTag = x.status === 'pending' ? '<span style="font-size:11px;background:#fef3c7;color:#b45309;border-radius:99px;padding:1px 7px;font-weight:700">待处理</span>' : '';
+      return '<div class="msg-card" data-id="' + esc(x.id) + '" style="border:1px solid #e5e7eb;border-left:4px solid ' + (x.read ? '#e5e7eb' : '#fb5607') + ';border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff">'
+        + '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:700;color:#fb5607">' + (TN[x.type] || '📨 消息') + '</span>' + stTag + '<span style="font-size:12.5px;font-weight:700;color:#1d3a6e">' + esc(x.name || '（未登录）') + (x.cls ? ' · ' + esc(x.cls) + '班' : '') + '</span><span style="margin-left:auto;font-size:11.5px;color:#9ca3af">' + esc(String(x.time||'').slice(5,16).replace('T',' ')) + '</span></div>'
+        + '<div style="font-size:13px;color:#111827;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(x.text || '（没有内容）') + '</div></div>';
+    }).join('');
+    body.querySelectorAll('.msg-card').forEach(function(c){ c.addEventListener('click', function(){
+      var x = TCH_DATA.find(function(v){ return v.id === c.getAttribute('data-id'); }); if (x) tchInboxDetail(x);
+    }); });
+  }).catch(function(){ body.innerHTML = '<div style="color:#b91c1c;font-size:13px">加载失败</div>'; });
+}
+function tchInboxDetail(x){
+  var body = document.getElementById('tchBody'); if (!body) return;
+  var TN = { sensitive:'🚫 敏感词', note:'💬 学生留言', borrow:'🧰 借用申请', round:'🔁 解除轮数申请' };
+  var act = '';
+  if ((x.type === 'round' || x.type === 'borrow') && x.status === 'pending') {
+    act = '<div style="display:flex;gap:8px;align-items:center;margin:12px 0">'
+      + (x.type === 'round' ? '<input id="tchRounds" type="number" min="1" max="200" value="20" style="width:76px;padding:6px 8px;border:1px solid #e5e7eb;border-radius:8px">' : '')
+      + '<button type="button" id="tchOk" style="flex:1;padding:8px 0;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">✅ 同意' + (x.type === 'round' ? '并加轮数' : '') + '</button>'
+      + '<button type="button" id="tchNo" style="flex:1;padding:8px 0;border:none;border-radius:10px;background:#e5e7eb;color:#374151;font-weight:700;cursor:pointer">❌ 不同意</button></div>';
+  } else if (x.status === 'ok' || x.status === 'no') {
+    act = '<div style="font-size:13px;color:' + (x.status === 'ok' ? '#16a34a' : '#9ca3af') + ';margin:10px 0;font-weight:700">' + (x.status === 'ok' ? '✅ 已同意' : '❌ 已不同意') + '</div>';
+  }
+  body.innerHTML = '<div style="font-size:15px;font-weight:700;color:#1d3a6e">' + (TN[x.type] || '📨 消息') + ' · ' + esc(x.name || '') + (x.cls ? ' · ' + esc(x.cls) + '班' : '') + '</div>'
+    + '<div style="font-size:12px;color:#9ca3af;margin-top:3px">' + esc(String(x.time||'').slice(0,16).replace('T',' ')) + '</div>'
+    + '<div style="font-size:15px;line-height:1.9;white-space:pre-wrap;margin:10px 0;background:#f9fafb;border-radius:10px;padding:10px 12px">' + esc(x.text || '（没有内容）') + '</div>'
+    + act
+    + '<button type="button" id="tchBack" class="btn-sm">← 返回信息列表</button>';
+  var bk = body.querySelector('#tchBack'); if (bk) bk.addEventListener('click', function(){ tchLoadInbox(); });
+  function decide(ok){
+    var rounds = undefined; var ri = body.querySelector('#tchRounds'); if (ri) rounds = Number(ri.value || 20);
+    fetch('/api/admin/inbox/decide', { method:'POST', headers: tchHd({ 'Content-Type':'application/json' }), body: JSON.stringify({ id: x.id, ok: ok, rounds: rounds }) })
+      .then(function(r){ return r.json(); }).then(function(j){
+        if (!j || !j.ok) { toast((j && j.error) || '操作失败'); return; }
+        toast(ok ? ('✅ 已同意' + (j.granted ? '，加了 ' + j.granted + ' 轮' : '')) : '已不同意');
+        tchLoadInbox();
+      }).catch(function(){ toast('操作失败'); });
+  }
+  var okb = body.querySelector('#tchOk'); if (okb) okb.addEventListener('click', function(){ decide(true); });
+  var nob = body.querySelector('#tchNo'); if (nob) nob.addEventListener('click', function(){ decide(false); });
+  fetch('/api/admin/inbox/read', { method:'POST', headers: tchHd({ 'Content-Type':'application/json' }), body: JSON.stringify({ id: x.id }) }).catch(function(){});
+}
+function tchLoadSent(){
+  var body = document.getElementById('tchBody'); if (!body) return;
+  fetch('/api/admin/msgs', { headers: tchHd() }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) { body.innerHTML = '<div style="color:#b91c1c;font-size:13px">' + esc((j && j.error) || '加载失败') + '</div>'; return; }
+    var list = j.list || [];
+    if (!list.length) { body.innerHTML = '<div style="color:#9ca3af;font-size:13px;text-align:center;padding:20px 0">您还没有发过消息</div>'; return; }
+    var SN = { class:'🏫 班级', group:'🧑‍🤝‍🧑 小组', person:'✉️ 个人' };
+    body.innerHTML = list.map(function(m){
+      return '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff">'
+        + '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:700;color:#fb5607">' + (SN[m.scope] || '') + ' ' + esc(m.targetName || '') + '</span>'
+        + (m.level === 'strong' ? '<span style="font-size:11px;background:#fee2e2;color:#b91c1c;border-radius:99px;padding:1px 7px;font-weight:700">强提醒</span>' : '')
+        + '<span style="margin-left:auto;font-size:11.5px;color:#9ca3af">' + esc(String(m.time||'').slice(5,16).replace('T',' ')) + '</span></div>'
+        + '<div style="font-size:13.5px;color:#111827;margin-top:5px;white-space:pre-wrap">' + esc(m.text || '') + '</div>'
+        + (m.task ? '<div style="font-size:12px;color:#b45309;margin-top:4px">📋 附带任务：' + esc(m.task.title || '') + '</div>' : '')
+        + '<div style="font-size:11.5px;color:#9ca3af;margin-top:5px">已读 ' + (m.read || 0) + ' / ' + (m.total || 0) + '</div></div>';
+    }).join('');
+  }).catch(function(){ body.innerHTML = '<div style="color:#b91c1c;font-size:13px">加载失败</div>'; });
+}
+function tchBadge(){
+  if (!(ME && ME.isTeacher)) return;
+  fetch('/api/admin/inbox', { headers: tchHd() }).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) return; TCH_COUNTS = j.counts || {};
+    var n = (TCH_COUNTS.unread || 0);
+    var b = document.getElementById('hdMsgN'); if (!b) return; b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+  }).catch(function(){});
+}
+var _mb = document.getElementById('hdMsgBtn');
+if (_mb) _mb.addEventListener('click', function(){ if (ME && ME.isTeacher) { openTeacherInbox('inbox'); return; } ensureMsgModal(); document.getElementById('msgMask').classList.add('on'); renderMsgList(); });
+
+/* ---- 必做任务时：不许打开别的对话 ---- */
+var _openChat0 = openChat;
+openChat = function(id){
+  if (FORCE_TASK) { toast('⏰ 现在为任务时间，先完成必做任务「' + FORCE_TASK.title + '」'); return; }
+  return _openChat0(id);
+};
+
+/* ---- 改编：?remix=作品id ---- */
+(function(){
+  var rm = '';
+  try { rm = new URLSearchParams(location.search).get('remix') || ''; } catch (e) {}
+  if (!rm) return;
+  api('/api/stu/community/work?id=' + encodeURIComponent(rm)).then(function(j){
+    var w = j && j.work; if (!w) { toast((j && j.error) || '作品打不开'); return; }
+    if (w.remix === 'no' && !(ME && ME.isTeacher)) { toast('作者不允许别人改编这个作品'); return; }
+    state.chatId = null; state.title = '改编 · ' + w.title; state.code = w.code || ''; state.flow = w.flow || ''; state.messages = [];
+    window.REMIX_FROM = { id: w.id, title: w.title, author: w.author || '同学' };
+    $('cover').style.display = 'none'; $('chatView').style.display = 'flex';
+    try { renderFlow(); renderCode(); updateRunPane(); } catch (e) {}
+    toast('✏️ 正在改编 ' + (w.author || '同学') + ' 的《' + w.title + '》，改完点「保存为作品」就能发布（会自动标注「改编自」）');
+  });
+})();
+
+loadMsgs();
+setInterval(function(){ if (!document.hidden) { loadMsgs(); tchBadge(); } }, 5000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) { loadMsgs(); tchBadge(); } });
+</script>
+</body>
+</html>

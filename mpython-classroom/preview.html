@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌控板编程AI助手</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* 细滚动条：所有滚动条用窄款，不占空间 */
+  * { scrollbar-width: thin; scrollbar-color: #b9c9da transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #b9c9da; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #93a9bf; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef2f7;
+    display: flex; flex-direction: column;
+    height: 100vh; overflow: hidden;
+    color: #234;
+  }
+
+  /* ---- 顶部标题横条 ---- */
+  header {
+    flex: none;
+    background: #ffffff;
+    border-bottom: 2px solid #dbe4ee;
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .h-title {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .h-title img { width: 52px; height: 56px; object-fit: contain; }
+  .h-text { text-align: left; }
+  .h-text h1 { font-size: 24px; color: #1b4f8f; letter-spacing: 2px; line-height: 1.2; }
+  .h-text .school { font-size: 13px; color: #6b7f94; margin-top: 2px; }
+  .h-right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .h-right .who-chip { display: flex; align-items: center; gap: 7px; background: #eef4fd; border-radius: 999px; padding: 6px 13px 6px 9px; font-size: 13px; font-weight: 700; color: #1b4f8f; }
+  .h-right .who-chip .wa { font-size: 18px; }
+  .h-right .back-wb { font-size: 12px; color: #5a7cae; text-decoration: none; background: #eef2fa; border-radius: 8px; padding: 7px 11px; }
+  .h-right .back-wb:hover { background: #e0e9f8; }
+  .h-right #creditBadge { flex-shrink: 0; font-size: 13px; font-weight: 700; color: #1b4f8f; background: #e8f1fc; border-radius: 999px; padding: 8px 14px; }
+  #pageVer {
+    position: fixed; right: 12px; bottom: 8px; z-index: 40;
+    font-size: 12px; color: #9aa8b8; pointer-events: none;
+  }
+
+  /* ---- 四板块 ---- */
+  main {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px; padding: 10px;
+  }
+  section {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0,60,120,.08);
+    display: flex; flex-direction: column;
+    min-height: 0; overflow: hidden;
+  }
+  .sec-head {
+    flex: none; padding: 12px 14px 8px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-head .num {
+    background: #4facfe; color: #fff;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex: none;
+  }
+  .sec-head h2 { font-size: 17px; color: #1b4f8f; letter-spacing: 1px; }
+  .sec-head .ver {
+    margin-left: auto; background: #eef2ff; color: #5a6ee0;
+    font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px;
+    display: none;
+  }
+  .sec-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px; }
+  .sec-foot { flex: none; padding: 10px 14px; border-top: 1px solid #eef2f7; }
+
+  /* ---- 通用按钮：大小固定，只改文字大小 ---- */
+  .btn {
+    width: 100%; height: 44px;
+    font-size: 16px; font-weight: 700;
+    border: none; border-radius: 10px;
+    cursor: pointer; color: #fff;
+    letter-spacing: 1px;
+    transition: opacity .15s;
+    font-family: inherit;
+  }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { width: auto; flex: 1; font-size: 14px; height: 40px; letter-spacing: 0; }
+  .b-blue { background: linear-gradient(90deg,#4facfe,#3a8fe0); }
+  .b-orange { background: linear-gradient(90deg,#ff9a3c,#ff7a3c); }
+  .b-green { background: linear-gradient(90deg,#38c793,#159a70); }
+  .b-deepgreen { background: linear-gradient(90deg,#2ba87a,#0f7a56); }
+  .b-purple { background: linear-gradient(90deg,#a78bfa,#8b5cf6); }
+  .b-red { background: #dc2626; box-shadow: 0 4px 12px rgba(220,38,38,.4); }
+  .b-redlight { background: #ef4444; }
+  .b-gray { background: #64748b; }
+  .b-line { background: #fff; color: #3a8fe0; border: 2px solid #3a8fe0; }
+
+  /* ---- 板块 1 ---- */
+  textarea#idea {
+    width: 100%; height: 100%; min-height: 180px;
+    border: 2px solid #b8dcff; border-radius: 10px;
+    padding: 12px; font-size: 15px; line-height: 1.7;
+    color: #234; resize: none; outline: none;
+    font-family: inherit;
+  }
+  textarea#idea:focus { border-color: #4facfe; }
+  #genStatus { margin-top: 8px; font-size: 13px; color: #5a6ee0; min-height: 18px; }
+
+  /* ---- 板块 2 ---- */
+  .tip {
+    background: #fff8e8; border: 1px solid #ffe2a8;
+    border-radius: 8px; padding: 7px 10px;
+    font-size: 12.5px; color: #8a5a00; line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  #aiSay {
+    display: none;
+    background: #f3f4ff; border: 2px solid #d9dcff;
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 13.5px; color: #41436a; line-height: 1.8;
+    margin-bottom: 8px; white-space: pre-wrap;
+  }
+  .rule-item {
+    display: flex; align-items: center; gap: 6px;
+    background: #eff9ff; border: 2px solid #cfeaff;
+    border-radius: 10px; padding: 9px 10px;
+    margin-bottom: 8px; font-size: 14px; line-height: 1.5;
+  }
+  .rule-item .rno {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    background: #4facfe; color: #fff; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rule-item .rtext { flex: 1; color: #234; }
+  .rule-item textarea.rtext {
+    border: 1px solid #b8dcff; border-radius: 6px;
+    padding: 4px 8px; font-size: 14px; font-family: inherit;
+    outline: none; background: #fff;
+    resize: none; line-height: 1.5; overflow: hidden;
+    display: block; width: 100%;
+  }
+  .rule-item .rdel {
+    flex: none; display: none;
+    width: 26px; height: 26px; border-radius: 6px;
+    background: #fee2e2; color: #dc2626; border: none;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    align-items: center; justify-content: center;
+  }
+  .editing .rule-item .rdel { display: inline-flex; }
+  #btnAddRule {
+    display: none; width: 100%; height: 36px;
+    border: 2px dashed #b8dcff; border-radius: 10px;
+    background: #fff; color: #3a8fe0;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    margin-bottom: 8px; font-family: inherit;
+  }
+  .editing #btnAddRule { display: block; }
+  .empty { color: #9ab; font-size: 14px; text-align: center; padding: 16px 0; line-height: 1.8; }
+
+  /* ---- 板块 3 ---- */
+  pre#code {
+    background: #10243a; color: #d9ecff;
+    border-radius: 10px; padding: 12px;
+    font-size: 12.5px; line-height: 1.55;
+    overflow-y: auto; overflow-x: hidden; height: 100%;
+    font-family: Consolas, Menlo, "Courier New", monospace;
+    white-space: pre-wrap; word-break: break-all; tab-size: 4;
+  }
+  pre#code .cm { color: #4ade80; }
+  pre#code .ln { display: flex; }
+  pre#code .lno {
+    flex: none; width: 34px; text-align: right; padding-right: 9px;
+    color: #3d5a76; user-select: none;
+  }
+  pre#code .lc { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-all; }
+  textarea#codeEdit {
+    display: block; width: 100%; box-sizing: border-box;
+    background: #10243a; color: #d9ecff;
+    border: 2px solid #ff9a3c; border-radius: 10px; padding: 12px;
+    font-size: 12.5px; line-height: 1.55; height: 100%;
+    font-family: Consolas, Menlo, "Courier New", monospace;
+    resize: none; outline: none; tab-size: 4;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  #codeEmpty { color: #9ab; font-size: 14px; text-align: center; padding: 30px 0; line-height: 1.8; }
+
+  /* ---- 报错急救弹窗 ---- */
+  #mask, #mask2 {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,30,50,.55); z-index: 50;
+    align-items: center; justify-content: center;
+  }
+  #mask.show, #mask2.show { display: flex; }
+  .modal {
+    width: 560px; max-width: 92vw;
+    background: #fff; border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    padding: 20px 22px;
+  }
+  .modal h3 { font-size: 19px; color: #b91c1c; margin-bottom: 10px; }
+  .modal .m-tip { font-size: 13.5px; color: #555; line-height: 1.8; margin-bottom: 8px; }
+  .modal .sample {
+    background: #10243a; color: #d9ecff;
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 12px; line-height: 1.6;
+    font-family: Consolas, Menlo, monospace;
+    white-space: pre; overflow-x: auto;
+    margin-bottom: 10px;
+  }
+  .modal .sample b { color: #ff6b6b; }
+  textarea#errInput {
+    width: 100%; height: 110px;
+    border: 2px solid #fecaca; border-radius: 8px;
+    padding: 10px; font-size: 13px; line-height: 1.6;
+    font-family: Consolas, Menlo, monospace;
+    resize: none; outline: none;
+  }
+  textarea#errInput:focus { border-color: #dc2626; }
+  .modal .btn-row { margin-top: 12px; }
+
+  /* ---- 进行提示弹窗 ---- */
+  #maskLoading {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,30,50,.55); z-index: 60;
+    align-items: center; justify-content: center;
+  }
+  #maskLoading.show { display: flex; }
+  .load-box {
+    background: #fff; border-radius: 16px;
+    padding: 26px 36px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .spinner {
+    width: 42px; height: 42px; margin: 0 auto 14px;
+    border: 5px solid #dbe7ff; border-top-color: #4a7dff;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loadTxt { font-size: 15px; color: #33415c; font-weight: 700; }
+
+  /* ---- 板块 4：按钮固定，输出区滚动 ---- */
+  #secBoard .sec-body { display: flex; flex-direction: column; overflow: hidden; }
+  #secBoard .board-top { flex: none; }
+  #secBoard #serialLog { flex: 1; min-height: 0; }
+  /* mPython 风连接按钮：圆点+文字+下拉箭头，红=未连接 绿=已连接 */
+  .conn-btn {
+    width: 100%; height: 42px; border: none; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 15px; font-weight: 700; color: #fff; cursor: pointer;
+    font-family: inherit; letter-spacing: 1px; margin-bottom: 8px;
+    background: #dc2626; transition: background .2s;
+  }
+  .conn-btn .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.85); flex: none; }
+  .conn-btn.on { background: #16a34a; }
+  .conn-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .board-msg {
+    height: 40px; width: 100%; flex: none; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff8e8; border: 2px solid #ffe2a8; border-radius: 10px;
+    font-size: 12.5px; color: #8a5a00; line-height: 1.3;
+    padding: 0 10px; text-align: center; overflow: hidden;
+  }
+  .board-msg:empty::before { content: '提示信息会显示在这里'; color: #c8b895; }
+  .btn-svg { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .btn-svg svg { width: 16px; height: 16px; flex: none; }
+  /* 图标按钮：白底灰边不彩色 */
+  .board-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .board-btns .btn {
+    height: 40px; font-size: 14px; letter-spacing: 0;
+    background: #fff; color: #44546a; border: 2px solid #d7e0ea;
+  }
+  .board-btns .btn:not(:disabled):hover { border-color: #9fb4c8; }
+  .board-btns .btn .ico { margin-right: 5px; font-size: 13px; }
+  #serialLog {
+    background: #10243a; color: #d9ecff;
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 12px; line-height: 1.6;
+    font-family: Consolas, Menlo, monospace;
+    height: 100%; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  #serialLog .tb { color: #ff6b6b; font-weight: 700; }
+  #serialLog .err { color: #ff6b6b; }
+  .serial-empty { color: #5a7a9a; }
+
+  @media (max-width: 1200px) {
+    main { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-title">
+    <img src="assets/classroom.svg" alt="校徽">
+    <div class="h-text">
+      <h1>掌控板编程AI助手</h1>
+      <div class="school">信息科技课堂</div>
+    </div>
+  </div>
+  <div class="h-right">
+    <span class="who-chip"><span class="wa" id="whoAva">🙂</span><span id="whoNick">…</span></span>
+    <span id="creditBadge">积分：--</span>
+    <a class="back-wb" href="/workbench.html">← 工作台</a>
+  </div>
+</header>
+<div id="pageVer">v3.0</div>
+
+<main>
+  <!-- ========== 板块 1：我的创意 ========== -->
+  <section>
+    <div class="sec-head"><span class="num">1</span><h2>我的创意</h2></div>
+    <div class="sec-body">
+      <textarea id="idea" placeholder="用话说出你的想法。比如：按下按键A，三颗灯变红，屏幕上显示「红灯亮了」；按下按键B，灯全部熄灭。"></textarea>
+      <div id="genStatus"></div>
+    </div>
+    <div class="sec-foot">
+      <button class="btn b-blue" id="btnGen">开始生成</button>
+    </div>
+  </section>
+
+  <!-- ========== 板块 2：系统运行流程 ========== -->
+  <section>
+    <div class="sec-head"><span class="num">2</span><h2>系统运行流程</h2></div>
+    <div class="sec-body" id="ruleBody">
+      <div class="tip">可以对流程进行调整，改变程序的功能。点下面「调整流程」开始改，改完再点同一个按钮（调整完毕），程序会按最新流程重新生成。</div>
+      <div id="aiSay"></div>
+      <div id="ruleList"><div class="empty">还没有流程。<br>先在第 1 步写下想法，点「开始生成」。</div></div>
+      <button id="btnAddRule">+ 添加一条流程</button>
+    </div>
+    <div class="sec-foot">
+      <button class="btn b-line" id="btnEdit">调整流程</button>
+    </div>
+  </section>
+
+  <!-- ========== 板块 3：我的程序 ========== -->
+  <section>
+    <div class="sec-head"><span class="num">3</span><h2>我的程序</h2><span class="ver" id="verBadge">v1</span></div>
+    <div class="sec-body">
+      <div id="codeEmpty">还没有程序。<br>先在第 1 步写下想法，点「开始生成」。</div>
+      <pre id="code" style="display:none"></pre>
+      <textarea id="codeEdit" style="display:none" spellcheck="false"></textarea>
+    </div>
+    <div class="sec-foot">
+      <div class="btn-row">
+        <button class="btn b-purple" id="btnCopy" title="复制代码">复制代码</button>
+        <button class="btn b-line" id="btnEditCode" title="手动修改代码，按行号找到要改的地方">修改代码</button>
+        <button class="btn b-red" id="btnRescue" title="粘贴报错，AI 帮你改对程序">报错急救</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 板块 4：掌控板测试 ========== -->
+  <section id="secBoard">
+    <div class="sec-head"><span class="num">4</span><h2>掌控板测试</h2></div>
+    <div class="sec-body">
+      <div class="board-top">
+        <button class="conn-btn" id="btnConn" title="连接或断开掌控板"><span class="dot"></span><span id="connTxt">点击连接掌控板</span></button>
+        <div class="board-btns">
+          <button class="btn" id="btnFlash" disabled title="把程序刷入掌控板，断开连接也能运行"><span class="ico">⬇</span>刷入</button>
+          <button class="btn" id="btnRun" disabled title="运行当前程序（断开连接后停止）"><span class="ico">▶</span>运行</button>
+          <button class="btn" id="btnStop" disabled title="停止正在运行的程序"><span class="ico">⏹</span>停止</button>
+          <button class="btn" id="btnErase" disabled title="清空掌控板内部程序"><span class="ico">⌫</span>清空</button>
+          <button class="btn" id="btnReboot" disabled title="重启掌控板"><span class="ico">↻</span>重启</button>
+          <button class="btn" id="btnDlPy" title="下载的这个文件可用于 MicroPython 软件中使用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>下载 main.py</button>
+        </div>
+        <div class="board-msg" id="boardMsg"></div>
+      </div>
+      <div id="serialLog"><span class="serial-empty">等待板子输出…</span></div>
+    </div>
+    <div class="sec-foot">
+      <button class="btn b-gray" id="btnCopyErr" title="复制板子输出的报错信息" style="width:100%">复制报错代码</button>
+    </div>
+  </section>
+</main>
+
+<!-- ========== 报错急救弹窗 ========== -->
+<div id="mask">
+  <div class="modal">
+    <h3>报错急救</h3>
+    <div class="m-tip">把掌控板输出的报错信息粘贴进来，AI 会根据报错把程序改对。报错信息长这样（<b>Traceback</b> 加粗这几行最有用）：</div>
+    <div class="sample"><b>Traceback (most recent call last):</b>
+  File "main.py", line 14, in &lt;module&gt;
+AttributeError: NeoPixel object has no attribute 'show'</div>
+    <div class="m-tip">小技巧：先点下面的「复制报错代码」，再点这里的「粘贴」，报错就会自动填进来。</div>
+    <textarea id="errInput" placeholder="把报错信息粘贴到这里…"></textarea>
+    <div class="btn-row">
+      <button class="btn b-purple" id="btnErrPaste">粘贴</button>
+      <button class="btn b-gray" id="btnErrCancel">取消</button>
+      <button class="btn b-red" id="btnErrSubmit" disabled>提交报错</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 调整确认弹窗 ========== -->
+<div id="mask2">
+  <div class="modal">
+    <h3 style="color:#b45309">确认重新生成程序吗？</h3>
+    <div class="m-tip" id="confirmTip"></div>
+    <div class="btn-row">
+      <button class="btn b-gray" id="btnCfCancel">取消</button>
+      <button class="btn b-orange" id="btnCfOk">确认，重新生成</button>
+    </div>
+  </div>
+</div>
+
+<div id="maskLoading">
+  <div class="load-box">
+    <div class="spinner"></div>
+    <div id="loadTxt">AI 正在写程序…</div>
+  </div>
+</div>
+
+<script src="serial.js"></script>
+<script>
+/* exe 适配：file:// 协议下 API 指向线上服务器，网页版为空走同源 */
+var API_BASE = '';
+var $ = function (id) { return document.getElementById(id); };
+function escHtml(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ================= AI 接口 ================= */
+var AI_CONFIG = { timeoutMs: 300000 };
+
+function readSSE(res, onDelta) {
+  var reader = res.body.getReader();
+  var dec = new TextDecoder('utf-8');
+  var buf = '';
+  var all = '';
+  return new Promise(function (resolve, reject) {
+    function pump() {
+      reader.read().then(function (r) {
+        if (r.done) { resolve(all); return; }
+        buf += dec.decode(r.value, { stream: true });
+        var idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          var chunk = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          var line = chunk.split('\n').filter(function (l) { return l.indexOf('data: ') === 0; })[0];
+          if (!line) continue;
+          var j = null;
+          try { j = JSON.parse(line.slice(6)); } catch (e) { continue; }
+          if (j.delta) { all += j.delta; if (onDelta) onDelta(j.delta, all); }
+          else if (j.done) { resolve(j.reply || all); return; }
+          else if (j.error) { reject(new Error(j.error)); return; }
+        }
+        pump();
+      }, reject);
+    }
+    pump();
+  });
+}
+
+/* 进行提示弹窗：生成/调整/急救时让学生知道正在进行什么 */
+function showLoading(txt) {
+  $('loadTxt').textContent = txt;
+  $('maskLoading').classList.add('show');
+}
+function hideLoading() {
+  $('maskLoading').classList.remove('show');
+}
+
+function aiSend(text, extra, onDelta) {
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, AI_CONFIG.timeoutMs);
+  var body = { stream: true };
+  if (extra && extra.mode) body.mode = extra.mode;
+  if (extra && extra.error) body.error = extra.error;
+  if (extra && extra.code) body.code = extra.code;
+  body.text = text;
+  return fetch(API_BASE + '/api/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: ctrl.signal
+  }).then(function (res) {
+    if (!res.ok) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        throw new Error(j.error || ('服务器返回异常（HTTP ' + res.status + '）'));
+      });
+    }
+    return readSSE(res, onDelta);
+  }).then(function (v) {
+    clearTimeout(timer); return v;
+  }, function (e) {
+    clearTimeout(timer);
+    if (e && e.name === 'AbortError') throw new Error('AI 想太久了，再试一次');
+    throw e;
+  });
+}
+
+function extractPython(reply) {
+  var m = String(reply).match(/```(?:python|py|micropython)?\s*\n([\s\S]*?)```/i);
+  return m ? m[1].replace(/^\s*\n/, '').replace(/\s+$/, '') : '';
+}
+function extractSay(reply) {
+  return String(reply).replace(/```(?:python|py|micropython)?\s*\n[\s\S]*?```/ig, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+function extractDescLines(reply) {
+  var txt = String(reply || '');
+  var m = txt.match(/功能说明[：:]\s*([\s\S]*?)(?=\n\s*```|\n\s*这次改了|$)/);
+  if (!m) return null;
+  var lines = m[1].split('\n').map(function (x) {
+    return x.replace(/^\s*[·•\-*\d.、]+\s*/, '').trim();
+  }).filter(function (x) { return x.length > 1; });
+  return lines.length ? lines : null;
+}
+function extractChange(reply) {
+  var m = String(reply || '').match(/这次改了[：:]\s*([^\n]+)/);
+  return m ? m[1].trim() : '';
+}
+function visibleSay(all) {
+  var s = String(all);
+  var cut = s.indexOf('```');
+  if (cut >= 0) s = s.slice(0, cut);
+  return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ================= 状态 ================= */
+var STATE = {
+  idea: '',
+  rules: [],
+  code: '',          // 不含注释头的原始代码
+  fullCode: '',      // 含注释头（展示和刷入用）
+  version: 0,
+  editing: false,
+  codeEditing: false,
+  errShownLen: 0
+};
+
+/* ================= 版本存储 ================= */
+function saveVersion(type) {
+  return fetch(API_BASE + '/api/stu/space/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-stu-token': STU_TOKEN },
+    body: JSON.stringify({ type: type, idea: STATE.idea, rules: STATE.rules, code: STATE.fullCode, title: STATE.idea.slice(0, 24) })
+  }).then(function (res) { return res.json(); })
+  .then(function (j) {
+    if (j && j.ok && j.version) {
+      STATE.version = j.version;
+      renderVersion();
+    }
+  });
+}
+function renderVersion() {
+  if (STATE.version > 0) {
+    $('verBadge').style.display = 'inline-block';
+    $('verBadge').textContent = 'v' + STATE.version;
+  }
+}
+function loadLatest() {
+  fetch(API_BASE + '/api/stu/space', { cache: 'no-store', headers: { 'x-stu-token': STU_TOKEN } }).then(function (res) { return res.json(); })
+  .then(function (j) {
+    if (j && j.ok && j.programs && j.programs.length) {
+      var p = j.programs[j.programs.length - 1];
+      STATE.version = p.version || 0;
+      STATE.rules = Array.isArray(p.rules) ? p.rules : [];
+      STATE.fullCode = p.code || '';
+      STATE.code = stripHeader(STATE.fullCode);
+      STATE.idea = p.idea || '';
+      renderVersion();
+      renderRules();
+      if (STATE.fullCode) showCode(STATE.fullCode);
+    }
+  }).catch(function () {});
+}
+/* 去掉注释头，还原原始代码 */
+function stripHeader(code) {
+  return String(code).replace(/^# 这个程序会做什么：\n(?:# .*\n)*# 版本：v\d+\n\n/, '');
+}
+function withHeader(code, rules, version) {
+  var head = '# 这个程序会做什么：\n'
+    + rules.map(function (r) { return '# · ' + r; }).join('\n')
+    + '\n# 版本：v' + version + '\n\n';
+  return head + code;
+}
+
+/* ================= 板块 2：规则 ================= */
+function renderRules() {
+  var box = $('ruleList');
+  if (!STATE.rules.length) {
+    box.innerHTML = '<div class="empty">还没有流程。<br>先在第 1 步写下想法，点「开始生成」。</div>';
+    $('btnEdit').disabled = true;
+    return;
+  }
+  $('btnEdit').disabled = false;
+  var html = '';
+  STATE.rules.forEach(function (r, i) {
+    html += '<div class="rule-item" data-i="' + i + '">'
+      + '<span class="rno">' + (i + 1) + '</span>'
+      + (STATE.editing
+          ? '<textarea class="rtext" rows="1">' + escHtml(r) + '</textarea>'
+          : '<span class="rtext">' + escHtml(r) + '</span>')
+      + '<button class="rdel" title="删除这条流程">×</button>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+  if (STATE.editing) {
+    Array.prototype.forEach.call(box.querySelectorAll('.rdel'), function (btn) {
+      btn.addEventListener('click', function () {
+        var i = parseInt(btn.parentNode.getAttribute('data-i'), 10);
+        STATE.rules.splice(i, 1);
+        renderRules();
+      });
+    });
+    /* textarea 自动撑高，文字全显示不用滑 */
+    Array.prototype.forEach.call(box.querySelectorAll('textarea.rtext'), function (t) {
+      function fit() { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+      t.addEventListener('input', fit);
+      fit();
+    });
+  }
+}
+function collectEditedRules() {
+  var inputs = $('ruleList').querySelectorAll('textarea.rtext');
+  var out = [];
+  Array.prototype.forEach.call(inputs, function (inp) {
+    var t = inp.value.trim();
+    if (t) out.push(t);
+  });
+  STATE.rules = out;
+}
+
+$('btnEdit').addEventListener('click', function () {
+  if (!STATE.rules.length) return;
+  if (!STATE.editing) {
+    STATE.editing = true;
+    $('ruleBody').classList.add('editing');
+    this.textContent = '调整完毕';
+    this.classList.remove('b-line');
+    this.classList.add('b-orange');
+    renderRules();
+    return;
+  }
+  /* 编辑态再点 = 调整完毕 → 弹确认 */
+  if (!CREDIT.name) { $('aiSay').style.display = 'block'; $('aiSay').textContent = '登录状态失效了，回工作台重新进入。'; return; }
+  var left = (CREDIT.left !== null) ? ('，你还剩 <b>' + CREDIT.left + '</b> 积分') : '';
+  $('confirmTip').innerHTML = '程序会按你改过的最新流程重新写一遍。<br>此操作将消耗 <b>0.5</b> 积分' + left + '。';
+  $('mask2').classList.add('show');
+});
+$('btnAddRule').addEventListener('click', function () {
+  STATE.rules.push('新流程，写清楚谁触发、做什么');
+  renderRules();
+  var inputs = $('ruleList').querySelectorAll('textarea.rtext');
+  var last = inputs[inputs.length - 1];
+  if (last) { last.focus(); last.select(); }
+});
+$('btnCfCancel').addEventListener('click', function () { $('mask2').classList.remove('show'); });
+$('btnCfOk').addEventListener('click', async function () {
+  $('mask2').classList.remove('show');
+  if (!STATE.rules.length) return;
+  if (STATE.editing) collectEditedRules();
+
+  var btn = $('btnEdit');
+  btn.disabled = true;
+  btn.textContent = '正在调整程序';
+  $('genStatus').textContent = '';
+  var paid = false;
+  var ok = false;
+  try {
+    $('aiSay').style.display = 'block';
+    $('aiSay').textContent = '正在检查积分…';
+    paid = await useCredit(0.5, $('aiSay'));
+    if (!paid) return;
+    var text = '我想做这样一个程序，规则如下：\n'
+      + STATE.rules.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n')
+      + '\n请严格按照这些规则生成完整程序。';
+    $('aiSay').textContent = 'AI 正在按最新规则重新写程序…';
+    showLoading('AI 正在按新流程写程序…');
+    var reply = await aiSend(text, { mode: 'adjust' }, function (delta, all) {
+      $('aiSay').textContent = visibleSay(all) || ('AI 正在写…已经写了 ' + all.length + ' 个字');
+      $('loadTxt').textContent = 'AI 正在写程序…已写 ' + all.length + ' 个字';
+    });
+    applyReply(reply, 'adjust');
+    ok = true;
+  } catch (e) {
+    if (paid) { paid = false; await refundCredit(0.5); }
+    $('aiSay').style.display = 'block';
+    $('aiSay').textContent = '重新生成失败：' + e.message + '。积分已退回，流程还在，再点一次「调整完毕」试试。';
+  } finally {
+    hideLoading();
+    btn.disabled = false;
+    if (ok) {
+      STATE.editing = false;
+      $('ruleBody').classList.remove('editing');
+      btn.textContent = '调整流程';
+      btn.classList.remove('b-orange');
+      btn.classList.add('b-line');
+      renderRules();
+    } else {
+      btn.textContent = '调整完毕';
+    }
+  }
+});
+
+/* ================= 板块 3：代码 ================= */
+function showCode(fullCode) {
+  /* 生成/修复出新代码时，若正在手动编辑则强制退出编辑态 */
+  STATE.codeEditing = false;
+  $('codeEdit').style.display = 'none';
+  var be = $('btnEditCode');
+  be.textContent = '修改代码';
+  be.classList.remove('b-orange');
+  be.classList.add('b-line');
+  $('codeEmpty').style.display = 'none';
+  $('code').style.display = 'block';
+  /* 逐行渲染：行号 + 注释染绿（行号与刷入板子的 main.py 一致，报错行号可直接对照） */
+  var lines = String(fullCode).split('\n');
+  var html = '';
+  for (var i = 0; i < lines.length; i++) {
+    var lc = escHtml(lines[i]).replace(/#.*$/, function (m) { return '<span class="cm">' + m + '</span>'; });
+    html += '<span class="ln"><span class="lno">' + (i + 1) + '</span><span class="lc">' + (lc || ' ') + '</span></span>\n';
+  }
+  $('code').innerHTML = html;
+}
+
+function applyReply(reply, type) {
+  var py = extractPython(reply);
+  var say = extractSay(reply);
+  var rules = extractDescLines(reply);
+  var changed = extractChange(reply);
+
+  if (rules && rules.length) STATE.rules = rules;
+  renderRules();
+
+  if (say) {
+    $('aiSay').style.display = 'block';
+    $('aiSay').textContent = say;
+  }
+
+  if (py) {
+    STATE.code = py;
+    /* 版本号先占位，保存成功后回填真实版本 */
+    STATE.fullCode = withHeader(py, STATE.rules, (STATE.version || 0) + 1);
+    showCode(STATE.fullCode);
+    saveVersion(type);
+  } else {
+    $('aiSay').textContent = (say || '') + '\n（这次 AI 没有给出代码块，规则已保留，再点一次试试）';
+  }
+  if (changed) {
+    $('genStatus').textContent = '这次改了：' + changed;
+  }
+}
+
+/* ================= 板块 1：生成 ================= */
+$('btnGen').addEventListener('click', async function () {
+  var text = $('idea').value.trim();
+  if (!text) { $('genStatus').textContent = '先写下你的想法。'; return; }
+  if (!CREDIT.name) { $('genStatus').textContent = '登录状态失效了，回工作台重新进入。'; return; }
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '正在生成';
+  $('genStatus').textContent = '';
+  var paid = false;
+  try {
+    paid = await useCredit(1, $('genStatus'));
+    if (!paid) return;
+    STATE.idea = text;
+    $('aiSay').style.display = 'block';
+    $('aiSay').textContent = 'AI 正在想…';
+    showLoading('AI 正在想你的程序…');
+    var reply = await aiSend(text, {}, function (delta, all) {
+      $('aiSay').textContent = visibleSay(all) || ('AI 正在写…已经写了 ' + all.length + ' 个字');
+      $('loadTxt').textContent = 'AI 正在写程序…已写 ' + all.length + ' 个字';
+    });
+    applyReply(reply, 'gen');
+  } catch (e) {
+    if (paid) { paid = false; await refundCredit(1); }
+    $('aiSay').style.display = 'block';
+    $('aiSay').textContent = '生成失败：' + e.message + '。积分已退回，再点一次「开始生成」试试。';
+  } finally {
+    hideLoading();
+    btn.disabled = false;
+    btn.textContent = '开始生成';
+  }
+});
+
+/* ================= 板块 3：复制代码 ================= */
+$('btnCopy').addEventListener('click', async function () {
+  if (!STATE.fullCode) return;
+  try {
+    await navigator.clipboard.writeText(STATE.fullCode);
+    this.textContent = '已复制';
+  } catch (e) {
+    /* 剪贴板不可用就选中代码让学生手动 Ctrl+C */
+    this.textContent = '请按 Ctrl+C 复制';
+  }
+  var btn = this;
+  setTimeout(function () { btn.textContent = '复制代码'; }, 1500);
+});
+
+/* 修改代码：点击后代码区变可编辑，再点保存 */
+$('btnEditCode').addEventListener('click', function () {
+  if (!STATE.fullCode) return;
+  var btn = this;
+  if (!STATE.codeEditing) {
+    STATE.codeEditing = true;
+    $('code').style.display = 'none';
+    $('codeEdit').style.display = 'block';
+    $('codeEdit').value = STATE.fullCode;
+    btn.textContent = '修改完毕';
+    btn.classList.remove('b-line');
+    btn.classList.add('b-orange');
+    $('codeEdit').focus();
+    return;
+  }
+  /* 保存修改 */
+  STATE.fullCode = $('codeEdit').value.replace(/\s+$/, '');
+  STATE.code = stripHeader(STATE.fullCode);
+  STATE.codeEditing = false;
+  $('codeEdit').style.display = 'none';
+  btn.textContent = '修改代码';
+  btn.classList.remove('b-orange');
+  btn.classList.add('b-line');
+  showCode(STATE.fullCode);
+  saveVersion('edit');
+});
+
+/* 下载 main.py */
+$('btnDlPy').addEventListener('click', function () {
+  var btn = this;
+  if (!STATE.fullCode) {
+    btn.innerHTML = '还没有程序';
+    setTimeout(function () { btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>下载 main.py'; }, 1500);
+    return;
+  }
+  var blob = new Blob([STATE.fullCode], { type: 'text/x-python;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'main.py';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  btn.innerHTML = '已下载';
+  setTimeout(function () { btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>下载 main.py'; }, 1500);
+});
+
+/* ================= 报错急救弹窗 ================= */
+$('btnRescue').addEventListener('click', function () {
+  $('mask').classList.add('show');
+  $('errInput').focus();
+});
+$('btnErrCancel').addEventListener('click', function () {
+  $('mask').classList.remove('show');
+});
+$('mask').addEventListener('click', function (e) {
+  if (e.target === this) this.classList.remove('show');
+});
+$('errInput').addEventListener('input', function () {
+  $('btnErrSubmit').disabled = !this.value.trim();
+});
+$('btnErrPaste').addEventListener('click', async function () {
+  try {
+    var t = await navigator.clipboard.readText();
+    if (t) {
+      $('errInput').value = t;
+      $('btnErrSubmit').disabled = !$('errInput').value.trim();
+    } else {
+      this.textContent = '剪贴板是空的';
+    }
+  } catch (e) {
+    this.textContent = '读不到剪贴板，请手动粘贴';
+  }
+  var btn = this;
+  setTimeout(function () { btn.textContent = '粘贴'; }, 1800);
+});
+$('btnErrSubmit').addEventListener('click', async function () {
+  var err = $('errInput').value.trim();
+  if (!err) return;
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = '正在修复程序';
+  showLoading('AI 正在帮你修程序，请稍等…');
+  try {
+    var reply = await aiSend('', { mode: 'fix', error: err, code: STATE.code }, null);
+    $('mask').classList.remove('show');
+    $('errInput').value = '';
+    applyReply(reply, 'fix');
+  } catch (e) {
+    btn.textContent = '修复失败，再试一次';
+  } finally {
+    hideLoading();
+    btn.disabled = false;
+    btn.textContent = '提交报错';
+    $('btnErrSubmit').disabled = !$('errInput').value.trim();
+  }
+});
+
+/* ================= 板块 4：掌控板 ================= */
+var SER = null;
+var serialBuf = '';
+var serialTimer = null;
+
+function logSerial(text) {
+  serialBuf += text;
+  if (serialBuf.length > 15000) serialBuf = serialBuf.slice(-8000);
+  scheduleRenderSerial();
+}
+function scheduleRenderSerial() {
+  if (serialTimer) return;
+  serialTimer = setTimeout(function () { serialTimer = null; renderSerial(); }, 80);
+}
+function renderSerial() {
+  var html = escHtml(serialBuf);
+  html = html.replace(/Traceback[\s\S]*?(?=\n\n|\n&gt;&gt;&gt;|$)/g, function (m) {
+    return '<span class="tb">' + m + '</span>';
+  });
+  html = html.replace(/^([A-Za-z_.]*Error[:：].*)$/gm, '<span class="err">$1</span>');
+  $('serialLog').innerHTML = html || '<span class="serial-empty">等待板子输出…</span>';
+  $('serialLog').scrollTop = $('serialLog').scrollHeight;
+  /* 出现新的板子报错时，在提示框醒目提示 */
+  var tbPos = serialBuf.lastIndexOf('Traceback');
+  if (tbPos >= 0 && tbPos > STATE.errShownLen) {
+    STATE.errShownLen = tbPos;
+    $('boardMsg').textContent = '⚠ 板子报错了！点最下面「复制报错代码」，去「我的程序」用报错急救';
+  }
+}
+function lastTraceback() {
+  var s = serialBuf;
+  var i = s.lastIndexOf('Traceback');
+  if (i < 0) return '';
+  var seg = s.slice(i);
+  var end = seg.search(/\n\s*>>>/);
+  if (end > 0) seg = seg.slice(0, end);
+  return seg.trim().slice(0, 1500);
+}
+
+function setBoardBtns(on) {
+  ['btnRun', 'btnFlash', 'btnStop', 'btnErase', 'btnReboot'].forEach(function (id) {
+    $(id).disabled = !on;
+  });
+}
+function makeSerial() {
+  SER = new MBSerial({
+    onStatus: function (s) {
+      var cb = $('btnConn');
+      if (s.state === 'connected') {
+        $('connTxt').textContent = '已连接';
+        cb.classList.add('on');
+        $('boardMsg').textContent = '已连接，可以开始测试了';
+        setBoardBtns(true);
+      } else if (s.state === 'connecting') {
+        $('boardMsg').textContent = '正在连接…';
+      } else if (s.state === 'disconnected') {
+        $('connTxt').textContent = '点击连接掌控板';
+        cb.classList.remove('on');
+        $('boardMsg').textContent = '';
+        setBoardBtns(false);
+      } else if (s.state === 'lost') {
+        $('connTxt').textContent = '点击连接掌控板';
+        cb.classList.remove('on');
+        $('boardMsg').textContent = '掌控板已断开，请重新连接';
+        setBoardBtns(false);
+      } else if (s.state === 'error') {
+        $('connTxt').textContent = '点击连接掌控板';
+        cb.classList.remove('on');
+        $('boardMsg').textContent = '连接出错：' + (s.info && s.info.message || '');
+        setBoardBtns(false);
+      }
+    },
+    onOutput: function (text) { logSerial(text); },
+    onError: function (e) { logSerial('\n[连接异常] ' + (e && e.message || e) + '\n'); }
+  });
+}
+
+$('btnConn').addEventListener('click', async function () {
+  if (!MBSerial.isSupported()) {
+    $('boardMsg').textContent = '当前浏览器不支持串口，请用 Chrome 或 Edge 打开';
+    return;
+  }
+  if (SER && SER.connected) { await SER.disconnect(); return; }
+  makeSerial();
+  this.disabled = true;
+  try { await SER.connect(); }
+  catch (e) { $('boardMsg').textContent = e.message; }
+  finally { this.disabled = false; }
+});
+
+/* 分块发送（和 serial.js 同思路，避免中文超缓冲） */
+function chunkByBytes(str, maxBytes) {
+  var out = [], cur = '', curLen = 0;
+  for (var i = 0; i < str.length; i++) {
+    var ch = str[i];
+    var code = str.charCodeAt(i);
+    if (code >= 0xD800 && code <= 0xDBFF && i + 1 < str.length) { ch = str.substr(i, 2); i++; }
+    var b = new TextEncoder().encode(ch).length;
+    if (curLen + b > maxBytes && cur) { out.push(cur); cur = ''; curLen = 0; }
+    cur += ch; curLen += b;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/* 运行：只执行不写入，断开连接程序就停 */
+$('btnRun').addEventListener('click', async function () {
+  if (!SER || !SER.connected) return;
+  if (!STATE.fullCode) { $('boardMsg').textContent = '还没有程序，先在第 1 步生成'; return; }
+  this.disabled = true;
+  try {
+    logSerial('\n>>> 运行当前程序（不写入板子）\n');
+    await SER._enterRepl();
+    SER._buf = '';
+    var pieces = chunkByBytes(STATE.fullCode, 80);
+    for (var i = 0; i < pieces.length; i++) {
+      await SER._send(pieces[i]);
+      await new Promise(function (r) { setTimeout(r, 12); });
+    }
+    await SER._send('\r\n\x04');   // Ctrl-D 执行
+    $('boardMsg').textContent = '程序运行中（断开连接就停止）';
+    STATE.errShownLen = serialBuf.length;
+  } catch (e) {
+    $('boardMsg').textContent = e.message;
+  } finally { this.disabled = false; }
+});
+
+/* 刷入：写入 main.py 并运行，脱机也能跑 */
+$('btnFlash').addEventListener('click', async function () {
+  if (!SER || !SER.connected) return;
+  if (!STATE.fullCode) { $('boardMsg').textContent = '还没有程序，先在第 1 步生成'; return; }
+  this.disabled = true;
+  this.innerHTML = '<span class="ico">⬇</span>正在刷入';
+  try {
+    logSerial('\n>>> 刷入程序到板子…\n');
+    var r = await SER.writeProgram(STATE.fullCode, function (p) {
+      $('boardMsg').textContent = '刷入中… ' + p.percent + '%';
+    });
+    $('boardMsg').textContent = '刷入完成（' + r.bytes + ' 字节），程序已运行';
+    STATE.errShownLen = serialBuf.length;
+    logSerial('\n>>> 刷入完成，板子已重启运行\n');
+  } catch (e) {
+    $('boardMsg').textContent = e.message;
+    logSerial('\n>>> 刷入失败：' + e.message + '\n');
+  } finally {
+    this.disabled = false;
+    this.innerHTML = '<span class="ico">⬇</span>刷入';
+  }
+});
+
+$('btnStop').addEventListener('click', async function () {
+  if (!SER || !SER.connected) return;
+  this.disabled = true;
+  try {
+    await SER.stopProgram();
+    $('boardMsg').textContent = '已停止正在运行的程序';
+    logSerial('\n>>> 已停止\n');
+  } catch (e) { $('boardMsg').textContent = e.message; }
+  finally { this.disabled = false; }
+});
+
+$('btnErase').addEventListener('click', async function () {
+  if (!SER || !SER.connected) return;
+  this.disabled = true;
+  try {
+    logSerial('\n>>> 清空板子程序…\n');
+    var r = await SER.eraseProgram();
+    $('boardMsg').textContent = r.erased ? '已清空板子程序' : '板子上本来就没有程序';
+    logSerial('>>> ' + (r.erased ? '已清空' : '没有程序可清') + '\n');
+  } catch (e) {
+    $('boardMsg').textContent = e.message;
+    logSerial('\n>>> 清空失败：' + e.message + '\n如果一直失败，把板子拿给老师处理\n');
+  } finally { this.disabled = false; }
+});
+
+$('btnReboot').addEventListener('click', async function () {
+  if (!SER || !SER.connected) return;
+  this.disabled = true;
+  try {
+    await SER.reboot();
+    $('boardMsg').textContent = '板子已重启';
+    logSerial('\n>>> 板子已重启\n');
+  } catch (e) { $('boardMsg').textContent = e.message; }
+  finally { this.disabled = false; }
+});
+
+/* 复制报错信息：抓最后一段 Traceback */
+$('btnCopyErr').addEventListener('click', async function () {
+  var tb = lastTraceback();
+  if (!tb) {
+    $('boardMsg').textContent = '输出里还没有报错信息';
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(tb);
+    $('boardMsg').textContent = '已复制，点旁边「报错急救」→「粘贴」';
+  } catch (e) {
+    $('boardMsg').textContent = '复制失败，请手动选中复制';
+  }
+  setTimeout(function () { $('boardMsg').textContent = ''; }, 2500);
+});
+
+/* ================= 积分系统 ================= */
+var CREDIT = { name: '', left: null };
+
+var STU_TOKEN = '';
+try { STU_TOKEN = localStorage.getItem('stuToken') || ''; } catch (e) {}
+
+var LOGIN_URL = (location.protocol === 'file:') ? (API_BASE + '/') : '/';
+async function initAuth() {
+  if (!STU_TOKEN) { location.href = LOGIN_URL; return false; }
+  try {
+    var res = await fetch(API_BASE + '/api/auth/me', { headers: { 'x-stu-token': STU_TOKEN } });
+    var j = await res.json();
+    if (!j || !j.ok) { try { localStorage.removeItem('stuToken'); } catch (e) {} location.href = LOGIN_URL; return false; }
+    CREDIT.name = j.student.cls + j.student.name;
+    CREDIT.sid = j.student.id;
+    $('whoAva').textContent = j.student.avatar || '🙂';
+    $('whoNick').textContent = j.student.nick || j.student.name;
+    refreshCredits();
+    return true;
+  } catch (e) { location.href = LOGIN_URL; return false; }
+}
+
+function refreshCredits() {
+  if (!CREDIT.name) { $('creditBadge').textContent = '积分：--'; return; }
+  $('creditBadge').textContent = '积分：…';
+  fetch(API_BASE + '/api/credits?name=' + encodeURIComponent(CREDIT.name), { cache: 'no-store', headers: { 'x-stu-token': STU_TOKEN } })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.ok) { CREDIT.left = j.credits; $('creditBadge').textContent = '积分：' + j.credits; }
+      else { $('creditBadge').textContent = '积分：--'; }
+    })
+    .catch(function () { $('creditBadge').textContent = '积分：查询失败'; });
+}
+
+/* 扣积分，成功返回 true；失败显示提示并返回 false。tipEl 只负责显示文字 */
+async function useCredit(amount, tipEl) {
+  if (!CREDIT.name) { tipEl.textContent = '登录状态失效了，回工作台重新进入。'; return false; }
+  try {
+    var res = await fetch(API_BASE + '/api/credits/use', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-stu-token': STU_TOKEN },
+      body: JSON.stringify({ name: CREDIT.name, amount: amount })
+    });
+    var j = await res.json();
+    if (j && j.ok) { CREDIT.left = j.credits; $('creditBadge').textContent = '积分：' + j.credits; return true; }
+    if (j && j.credits !== undefined) { CREDIT.left = j.credits; $('creditBadge').textContent = '积分：' + j.credits; }
+    tipEl.textContent = (j && j.error) || '积分不够了，去找老师。';
+    return false;
+  } catch (e) {
+    tipEl.textContent = '积分查询失败：' + e.message + '。检查网络后再试。';
+    return false;
+  }
+}
+
+async function refundCredit(amount) {
+  if (!CREDIT.name) return;
+  try {
+    await fetch(API_BASE + '/api/credits/refund', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-stu-token': STU_TOKEN },
+      body: JSON.stringify({ name: CREDIT.name, amount: amount })
+    });
+    refreshCredits();
+  } catch (e) {}
+}
+
+/* ================= 初始化 ================= */
+(async function init() {
+  var ok = await initAuth();
+  if (ok) loadLatest();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>管理系统 · 掌控板编程天地</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f4f8; color: #1f2937; min-height: 100vh; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-size: 14px; padding: 9px 16px; font-weight: 600; font-family: inherit; }
+  button:hover { filter: brightness(.95); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  input, select, textarea { font-family: inherit; outline: none; }
+  input[type=text], input[type=password], input[type=number], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 14px;
+    border: 1.5px solid #d1d5db; border-radius: 10px;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #3b82f6; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: #374151; }
+  .hint { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .hidden { display: none !important; }
+
+  /* ===== 登录/初始化（居中卡片） ===== */
+  .center-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #fff; border-radius: 16px; padding: 36px 32px; box-shadow: 0 8px 30px rgba(0,0,0,.08); width: 100%; max-width: 460px; }
+  .card h1 { font-size: 22px; margin-bottom: 6px; }
+  .sub { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+  .btn-main { background: #3b82f6; color: #fff; width: 100%; margin-top: 20px; padding: 12px 20px; font-size: 15px; }
+  .btn-sec { background: #e5e7eb; color: #374151; }
+  .msg { margin-top: 12px; font-size: 13px; padding: 10px 12px; border-radius: 8px; display: none; white-space: pre-wrap; word-break: break-all; }
+  .msg.ok { display: block; background: #ecfdf5; color: #047857; }
+  .msg.bad { display: block; background: #fef2f2; color: #b91c1c; }
+  .msg.info { display: block; background: #eff6ff; color: #1d4ed8; }
+
+  /* ===== 管理系统布局 ===== */
+  .topbar { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+  .topbar .t1 { font-size: 17px; font-weight: 800; color: #1d3a6e; }
+  .topbar .t2 { font-size: 12px; color: #9ca3af; margin-left: 10px; }
+  .wrap { display: flex; max-width: 1280px; margin: 0 auto; padding: 20px; gap: 18px; align-items: flex-start; }
+  .bigswitch { position: relative; display: inline-block; width: 78px; height: 42px; flex: none; }
+  .bigswitch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .bigswitch-track { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #cbd5e1; border-radius: 99px; transition: .18s; cursor: pointer; }
+  .bigswitch-track:before { content: ''; position: absolute; width: 34px; height: 34px; left: 4px; top: 4px; background: #fff; border-radius: 50%; transition: .18s; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .bigswitch input:checked + .bigswitch-track { background: #22c55e; }
+  .bigswitch input:checked + .bigswitch-track:before { transform: translateX(36px); }
+  .guestsw { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; margin-bottom: 16px; }
+  .guestsw.on { border-color: #22c55e; background: #f0fdf4; }
+  .guestsw-t { font-size: 17px; font-weight: 800; color: #374151; }
+  .guestsw.on .guestsw-t { color: #15803d; }
+  #gToast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(20px); z-index: 99999; background: #111827; color: #fff; padding: 14px 26px; border-radius: 12px; font-size: 15px; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: all .2s; max-width: 80vw; }
+  #gToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #gToast.ok { background: #16a34a; }
+  #gToast.bad { background: #dc2626; }
+  .sidenav { width: 168px; flex: none; background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.05); position: sticky; top: 76px; }
+  .sidenav button { display: block; width: 100%; text-align: left; background: transparent; color: #4b5563; padding: 11px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 2px; }
+  .sidenav button.on { background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+  .content { flex: 1; min-width: 0; }
+  .tabpage { display: none; }
+  .tabpage.on { display: block; }
+  .panel { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 16px; }
+  .panel h3 { font-size: 16px; color: #111827; margin-bottom: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-b { background: #3b82f6; color: #fff; }
+  .btn-g { background: #10b981; color: #fff; }
+  .btn-o { background: #f59e0b; color: #fff; }
+  .btn-r { background: #ef4444; color: #fff; }
+  .btn-gray { background: #e5e7eb; color: #374151; }
+  .mini { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #f0f2f5; }
+  th { color: #6b7280; font-size: 12px; font-weight: 600; background: #f9fafb; }
+  td input[type=number] { width: 76px; padding: 5px 8px; font-size: 13px; }
+
+  /* chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { font-size: 12.5px; padding: 6px 12px; border-radius: 999px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; cursor: pointer; }
+  .chip.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .chip.tip { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .chip.sel { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+
+  /* 分组卡片 */
+  .gcard { border: 1.5px solid #e0e7ff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .gcard .gt { font-weight: 800; color: #1d3a6e; font-size: 15px; }
+  .gcard .gm { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+  .gcard .mem { background: #f3f6fc; border-radius: 999px; padding: 5px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .gcard .mem.leader { background: #fff4d6; border: 1px solid #ffd666; }
+  .gcard .mem .x { color: #b91c1c; cursor: pointer; font-weight: 800; margin-left: 2px; }
+
+  .task-sub { border-top: 1px dashed #e5e7eb; margin-top: 10px; padding-top: 10px; }
+  .stag { display: inline-block; font-size: 11px; border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+  .stag.A { background: #ecfdf5; color: #047857; }
+  .stag.B { background: #eff6ff; color: #1d4ed8; }
+  .stag.C { background: #fff7ed; color: #c2410c; }
+  .stag.no { background: #f3f4f6; color: #6b7280; }
+  .status-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; font-size: 14px; }
+  .status-box .row { display: flex; justify-content: space-between; padding: 4px 0; }
+  .status-box .k { color: #6b7280; } .status-box .v { font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .dot.g { background: #10b981; } .dot.r { background: #ef4444; }
+  .stag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; vertical-align:middle; font-weight:600; white-space:nowrap; }
+  .stag.A { background:#ecfdf5; color:#047857; }
+  .stag.B { background:#eff6ff; color:#1d4ed8; }
+  .stag.C { background:#fef2f2; color:#b91c1c; }
+  .stag.no { background:#f3f4f6; color:#6b7280; }
+  .divider { height: 1px; background: #e5e7eb; margin: 22px 0 6px; }
+  .foot { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 18px; }
+  @media (max-width: 860px) { .wrap { flex-direction: column; } .sidenav { width: 100%; position: static; display: flex; overflow-x: auto; } .sidenav button { width: auto; white-space: nowrap; } }
+
+/* 校徽裁剪器 */
+#cropModal{position:fixed;inset:0;background:rgba(40,28,10,.45);z-index:120;display:none;align-items:center;justify-content:center}
+#cropModal.open{display:flex}
+.crop-card{background:#fff;border-radius:16px;padding:18px 20px;max-width:92vw;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+.crop-card h3{margin-bottom:10px;font-size:16px}
+#cropCanvas{display:block;background:repeating-conic-gradient(#f3f4f6 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px solid #e5e7eb;border-radius:10px;cursor:move;touch-action:none;max-width:82vw}
+.crop-tip{font-size:12px;color:#8a7561;margin:8px 0 12px}
+.crop-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* ===== 手机适配（方便手机上配置后台） ===== */
+@media (max-width: 760px) {
+  html { -webkit-text-size-adjust: 100%; }
+  .center-wrap { padding: 12px; }
+  .card { padding: 24px 18px; border-radius: 14px; }
+  .card h1 { font-size: 20px; }
+  .topbar { padding: 10px 12px; gap: 8px; align-items: flex-start; }
+  .topbar .t1 { font-size: 15px; }
+  .topbar .t2 { display: block; margin-left: 0; margin-top: 3px; font-size: 11px; line-height: 1.5; }
+  .topbar > button { flex: none; }
+  .wrap { padding: 10px; gap: 10px; }
+  .sidenav { padding: 8px; border-radius: 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .sidenav::-webkit-scrollbar { display: none; }
+  .sidenav button { padding: 10px 12px; font-size: 13.5px; margin-bottom: 0; margin-right: 4px; }
+  .sidenav a { font-size: 13.5px !important; padding: 10px 12px !important; }
+  .panel { padding: 14px 12px; border-radius: 12px; margin-bottom: 12px; }
+  .panel h3 { font-size: 15px; margin-bottom: 10px; }
+  label { margin: 12px 0 5px; }
+  input[type=text], input[type=password], input[type=number], select, textarea { font-size: 16px; padding: 11px 12px; }
+  input[style*="width:"], select[style*="width:"] { width: 100% !important; max-width: 100% !important; }
+  button { min-height: 42px; font-size: 14px; }
+  button.mini { min-height: 34px; padding: 6px 10px; font-size: 12.5px; }
+  .row > button { flex: 1 1 auto; }
+  .status-box { padding: 10px 12px; font-size: 13px; }
+  .status-box .v { text-align: right; word-break: break-all; }
+  .gcard { padding: 12px; }
+  .gcard .mem { font-size: 12.5px; padding: 5px 10px; }
+  .guestsw { padding: 12px 14px; gap: 12px; border-radius: 12px; }
+  .guestsw-t { font-size: 15px; }
+  .bigswitch { width: 64px; height: 36px; }
+  .bigswitch-track:before { width: 28px; height: 28px; }
+  .bigswitch input:checked + .bigswitch-track:before { transform: translateX(28px); }
+  .panel table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+  th, td { padding: 7px 8px; }
+  .divider { margin: 16px 0 6px; }
+  .chips { gap: 6px; }
+  #gToast { bottom: 18px; max-width: 92vw; font-size: 14px; padding: 12px 16px; text-align: center; }
+  .crop-card { padding: 14px 12px; border-radius: 14px; width: 94vw; }
+  #cropCanvas { max-width: 100%; }
+  .crop-btns button { flex: 1 1 44%; min-height: 40px; }
+}
+</style>
+<style>#viewPanel{background:#f4f6f9;min-height:100vh;color:#192e40}
+#viewPanel .topbar{background:white;border-bottom:1px solid #dde5ec;box-shadow:none}
+#viewPanel .topbar .t1{color:#183141;font-size:18px}
+#viewPanel .wrap{max-width:1380px;gap:24px;padding:20px}
+#sidenav{width:186px;max-height:calc(100vh - 100px);overflow:auto;box-shadow:none;border:1px solid #e2e8ee}
+#sidenav small{display:block;color:#627486;margin:12px 14px 5px}
+#sidenav button{padding:9px 14px;border-radius:7px}
+#sidenav button.on,#sidenav button:hover{background:#e1f3ef;color:#086457}
+#viewPanel .panel,.plan{background:white;border:1px solid #dee6ec;border-radius:14px;box-shadow:none;padding:22px}
+#viewPanel .btn-b,.plan a{background:#086e60;color:white;border-radius:8px}
+.plan h2{font-size:24px;margin:8px 0 16px}
+.plan small,.plan p{color:#576d7c;line-height:1.7}
+.plan button,.plan a{padding:11px 14px;font-size:14px;display:inline-block;text-decoration:none;margin:4px 3px 4px 0}
+.plan button{color:#145f59;background:#edf6f4;border-radius:8px}
+.plan button:hover{background:#d4eee7}
+#lessonList{display:grid;gap:4px;margin-top:14px}
+#lessonList button{margin:0;display:flex;text-align:left;align-items:center;background:#fff;color:#223950;gap:14px;padding:12px}
+#lessonList span{color:#6c8297;font:14px monospace}
+#lessonList button[aria-pressed=true]{background:#123c42;color:white}
+#lessonList button[aria-pressed=true] span{color:#8de5cc}
+#lessonList button:hover{outline:1px solid #0b8778}
+#planning{display:grid;grid-template-columns:minmax(215px,34%) 1fr;gap:18px;align-items:start}
+#lessonBody{position:sticky;top:88px}
+#lessonBody article{display:grid;grid-template-columns:78px 1fr;border-top:1px solid #e3ebee;padding:16px 0;line-height:1.7;font-size:15px}
+#lessonBody strong{color:#097165}
+@media(max-width:860px){#sidenav{width:100%;flex-wrap:nowrap;overflow:auto}#sidenav section{display:flex}#sidenav small{display:none}#sidenav button{white-space:nowrap;width:auto}#viewPanel .wrap{padding:10px;gap:12px}}
+@media(max-width:680px){#planning{display:flex;flex-direction:column}#planning .plan{width:100%}#lessonList{max-height:165px;overflow:auto}#lessonBody{position:static}}
+</style></head>
+<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">🧪 测试页面 · 验收通过后同步到正式页</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
+
+<!-- 首次设置密码 -->
+<div class="center-wrap" id="viewInit">
+  <div class="card">
+    <h1>🔐 首次使用：设置管理密码</h1>
+    <p class="sub">这个后台只给老师用。设置密码后，只有知道密码的人才能进来。</p>
+    <label>新密码 <small style="color:#9ca3af;font-weight:400">（至少 6 位）</small></label>
+    <input type="password" id="initPwd" placeholder="设置一个只有你知道的密码">
+    <label>再输一次</label>
+    <input type="password" id="initPwd2" placeholder="确认密码">
+    <button class="btn-main" id="btnInit">创建密码并进入</button>
+    <div class="msg" id="initMsg"></div>
+    <div class="foot">网址请自己保存好，不要告诉学生</div>
+  </div>
+</div>
+
+<!-- 登录 -->
+<div class="center-wrap hidden" id="viewLogin">
+  <div class="card">
+    <h1>🔑 管理系统登录</h1>
+    <p class="sub">掌控板编程天地 · 老师管理系统</p>
+    <label>管理密码</label>
+    <input type="password" id="loginPwd" placeholder="输入管理密码">
+    <button class="btn-main" id="btnLogin">登录</button>
+    <div class="msg" id="loginMsg"></div>
+    <div style="text-align:center;margin-top:12px"><a href="/test/workbench.html" style="font-size:13px;color:#6b7280;text-decoration:none">← 返回工作台</a></div>
+  </div>
+</div>
+
+<!-- 管理系统 -->
+<div id="viewPanel" class="hidden">
+  <div class="topbar">
+    <div><span class="t1">掌控板编程天地　/　教师工作台</span><span class="t2"><b id="sysVer" style="color:#4d6bfe">v4.8-test.1</b></span></div>
+    <a class="btn-gray mini" href="/test/workbench.html" style="padding:8px 14px;text-decoration:none;margin-right:8px">← 返回工作台</a> <button class="btn-gray mini" onclick="logout()" style="padding:8px 14px">退出</button>
+  </div>
+  <div class="wrap">
+    <div class="sidenav" id="sidenav">
+<section><small>教学</small><button data-tab="course" class="on">学期备课</button><button data-tab="tasks">课堂任务</button><button data-tab="groups">分组管理</button><button data-tab="inbox">消息与申请<span id="navInboxN" style="display:none;margin-left:6px;background:#ef4444;color:#fff;border-radius:999px;padding:0 7px;font-size:11px">0</span></button><button data-tab="community">作品社区</button><button data-tab="chats">对话记录</button></section><section><small>班级与账号</small><button data-tab="classes">班级管理</button><button data-tab="students">学生管理</button><button data-tab="teachers">教师账号</button><button data-tab="guests">访客账号</button></section><section><small>设置</small><button data-tab="model">模型与积分</button><button data-tab="site">系统与备份</button></section>      <a href="/test/versions.html" target="_blank" style="display:block;color:#6b7280;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;margin-top:8px;border-top:1px dashed #e5e7eb">版本博物馆 ↗</a>
+      <a href="/掌控板编程客户端_v4.4.exe" download style="display:block;color:#e07f10;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;font-weight:600">下载桌面客户端</a>
+      <a href="/test/admin.html" target="_blank" style="display:block;color:#7c3aed;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;font-weight:600">测试页面（后台专用）↗</a>
+    </div>
+    <div class="content"><div class="tabpage on" id="tab-course">
+<div id="planning">
+<div class="plan"><small>六年级　/　17 课时</small><h2>过程与控制</h2><div id="lessonList"></div></div>
+<div class="plan" id="lessonBody">
+<small id="lessonNo"></small><h2 id="lessonName"></h2>
+<svg width="100%" height="76" viewBox="0 0 408 76" role="img" aria-label="输入、计算、输出"><rect width="408" height="76" rx="10" fill="#eef6f5"/><path d="M103 38h48l-6 -5m6 5-6 5M257 38h48l-6 -5m6 5-6 5" stroke="#147768" fill="none" stroke-width="2"/><g fill="#14675a" text-anchor="middle" font-size="16"><text x="59" y="44">输入</text><text x="204" y="44">计算</text><text x="350" y="44">输出</text></g></svg>
+<p>40 分钟　·　每组 1–2 人　·　每组一块掌控板</p>
+<div aria-live="polite" id="lessonSteps"></div>
+<a href="lab.html" target="_blank" id="tryLab">预览学生实验 ↗</a>
+<button type="button" data-go="groups">查看分组</button><button type="button" data-go="tasks">管理任务</button><button type="button" data-go="community">查看作品</button>
+</div></div></div>
+<script>
+(function(){
+var lessons=[
+['说清小夜灯的规则','灯什么时候该亮？','各自用一句话描述输入、判断和两种结果。','比较两人的说法，测试比界线小、相等和大的读数。','换成声音提醒器，各自说出规则。'],
+['用流程图检查算法','两条判断路线最终去哪儿？','画出小夜灯的判断分支和返回箭头。','一人沿图模拟，一人读出亮暗交替的数据。','指出漏掉循环会发生什么。'],
+['按键与计数','按住按键就算很多次吗？','分别预测按下、保持、松开的结果。','轮流测试短按和长按，记录计数变化。','解释一次按下如何只记一次。'],
+['拆解智能教室','教室里有哪些独立工作的小系统？','画出照明和提醒模块的边界。','互换图纸，指出各模块的输入、计算和输出。','说明替换一个模块会影响什么。'],
+['观察传感器','按键和光线的读数有什么不同？','预测遮住传感器后读数的变化。','记录明处、暗处与按键的多次读数。','举例区分开关量和连续量。'],
+['找到合适的阈值','换到窗边，原来的规则还管用吗？','选择两种环境，估计分界值。','分别测量，调整参数并检验边界情况。','用数据解释阈值的选择。'],
+['组合条件','怎样只在天暗而且允许时亮灯？','列出两个条件的四种组合。','交换操控，逐项测试并换用“或”比较。','解释哪两种情况结果改变了。'],
+['看懂关键代码','怎样让灯亮得更久？','圈出 mPython 示例中控制时间的语句。','各改一个参数，比较预测和实测。','说清修改的是条件还是输出。'],
+['寻找反馈','灯亮了会改变下一次读数吗？','画出光线从灯到传感器的路径。','比较遮挡和不遮挡时的测量，必要时用模拟数据。','说明系统有没有形成反馈。'],
+['让亮度稳定','灯为什么在临界处闪烁？','预测一组上下波动的读数。','比较一个阈值与两个阈值时的开关次数。','用记录说明哪种方案更稳定。'],
+['测试与排错','AI 写的程序一定对吗？','先写出三个能检验程序的输入。','找出判断方向错误的地方，修复后复测。','展示一个能证明原程序有错的例子。'],
+['比较算法效率','三个按键依次检查，顺序有影响吗？','列出最常按的键，预测比较次数。','对同一串按键比较两种分支顺序的判断总次数。','说明换一组输入后结论是否改变。'],
+['放学系统设计','怎样避免重复发送？','各画一次正常和重复操作的流程。','用本地显示模拟状态变化，交换方案评议。','说明谁有权复位。'],
+['放学系统原型','系统需要记住什么？','确定按键、状态和屏幕提示。','只用虚拟班级本地模拟，测试重复按键与复位。','解释一段关键判断。'],
+['异常与安全','如果断网或误按怎么办？','列出一个风险和保护办法。','模拟未确认和发送失败，不接入真实系统。','说明为什么不能直接显示发送成功。'],
+['自主创作','校园里还有什么问题值得解决？','独立提出需求，再选定小组方案。','分工制作原型，交换测试并做一次修改。','提交修改前后的证据。'],
+['展示与迁移','换一个场景还能用吗？','每人准备一条设计理由。','小组互测，换一个输入设备重新描述规则。','个人讲解，教师依据两个场景确认能力。']
+];
+var list=document.getElementById('lessonList');
+lessons.forEach(function(row,i){
+var b=document.createElement('button'),n=String(i+1).padStart(2,'0');
+b.innerHTML='<span>'+n+'</span>'+row[0];
+b.onclick=function(){
+Array.from(list.children).forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+document.getElementById('lessonNo').textContent='第 '+n+' 课　/　'+(i<3?'算法回顾':i<8?'系统与模块':i<12?'验证与优化':'综合实践');
+document.getElementById('lessonName').textContent=row[0];
+document.getElementById('lessonSteps').innerHTML=['5 分钟','8 分钟','20 分钟','7 分钟'].map(function(t,j){return '<article><strong>'+t+'</strong>'+row[j+1]+(j===2?' 10 分钟后交换操作。':'')+'</article>'}).join('');
+document.getElementById('tryLab').style.display=i?'none':'inline-block';
+};
+list.appendChild(b);
+});
+list.firstChild.click();
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){document.querySelector('#sidenav [data-tab="'+b.dataset.go+'"]').click();window.scrollTo(0,0)}});
+})();
+</script>
+
+
+      <!-- ================= 信息中心 ================= -->
+      <div class="tabpage" id="tab-inbox">
+        <div class="panel">
+          <h3>📨 信息中心 <span id="ibCounts" style="font-size:12.5px;color:#6b7280;font-weight:400"></span></h3>
+          <div class="hint" style="line-height:1.8">学生发送的内容里检测到敏感词时会记在这里（<b>不再拦截学生发言</b>）；学生的「有话对老师说」留言、借用掌控板申请也都送到这里。</div>
+          <div class="row" style="margin-top:12px">
+            <select id="ibType" style="width:170px" onchange="loadInboxAdm()">
+              <option value="">全部类型</option>
+              <option value="sensitive">🚫 敏感词记录</option>
+              <option value="note">💬 学生留言</option>
+              <option value="borrow">🧰 借用申请</option>
+              <option value="round">🔁 解除轮数申请</option>
+            </select>
+            <select id="ibStatus" style="width:150px" onchange="loadInboxAdm()">
+              <option value="">全部状态</option>
+              <option value="unread">只看未读</option>
+              <option value="pending">借用待处理</option>
+            </select>
+            <select id="ibCls" style="width:130px" onchange="loadInboxAdm()"><option value="">全部班级</option></select>
+            <input type="text" id="ibName" placeholder="搜姓名或内容" style="width:170px" onkeydown="if(event.key==='Enter')loadInboxAdm()">
+            <button class="btn-b mini" onclick="loadInboxAdm()">🔍 筛选</button>
+            <span style="flex:1"></span>
+            <button class="btn-gray mini" onclick="ibReadAll()">✅ 全部标为已读</button>
+            <button class="btn-gray mini" onclick="loadInboxAdm()">🔄 刷新</button>
+          </div>
+          <div class="msg" id="ibMsg"></div>
+          <div id="ibList" style="margin-top:12px"></div>
+        </div>
+        <div class="panel">
+          <h3>✉️ 给学生发消息（班级 / 小组 / 个人 · 强提醒 / 普通提醒）</h3>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <select id="msgScope" style="width:150px" onchange="msgTargetFill()"><option value="class">🏫 全班（班级消息）</option><option value="group">🧑‍🤝‍🧑 小组消息</option><option value="person">🙋 个人消息</option></select>
+            <input type="text" id="msgSearch" placeholder="🔍 搜班级 / 姓名 / 小组名" style="width:190px" oninput="msgTargetFill()">
+            <select id="msgClsFilter" style="width:120px" onchange="msgTargetFill()"><option value="">全部班级</option></select>
+            <select id="msgTarget" style="flex:1;min-width:280px;max-width:420px"></select>
+            <select id="msgLevel" style="width:190px"><option value="normal">普通提醒（只看未读数字）</option><option value="strong">🔔 强提醒（弹窗提醒）</option></select>
+          </div>
+          <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+            <span style="font-size:13px;font-weight:700;color:#4b5563">📋 附带任务：</span>
+            <select id="msgTaskSel" style="flex:1;min-width:240px;max-width:400px"><option value="">不附带任务</option></select>
+            <button class="btn-sec mini" type="button" onclick="document.getElementById('msgNewTaskBox').style.display='block'">＋ 新建任务（先存任务库）</button>
+            <button class="btn-o mini" type="button" onclick="msgPushTask()">📌 单独推送到学生编程界面</button>
+          </div>
+          <div id="msgNewTaskBox" style="display:none;margin-top:8px;padding:10px 12px;border:1px dashed #c7d2fe;border-radius:10px;background:#f8faff">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <input type="text" id="mntTitle" maxlength="40" placeholder="任务标题" style="flex:1;min-width:200px">
+              <select id="mntType" style="width:150px"><option value="personal">🙋 个人任务</option><option value="group">🧑‍🤝‍🧑 小组任务</option></select>
+              <label style="font-weight:400;margin:0"><input type="checkbox" id="mntMust" style="width:auto;margin-right:4px">⭐ 必做（要填截止时间）</label>
+              <input type="datetime-local" id="mntDl" style="width:200px">
+            </div>
+            <textarea id="mntDesc" rows="3" maxlength="1200" placeholder="任务要求（学生能看到）" style="margin-top:6px"></textarea>
+            <div class="row" style="margin-top:6px;gap:8px">
+              <button class="btn-b mini" type="button" onclick="msgNewTask(false)">💾 只存进任务库（暂不发送）</button>
+              <button class="btn-g mini" type="button" onclick="msgNewTask(true)">💾 存进任务库并选上它</button>
+              <span class="hint" style="margin:0">存进任务库后不会被学生看到，等你选择「随消息发出」或「单独推送」才会到学生那边</span>
+            </div>
+            <div class="msg" id="mntMsg"></div>
+          </div>
+          <textarea id="msgText" rows="6" maxlength="800" placeholder="要发给学生的话，比如：今天课堂上要完成 RGB 灯任务，做完记得提交" style="margin-top:8px;font-size:15px;line-height:1.7"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn-b mini" onclick="sendMsgAdm()">📤 发送消息</button><span class="hint" style="margin:0">学生会在这几个地方收到：编程界面的 💬 消息中心、工作台的「信息列表」。强提醒会弹窗，普通提醒只在消息图标上显示未读数字。勾选的任务会跟消息一起出现，学生点「去完成」就能做。</span></div>
+          <div class="msg" id="msgSendMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>📤 我发出去的消息</h3>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <select id="sentScope" style="width:150px" onchange="msgLoadSent()"><option value="">全部</option><option value="class">🏫 班级消息</option><option value="group">🧑‍🤝‍🧑 小组消息</option><option value="person">🙋 个人消息</option></select>
+            <button class="btn-gray mini" onclick="msgLoadSent()">🔄 刷新</button>
+            <span class="hint" style="margin:0">每条后面显示「已读 / 总人数」，点「删除」可以撤回这条消息（学生那边也不再显示）。</span>
+          </div>
+          <div id="sentList"><div style="color:#9ca3af;font-size:13px">加载中…</div></div>
+        </div>
+        <div class="panel">
+          <h3>🧰 借掌控板名额</h3>
+          <div class="row">
+            <span style="font-size:13px;font-weight:600">最多同意几个人：</span>
+            <input type="number" id="ibQuota" min="0" max="500" style="width:110px" value="0">
+            <button class="btn-g mini" onclick="saveQuota()">保存名额</button>
+            <span id="ibQuotaInfo" style="font-size:13px;color:#6b7280"></span>
+          </div>
+          <div class="hint">填 0 表示不限人数。同意的人数满了以后，学生还是能提交申请（会提示「当前申请已满，如果还有需要，请联系老师」并照样发过来），你可以再额外同意。</div>
+          <div class="msg" id="ibQuotaMsg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 学生管理 ================= -->
+      <div class="tabpage" id="tab-students">
+        <div class="panel">
+          <h3>📥 名单导入（AI 识别，不用一个个敲）</h3>
+          <p style="font-size:13px;color:#6b7280;line-height:1.7">把 Excel / 表格里的名单<b>直接复制粘贴</b>到下面（带表头、学号、乱七八糟的列都行），点「AI 整理名单」，确认无误后一键入库。重复的学生自动跳过，旧积分按姓名自动迁移。</p>
+          <textarea id="importText" rows="5" placeholder="在这里粘贴名单，例如：&#10;序号  班级    姓名&#10;1    六(1)班  张三&#10;2    六(1)班  李四&#10;……"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="btn-b" id="btnParse">🤖 AI 整理名单</button>
+            <span id="parseInfo" style="font-size:13px;color:#6b7280"></span>
+          </div>
+          <div id="previewBox" class="hidden" style="margin-top:14px">
+            <table id="previewTable"><thead><tr><th style="width:110px">班级</th><th>姓名</th><th style="width:60px"></th></tr></thead><tbody></tbody></table>
+            <div class="row" style="margin-top:12px">
+              <button class="btn-g" id="btnCommit">✅ 确认导入</button>
+              <button class="btn-gray" id="btnCancelImport">取消</button>
+            </div>
+          </div>
+          <div class="msg" id="importMsg"></div>
+        </div>
+
+        <div class="panel">
+          <h3>➕ 添加单个学生</h3>
+          <div class="row">
+            <select id="addCls" style="width:150px"><option value="">选已有班级</option></select>
+            <input type="text" id="addClsNew" placeholder="或输入新班级" style="width:130px" maxlength="10">
+            <input type="text" id="addName" placeholder="学生姓名" style="width:150px" maxlength="20">
+            <button class="btn-g" id="btnAddStu" style="padding:9px 18px">添加</button>
+          </div>
+          <div class="hint">填了「新班级」就按新班级建，初始密码 123456</div>
+          <div class="msg" id="addMsg"></div>
+        </div>
+
+        <div class="panel">
+          <h3>👨‍🎓 学生名单</h3>
+          <div class="row" style="margin-bottom:10px">
+            <select id="fltCls" style="width:130px"><option value="">全部班级</option></select>
+            <input type="text" id="fltName" placeholder="搜姓名" style="width:150px">
+            <span id="stuCount" style="font-size:13px;color:#6b7280"></span>
+            <span style="flex:1"></span>
+            <button class="btn-gray mini" onclick="loadStudents()">🔄 刷新</button>
+          </div>
+          <div style="max-height:480px;overflow:auto">
+            <table><thead><tr><th>班级</th><th>姓名</th><th>昵称</th><th>积分</th><th style="width:120px">状态</th><th style="width:250px">操作</th></tr></thead><tbody id="stuTbody"></tbody></table>
+          </div>
+          <div class="msg" id="stuMsg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 班级管理 ================= -->
+      <div class="tabpage" id="tab-classes">
+        <div class="panel">
+          <h3>➕ 新增班级</h3>
+          <div class="row">
+            <input type="text" id="newClsName" placeholder="班级名，比如：六甲（不用带「班」字）" style="width:260px" maxlength="10">
+            <button class="btn-g" id="btnAddClass" style="padding:9px 18px">添加班级</button>
+          </div>
+          <div class="hint">加好的班级会出现在<b>学生登录页</b>的下拉里，学生直接选班级登录；也可以用来导入名单。</div>
+          <div class="msg" id="clsAddMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🏫 现有班级</h3>
+          <div class="hint">删除班级会<b>把这个班的学生一起删掉</b>（含他们的积分、作品和作品里的评论），删了不能恢复，请先确认名单已备份。</div>
+          <div id="clsList" style="margin-top:12px"></div>
+          <div class="msg" id="clsMsg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 教师账号 ================= -->
+      <div class="tabpage" id="tab-teachers">
+        <div class="panel">
+          <h3>➕ 增加教师账号</h3>
+          <div class="row">
+            <input type="text" id="newTeaName" placeholder="老师姓名（登录时下拉里的名字）" style="width:240px" maxlength="12">
+            <button class="btn-g" id="btnAddTea" style="padding:9px 18px">添加老师</button>
+          </div>
+          <div class="hint">教师账号全部是<b>最高权限</b>，不用再单独设权限：可以进管理后台、进学生编程界面（不扣积分）、在社区给学生作业评优（⭐优秀作业会置顶）。初始密码统一 <b>123456</b>，第一次登录会强制改密码。</div>
+          <div class="msg" id="teaAddMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🧑‍🏫 老师列表</h3>
+          <div id="teaList" style="margin-top:8px"></div>
+          <div class="msg" id="teaMsg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 分组管理 ================= -->
+      <div class="tabpage" id="tab-groups">
+      <style>
+      .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:10px}
+      .gmini{border:1px solid #ead9c2;border-radius:14px;padding:10px 12px;background:#fffdf9;cursor:pointer;transition:.15s}
+      .gmini:hover{border-color:#4d6bfe;box-shadow:0 4px 14px rgba(77,107,254,.16);transform:translateY(-1px)}
+      .gm-t{font-weight:700;font-size:14px;color:#1f2937}
+      .gm-c{font-size:12px;color:#8a7561;margin-top:2px}
+      .gm-m{font-size:12.5px;color:#374151;margin-top:6px;line-height:1.7}
+      .gm-m span{display:inline-block;margin-right:6px}
+      .gm-m .gm-l{color:#b45309;font-weight:700}
+      .gm-e{font-size:11px;color:#9ca3af;margin-top:6px;text-align:right}
+      .gmask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9998;display:none;align-items:center;justify-content:center;padding:16px}
+      .gbox{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:14px}
+      .gbox h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+      .gbox h4{margin:14px 0 6px;font-size:13px;color:#4b5563}
+      .grow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eee}
+      </style>
+      <div class="panel">
+        <h3>👥 课堂分组 <span id="grpSummary" style="font-size:13px;color:#6b7280;font-weight:400"></span></h3>
+        <div class="row">
+          <select id="grpCls" style="width:130px"><option value="">先选班级</option></select>
+          <button class="btn-b mini" id="btnGrpOpen" style="padding:8px 14px">开启分组</button>
+          <button class="btn-gray mini" id="btnGrpClose" style="padding:8px 14px">关闭分组</button>
+          <span style="font-size:13px">每组上限</span>
+          <input type="number" id="grpMax" placeholder="不限" style="width:70px" min="0" max="20">
+          <button class="btn-gray mini" id="btnGrpMax" style="padding:8px 14px">设置</button>
+          <button class="btn-o mini" id="btnGrpLock" style="padding:8px 14px">🔒 锁定分组</button>
+          <button class="btn-g mini" id="btnGrpDone" style="padding:8px 14px">✅ 分组完成</button>
+          <button class="btn-sec mini" id="btnGrpNew" style="padding:8px 14px">➕ 新建小组</button>
+          <button class="btn-gray mini" onclick="loadGroups()">🔄 刷新</button>
+          <label style="margin:0;font-weight:400;font-size:12px"><input type="checkbox" id="grpAuto" checked style="width:auto"> 5秒自动刷新</label>
+        </div>
+        <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center">
+          <span style="font-size:13px;font-weight:700">🧮 默认小组积分</span>
+          <input type="number" id="grpDefCredits" min="0" step="1" style="width:90px">
+          <button class="btn-b mini" id="btnGrpDefCredits" style="padding:8px 14px">💾 保存默认（以后新建的小组按它发分）</button>
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center">
+          <span style="font-size:13px;font-weight:700">🏫 整班统一小组积分</span>
+          <select id="grpAllMode" style="width:120px"><option value="set">全部设为</option><option value="add">全部增加</option></select>
+          <input type="number" id="grpAllAmt" min="0" style="width:90px">
+          <button class="btn-o mini" id="btnGrpAllCredits" style="padding:8px 14px">执行（本班所有小组）</button>
+        </div>
+        <div class="hint" style="margin-top:8px">流程：① 选班级 → ② 开启分组 → ③ 学生在平板上提交分组，或老师直接「➕ 新建小组」把学生分进去 → ④ 在下方点小组卡片，弹窗里改小组名、定组长、移成员、调积分 → ⑤ 锁定。组长只能由老师指定，学生端不能自己选；学生在小组空间里不能改组名。</div>
+        <div class="msg" id="grpMsg"></div>
+      </div>
+      <div class="panel">
+        <h3>😶 还没分组的同学 <span id="ungSummary" style="font-size:13px;color:#6b7280;font-weight:400"></span></h3>
+        <div class="chips" id="ungList" style="margin-top:4px"></div>
+        <div class="hint" style="margin-top:6px">点学生名字 → 选一个小组加进去，或者新建小组。已分好的小组在下面，点卡片可编辑详情。</div>
+      </div>
+      <div class="panel">
+        <h3>👥 已分好的小组</h3>
+        <div id="grpList" class="ggrid"></div>
+      </div>
+      <div id="gMask" class="gmask" onclick="if(event.target===this)closeG()"><div class="gbox" id="gBox"></div></div>
+      </div>
+
+      <!-- ================= 任务管理 ================= -->
+      <div class="tabpage" id="tab-tasks">
+        <div class="panel">
+          <h3>➕ 布置新任务</h3>
+          <label>任务标题</label>
+          <input type="text" id="taskTitle" maxlength="40" placeholder="比如：第二课 · 让 RGB 灯听你指挥">
+          <label>任务类型</label>
+          <div class="row" style="gap:18px;margin-bottom:8px">
+            <label style="font-weight:400;margin:0"><input type="radio" name="taskType" value="personal" checked style="width:auto;margin-right:5px">🙋 个人任务（每人自己交一份）</label>
+            <label style="font-weight:400;margin:0"><input type="radio" name="taskType" value="group" style="width:auto;margin-right:5px">🧑‍🤝‍🧑 小组任务（全组交一份，评分全组一样）</label>
+          </div>
+          <label>完成要求</label>
+          <div class="row" style="gap:18px;margin-bottom:8px">
+            <label style="font-weight:400;margin:0"><input type="radio" name="taskMust" value="0" checked style="width:auto;margin-right:5px">选做（学生可做可不做）</label>
+            <label style="font-weight:400;margin:0"><input type="radio" name="taskMust" value="1" style="width:auto;margin-right:5px">⭐ 必做（发布后学生编程页强制只做这个任务，到截止时间自动解除）</label>
+          </div>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label style="margin:0">任务要求（学生能看到）</label>
+            <button class="btn-sec mini" id="btnPolish" type="button" style="padding:6px 12px">🤖 AI 整理</button>
+          </div>
+          <textarea id="taskDesc" rows="4" maxlength="1200" placeholder="先把要求随便写下来（大白话也行），再点右上角「AI 整理」，AI 会改成小学生一看就懂的任务说明"></textarea>
+          <div class="hint" id="polishHint">AI 整理用的是你自己的文字模型，整理完记得看一眼再发布。</div>
+          <label>截止时间（可留空）</label>
+          <input type="datetime-local" id="taskDeadlineAt">
+          <div style="margin-top:12px;padding:12px;border:1px dashed #c7d2fe;border-radius:10px;background:#f8faff">
+            <label style="font-weight:700"><input type="checkbox" id="taskSysRel" style="width:auto;margin-right:6px">🔗 这个任务对接「放学系统」</label>
+            <div class="hint">勾上后：学生只设计「怎么放学」（选班、看状态、OLED 显示、灯光声音、防误触），服务器地址/WiFi/班级由这里配好自动写进程序，学生也能在代码顶部的配置区自己改。</div>
+            <div id="relCfg" style="display:none;margin-top:8px">
+              <label>放学系统网址（不要以 / 结尾）</label>
+              <input type="text" id="relUrl" placeholder="https://school.example.invalid">
+              <div class="row" style="gap:10px">
+                <div style="flex:1"><label>WiFi 名称</label><input type="text" id="relSsid" placeholder="学校 WiFi 名"></div>
+                <div style="flex:1"><label>WiFi 密码</label><input type="text" id="relPass" placeholder="WiFi 密码"></div>
+              </div>
+              <label>设备密钥（手册说设备接口目前免密，留空就不带）</label>
+              <input type="text" id="relKey" placeholder="留空即可">
+              <label>只允许操作这些班（填班级 id，用逗号分隔；留空 = 全部行政班）</label>
+              <input type="text" id="relClasses" placeholder="留空 = 全部行政班">
+              <div class="row" style="margin-top:8px"><button class="btn-sec mini" id="btnRelLoad" type="button">🔄 读取在线班级名单</button></div>
+              <div class="hint" id="relClsList" style="margin-top:6px"></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn-b" id="btnTaskAdd">📢 发布任务</button><button class="btn-sec" id="btnTaskDraft" type="button">💾 只存任务库（暂不发布）</button></div>
+          <div class="hint">「只存任务库」的任务学生看不到，之后在「✉️ 给学生发消息」里选任务随消息发出，或者单独推送到学生编程界面。</div>
+          <div class="msg" id="taskMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🏅 任务评分标准（满分 100，自动判 S / A / B / C，可改）</h3>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <div style="flex:1;min-width:130px"><label>完整度</label><input type="number" id="gComplete" min="0" max="100" step="1"></div>
+            <div style="flex:1;min-width:130px"><label>流程完善</label><input type="number" id="gFlow" min="0" max="100" step="1"></div>
+            <div style="flex:1;min-width:130px"><label>独立完成</label><input type="number" id="gIndep" min="0" max="100" step="1"></div>
+            <div style="flex:1;min-width:130px"><label>细节分（AI 评）</label><input type="number" id="gDetail" min="0" max="100" step="1"></div>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
+            <div style="flex:1;min-width:130px"><label>S 级分数线</label><input type="number" id="cutS" min="0" max="100" step="1"></div>
+            <div style="flex:1;min-width:130px"><label>A 级分数线</label><input type="number" id="cutA" min="0" max="100" step="1"></div>
+            <div style="flex:1;min-width:130px"><label>B 级分数线</label><input type="number" id="cutB" min="0" max="100" step="1"></div>
+          </div>
+          <div class="hint">独立完成分按求助次数算：0 次 = 满分，1~2 次 = 80%，3~5 次 = 50%，5 次以上 = 15%。S 级必须 0 次求助，求助过自动降为 A。细节分由 AI 看「防误触、严谨逻辑、异常保护、体验细节」打分。</div>
+          <div class="row" style="margin-top:12px"><button class="btn-b" id="btnGradeSave">💾 保存评分标准</button></div>
+          <div class="msg" id="gradeMsg"></div>
+        </div>
+        <div id="taskList"></div>
+      </div>
+
+      <!-- ================= 社区管理 ================= -->
+      <div class="tabpage" id="tab-community">
+        <div class="panel">
+          <h3>🏘️ 编程社区</h3>
+          <div class="hint">学生保存作品时<b>直接发布</b>到社区，不需要老师审核（AI 自动做内容安全检测）。作品只有三个大类：<b>✨自由创作</b>、<b>🧑‍🤝‍🧑小组任务</b>、<b>🪪游客作品</b>；下面维护的是「自由创作」里的小分类，学生保存时自己选，小组任务强制归到小组任务不让学生选。</div>
+          <div style="margin-top:10px;padding:12px;border:1px dashed #c7d2fe;border-radius:10px;background:#f8faff;font-size:13px;line-height:1.8">
+            <b>🏅 作品评级标准（点作品下方 S / A / B / C 即可评级，评完可随时点别的字母改，点「清除」取消）</b><br>
+            <b>S 优秀</b>：功能完整能跑、创意或互动突出、代码整理得干净、还能考虑到防误触等小细节；<br>
+            <b>A 良好</b>：功能完整能跑、逻辑正确、有自己的想法；<br>
+            <b>B 合格</b>：基本功能做出来了，还有一点小问题；<br>
+            <b>C 待改进</b>：只做了一部分，需要再改改。<br>
+            <span style="color:#6b7280">（任务作业的自动评分标准在「📋 任务管理 → 任务评分标准」里改；这里是你对社区每个作品的手动评级，老师说了算。被评为 ⭐ 优秀作品 的学生会得激励积分，分值在「模型设置」里改。）</span>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="btn-sec mini" onclick="loadCommWall()" style="padding:8px 14px">🔄 刷新作品</button></div>
+          <div id="commWall" style="margin-top:10px"></div>
+          <div class="msg" id="commMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🎨 自由创作的分类（一行一个，学生保存作品时选）</h3>
+          <textarea id="freeCatsTa" rows="5" style="width:100%;max-width:420px" placeholder="灯光灯效&#10;声音音乐&#10;趣味互动"></textarea>
+          <div class="row" style="margin-top:10px"><button class="btn-b mini" id="btnFreeCatsSave" style="padding:8px 16px">💾 保存分类</button></div>
+          <div class="msg" id="freeCatsMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🛡️ 内容安全检测（AI 自动识别 + 词表快筛）</h3>
+          <div class="hint">学生/游客填的作品名、作品介绍、昵称、和 AI 的对话，都会先过快筛词表，没命中再交给文字模型做 AI 语义判断（脏话辱骂、色情低俗、暴力、赌博、广告引流、索要隐私等）。AI 判断只返回「OK / BAD:类型」，不跟学生聊天。</div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-weight:400">
+            <input type="checkbox" id="sensitiveAIToggle" style="width:auto;margin:0"> 开启 AI 语义检测（推荐；关闭后只靠下面的词表）
+          </label>
+          <label style="margin-top:14px">快筛词表（一行一个词，或者用逗号分开；命中就直接拦，不用等 AI）</label>
+          <textarea id="badWordsTa" rows="8" style="width:100%;max-width:520px"></textarea>
+          <div class="row" style="margin-top:10px"><button class="btn-b mini" id="btnBadWordsSave" style="padding:8px 16px">💾 保存检测设置</button></div>
+          <div class="msg" id="badWordsMsg"></div>
+        </div>
+        <details class="panel">
+          <summary style="cursor:pointer;font-weight:700;font-size:14px">➕ 备用：手动把某个学生的某个版本加到社区（一般不用）</summary>
+          <div class="row" style="margin-top:12px">
+            <select id="commCls" style="width:130px"><option value="">选班级</option></select>
+            <select id="commStu" style="width:160px"><option value="">选学生</option></select>
+            <button class="btn-gray mini" id="btnCommSpace" style="padding:8px 14px">看 TA 的程序</button>
+          </div>
+          <div id="commSpaceList" style="margin-top:12px"></div>
+        </details>
+      </div>
+
+      <!-- ================= 界面自定义 ================= -->
+      <div class="tabpage" id="tab-site">
+        <div class="panel">
+          <h3>🎨 学生端界面（站名 / 副标题 / 校徽 / 公告 / 板块开关）</h3>
+          <label>平台名称（登录页和工作台的站名大字）</label>
+          <input type="text" id="siteWelcome" maxlength="40" placeholder="掌控板编程天地">
+          <label>副标题（站名下面那一行小字）</label>
+          <input type="text" id="siteSub2" maxlength="60" placeholder="信息科技课堂 · 掌控板编程学习平台">
+          <label>校徽（登录页和工作台左上角，支持任意大小图片，选后可裁剪、自动压缩）</label>
+          <div class="row">
+            <img id="logoPreview" src="assets/classroom.svg" style="width:56px;height:56px;object-fit:contain;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb">
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" style="width:auto;font-size:13px;border:none;padding:6px 0">
+            <button class="btn-gray mini" id="btnLogoReset" type="button">恢复默认校徽</button>
+          </div>
+          <label>公告（显示在学生工作台顶部，留空不显示）</label>
+          <input type="text" id="siteNotice" maxlength="200" placeholder="比如：明天信息课带掌控板！">
+          <label style="font-weight:400;margin-top:16px"><input type="checkbox" id="siteCommOn" checked style="width:auto;margin-right:6px">开放「编程社区」板块</label>
+          <label style="font-weight:400"><input type="checkbox" id="siteTaskOn" checked style="width:auto;margin-right:6px">开放「学习任务」板块</label>
+          <div class="row" style="margin-top:14px"><button class="btn-b" id="btnSiteSave">💾 保存</button></div>
+          <div class="msg" id="siteMsg"></div>
+        </div>
+
+        <div class="panel">
+          <h3>📨 敏感词记录 & 学生消息</h3>
+          <div class="hint" style="line-height:1.8">学生发言里检测到敏感词时<b>不会再拦学生</b>，而是自动记一条记录，送到「📨 信息中心」；学生的「有话对老师说」留言、借掌控板申请也在那里看、在那里同意/不同意。</div>
+          <div class="row" style="margin-top:10px"><button class="btn-b mini" onclick="document.querySelector('#sidenav button[data-tab=inbox]').click()">去信息中心看看 →</button></div>
+        </div>
+
+        <div class="panel">
+          <h3>🔒 修改管理密码</h3>
+          <label>新密码（至少 6 位）</label>
+          <input type="password" id="newPwd" placeholder="输入新密码">
+          <div class="row" style="margin-top:12px"><button class="btn-sec" id="btnPwd">修改密码</button></div>
+          <div class="msg" id="pwdMsg"></div>
+        </div>
+
+        <div class="panel">
+          <h3>💾 数据备份</h3>
+          <div class="hint" style="margin-bottom:10px">部署前请核对最新备份。备份含敏感信息，请勿上传至代码仓库。这里可以再手动下载一份全量备份（学生/作品/对话/配置）存到本地，万一云端出问题，用「恢复备份」一键还原。</div>
+          <div class="row">
+            <button class="btn-sec" id="btnSnapshot">⬇️ 下载备份</button>
+            <button class="btn-sec" id="btnRestore">⬆️ 恢复备份</button>
+            <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+          </div>
+          <div class="msg" id="backupMsg"></div>
+        </div>
+
+        <div class="panel">
+          <h3>☁️ 云端数据同步</h3>
+          <div class="hint" style="margin-bottom:10px">每次积分、作品、对话发生变动，都会自动上传到云端；重新部署或服务器重启后自动从云端恢复，不会再回到旧数据。</div>
+          <div id="cloudBox" class="hint" style="margin-bottom:10px">读取中…</div>
+          <div class="row"><button class="btn-sec" id="btnCloudPush">☁️ 立即全量上传</button></div>
+        </div>
+      </div>
+
+      <!-- ================= 模型配置（原有） ================= -->
+      <!-- ================= 对话记录 ================= -->
+      <div class="tabpage" id="tab-chats">
+        <div class="panel">
+          <h3>📊 对话轮数设置</h3>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <div style="flex:1;min-width:180px"><label>每个学生的对话轮数上限（0 = 不限制）</label><input type="number" id="inpRoundLimit" min="0" max="1000" step="1" placeholder="50"></div>
+            <div style="flex:1;min-width:180px"><label>每天对话次数上限（0 = 不限制）</label><input type="number" id="inpChatLimit" min="0" max="10000" step="1" placeholder="0"></div>
+          </div>
+          <div class="hint">学生轮数用完后在编程页点「申请加轮数」，申请会出现在「💬 对话管理」里，你点同意就自动加轮数。</div>
+          <div class="row" style="margin-top:12px"><button class="btn-b" id="btnTaskCfgSave">💾 保存对话设置</button></div>
+          <div class="msg" id="taskCfgMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🙋 对话轮数申请（学生轮数用完后的申请）</h3>
+          <div class="row"><button class="btn-sec mini" id="btnRoundRefresh">🔄 刷新申请列表</button></div>
+          <div id="roundReqList" style="margin-top:10px"><div class="hint">点上面刷新看看</div></div>
+          <div class="msg" id="roundMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>📊 本月对话消耗</h3>
+          <div class="chips" id="chatStatChips" style="margin-bottom:6px"><span class="hint">读取中…</span></div>
+          <div class="hint">统计的是「对话主页」的聊天轮数（一轮 = 学生问 + AI 答）。生成流程、生成代码不重复计数。</div>
+        </div>
+        <div class="panel">
+          <h3>💬 学生对话记录</h3>
+          <div class="row" style="margin-bottom:10px">
+            <select id="chatClsFilter" style="width:150px"><option value="">全部班级</option></select>
+            <input type="text" id="chatKw" placeholder="搜索学生姓名 / 对话标题" style="flex:1">
+            <button class="btn-sec mini" id="btnChatsRefresh" style="padding:8px 14px">🔄 刷新</button>
+          </div>
+          <div id="chatsList"><div class="hint">读取中…</div></div>
+          <div class="msg" id="chatsMsg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 游客账号 ================= -->
+      <!-- ================= 游客通道 ================= -->
+      <div class="tabpage" id="tab-guests">
+        <div class="panel">
+          <h3>🚪 游客通道</h3>
+          <div class="hint" style="margin-bottom:14px">打开后，登录页的班级下拉里多一项「🪪 游客（体验）」，学生填姓名 + 口令就能进；游客也能做任务、发作品，作品归到社区「🪪 游客作品」。关掉后游客入口消失。<b>不用再单独创建游客账号</b>，打开开关就能用。</div>
+          <div class="guestsw" id="guestSwWrap">
+            <label class="bigswitch">
+              <input type="checkbox" id="siteGuestOn">
+              <span class="bigswitch-track"></span>
+            </label>
+            <div>
+              <div class="guestsw-t" id="guestSwText">游客通道：已关闭</div>
+              <div class="hint" style="margin:2px 0 0">拨动开关后，记得点下面的「保存」</div>
+            </div>
+          </div>
+          <label>游客口令（你现场公布给学生，学生填姓名 + 口令就能进）</label>
+          <input type="text" id="siteGuestPwd" maxlength="30" placeholder="比如：2026课堂">
+          <div class="row" style="margin-top:16px"><button class="btn-b" id="btnGuestCfgSave">💾 保存游客通道设置</button></div>
+          <div class="msg" id="guestCfgMsg"></div>
+        </div>
+      </div>
+
+      <div class="tabpage" id="tab-model">
+        <div class="panel">
+          <h3>🤖 模型配置（文字模型 / 图片模型）</h3>
+          <div class="hint" style="margin-bottom:8px">先在下面的下拉里选要配哪一种模型，两种模型用同一套表单：选服务商 → 接口地址和模型自动带出来 → 填 Key → 点「测试」→ 点「保存」。</div>
+          <label>要配置哪个模型</label>
+          <select id="selModelKind">
+            <option value="text">📝 文字模型（对话 / 生成代码 / 评分 / 整理任务要求）</option>
+            <option value="image">🖼️ 图片模型（生成学生作品的封面图）</option>
+          </select>
+          <div class="divider"></div>
+
+          <div id="mkText">
+            <div class="status-box" id="statusBox"></div>
+            <label>AI 服务商</label>
+            <select id="selProvider">
+              <option value="ark">火山方舟（豆包）</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="dashscope">阿里百炼（通义千问）</option>
+              <option value="siliconflow">硅基流动</option>
+              <option value="custom">自定义（OpenAI 兼容接口）</option>
+            </select>
+            <div class="hint" id="providerHint">选好服务商，下面的接口地址和模型会自动带出来，你只要填 Key。</div>
+            <label>API Key</label>
+            <input type="text" id="inpKey" placeholder="粘贴 API Key（留空 = 保持原有 Key 不变）">
+            <div class="hint" id="keyHint"></div>
+            <label>模型名称（从下拉里选，选「其他」可以自己填）</label>
+            <select id="modelChips"></select>
+            <input type="text" id="inpModel" placeholder="doubao-seed-2-1-pro-260915" style="margin-top:8px">
+            <label>接口地址</label>
+            <input type="text" id="inpBase">
+          </div>
+
+          <div id="mkImage" style="display:none">
+            <div class="status-box" id="imgStatusBox"></div>
+            <label>图片服务商</label>
+            <select id="selImgProvider">
+              <option value="ark">火山方舟（豆包 Seedream）</option>
+              <option value="dashscope">阿里百炼（通义千问 Qwen-Image）</option>
+              <option value="siliconflow">硅基流动（Kolors 免费）</option>
+              <option value="custom">自定义（OpenAI 兼容）</option>
+            </select>
+            <div class="hint" id="imgProvHint"></div>
+            <label>API Key</label>
+            <input type="text" id="inpImgKey" placeholder="粘贴图片模型 Key（留空 = 保持原有 Key 不变）">
+            <label>模型名称（从下拉里选，选「其他」可以自己填）</label>
+            <select id="selImgModel"></select>
+            <input type="text" id="inpImgModel" placeholder="doubao-seedream-5-0-flash-260915" style="margin-top:8px">
+            <label>接口地址</label>
+            <input type="text" id="inpImgBase" placeholder="https://ark.cn-beijing.volces.com/api/v3">
+          </div>
+
+          <div class="row" style="margin-top:16px">
+            <button class="btn-sec" id="btnTest">🔌 测试连接</button>
+            <button class="btn-b" id="btnSave">💾 保存配置</button>
+            <button class="btn-sec" id="btnClearKey">🗑 清空 Key</button>
+          </div>
+          <div class="msg" id="panelMsg"></div>
+          <div id="imgPreview" style="margin-top:10px"></div>
+        </div>
+
+        <div class="panel">
+          <h3>💰 AI 用量价格（学生每次调用 AI 扣多少积分，都可以改）</h3>
+          <div class="hint" style="margin-bottom:8px">改完点上面「🤖 模型配置」里的「💾 保存配置」就会一起保存。</div>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <div style="flex:1;min-width:150px"><label>对话一次</label><input type="number" id="inpChatCost" min="0" max="100" step="0.5" placeholder="1"></div>
+            <div style="flex:1;min-width:150px"><label>整理流程一次</label><input type="number" id="inpFlowCost" min="0" max="100" step="0.5" placeholder="0.5"></div>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
+            <div style="flex:1;min-width:150px"><label>生成代码一次</label><input type="number" id="inpCodeCost" min="0" max="100" step="0.5" placeholder="2"></div>
+            <div style="flex:1;min-width:150px"><label>调整程序一次</label><input type="number" id="inpAdjustCost" min="0" max="100" step="0.5" placeholder="0.5"></div>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
+            <div style="flex:1;min-width:150px"><label>求助一次（只给一条提示）</label><input type="number" id="inpHintCost" min="0" max="100" step="0.5" placeholder="2"></div>
+          </div>
+          <div class="hint">报错修复不扣积分，学生可以放心改错。</div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer;font-weight:400">
+            <input type="checkbox" id="inpTaskGuide" style="width:auto;margin:0"> 学生对话时结合当前布置的任务进行引导（推荐开启）
+          </label>
+        </div>
+
+        <div class="panel">
+          <h3>🎁 社区激励积分（点赞 1 / 收藏 2 / 优秀作品 10，可改）</h3>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <div style="flex:1;min-width:130px"><label>被点赞一次 +积分</label><input type="number" id="rwLike" min="0" max="1000" step="0.5"></div>
+            <div style="flex:1;min-width:130px"><label>被收藏一次 +积分</label><input type="number" id="rwFav" min="0" max="1000" step="0.5"></div>
+            <div style="flex:1;min-width:130px"><label>被评为优秀作品 +积分</label><input type="number" id="rwStar" min="0" max="1000" step="0.5"></div>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="btn-b mini" id="btnRewardSave" style="padding:8px 16px">💾 保存激励积分</button></div>
+          <div class="msg" id="rewardMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🎁 奖励积分（班级 / 小组 / 个人，可任意多选）</h3>
+          <div class="hint">选中的班级、小组、学生都会加积分，并自动给学生发消息通知。同一名学生只加一次，不会重复。</div>
+          <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap">
+            <div style="flex:0 0 140px"><label>奖励积分</label><input type="number" id="rwAmount" min="0" step="1" placeholder="比如 2" style="width:100%"></div>
+            <div style="flex:1;min-width:200px"><label>奖励原因（学生能看到）</label><input type="text" id="rwReason" maxlength="30" placeholder="比如：小组合作完成得棒" style="width:100%"></div>
+          </div>
+          <label style="margin-top:10px">选班级（点一下变蓝就是选中，可多选）</label>
+          <div class="chips" id="rwCls"></div>
+          <label style="margin-top:10px">选小组</label>
+          <div class="chips" id="rwGrp"></div>
+          <div class="row" style="gap:8px;margin-top:10px">
+            <label style="margin:0">选学生</label>
+            <input type="text" id="rwStuKw" placeholder="🔍 搜姓名" style="width:160px;margin-left:auto" oninput="renderStuPick('rw')">
+          </div>
+          <div class="chips" id="rwStu"></div>
+          <div class="row" style="margin-top:10px;align-items:center;gap:14px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:400"><input type="checkbox" id="rwNotify" checked style="width:auto;margin:0"> 发消息通知学生</label>
+            <span class="hint" id="rwSelInfo" style="margin:0"></span>
+            <button class="btn-b mini" id="btnRwSend" style="padding:8px 16px;margin-left:auto">🎁 发放奖励</button>
+          </div>
+          <div class="msg" id="rwMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>🎟️ 发放权限卡（AI 头像卡 / AI 作品封面卡 / AI 工作台花纹卡）</h3>
+          <div class="hint">学生用 AI 生成要有对应的卡，每生成一张图扣 1 张卡，扣完要找你领。作品封面和作品图片是同一张（上传社区时生成封面），统一用<b>「AI 作品封面卡」</b>。</div>
+          <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap">
+            <div style="flex:0 0 220px"><label>卡片种类</label>
+              <select id="cdKind" style="width:100%">
+                <option value="avatar">✏️ AI 头像生成卡</option>
+                <option value="cover">🖼️ AI 作品封面生成卡（含作品图片）</option>
+                <option value="pattern">🎨 AI 个性化工作台卡（花纹卡）</option>
+              </select></div>
+            <div style="flex:0 0 110px"><label>每人发几张</label><input type="number" id="cdCount" min="1" step="1" value="1" style="width:100%"></div>
+          </div>
+          <label style="margin-top:10px">选班级（可多选）</label>
+          <div class="chips" id="cdCls"></div>
+          <label style="margin-top:10px">选小组</label>
+          <div class="chips" id="cdGrp"></div>
+          <div class="row" style="gap:8px;margin-top:10px">
+            <label style="margin:0">选学生</label>
+            <input type="text" id="cdStuKw" placeholder="🔍 搜姓名" style="width:160px;margin-left:auto" oninput="renderStuPick('cd')">
+          </div>
+          <div class="chips" id="cdStu"></div>
+          <div class="row" style="margin-top:10px;align-items:center;gap:14px;flex-wrap:wrap">
+            <span class="hint" id="cdSelInfo" style="margin:0"></span>
+            <button class="btn-b mini" id="btnCdSend" style="padding:8px 16px;margin-left:auto">🎟️ 发放权限卡</button>
+          </div>
+          <div class="msg" id="cdMsg"></div>
+        </div>
+        <div class="panel"><h3>💰 积分配置</h3>
+          <label>学生默认积分（新导入的名单、新进来的游客，没有旧积分的按这个数发）</label>
+          <div class="row">
+            <input type="number" id="inpDefCredits" min="0" max="1000" step="1" placeholder="10" style="width:120px">
+            <button class="btn-b mini" id="btnDefCreditsSave" style="padding:8px 16px">💾 保存默认积分</button>
+            <span class="hint" style="margin:0">改了只影响以后新导入的学生</span>
+          </div>
+          <div class="msg" id="defCreditsMsg"></div>
+          <div class="divider"></div>
+          <label>个人积分（学生自己的分数，编程页 AI 生成会消耗）</label>
+          <div class="row">
+            <select id="pcCls" style="width:140px"><option value="">全部班级</option></select>
+            <select id="pcMode" style="width:110px"><option value="set">统一设为</option><option value="add">统一增加</option><option value="reduce">统一减少</option></select>
+            <input type="number" id="pcAmount" placeholder="数量" style="width:90px" min="0">
+            <button class="btn-o mini" id="btnPc" style="padding:8px 14px">执行</button>
+          </div>
+          <div class="hint">不选班级 = 全校学生。单个学生的积分在「学生管理」名单里直接改。</div>
+          <label>小组积分（小组共同的分数，和个人积分分开算）</label>
+          <div class="row">
+            <select id="gcCls" style="width:140px"><option value="">先选班级</option></select>
+          </div>
+          <div id="gcList" style="margin-top:10px"></div>
+          <div class="msg" id="creditMsg"></div>
+        </div>
+        <div class="foot">学生入口网址：<span id="frontUrl"></span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="cropModal">
+  <div class="crop-card">
+    <h3>✂️ 裁剪校徽</h3>
+    <canvas id="cropCanvas" width="480" height="360"></canvas>
+    <div class="crop-tip">拖动选框移动 · 拖动四角小方块缩放 · 校徽最终为正方形</div>
+    <div class="crop-btns">
+      <button class="btn-gray mini" id="cropCancel">取消</button>
+      <button class="btn-sec mini" id="cropReset">↺ 重置选框</button>
+      <button class="btn-sec mini" id="cropSkip">不裁剪，直接用整图</button>
+      <button class="btn-b" id="cropOk">✓ 使用裁剪结果</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var TOKEN = '';
+try { TOKEN = localStorage.getItem('adminToken') || ''; } catch (e) {}
+
+function showCenter(id) {
+  ['viewInit', 'viewLogin', 'viewPanel'].forEach(function (v) { $(v).classList.add('hidden'); });
+  $(id).classList.remove('hidden');
+}
+function msg(el, cls, text) { el.className = 'msg ' + cls; el.textContent = text; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var IN_PANEL = false;
+function admHeaders() {
+  var h = { 'Content-Type': 'application/json' };
+  if (TOKEN) h['X-Admin-Token'] = TOKEN;
+  try { var stk = localStorage.getItem('stuToken') || ''; if (stk) h['X-Stu-Token'] = stk; } catch (e) {}
+  return h;
+}
+async function api(path, body, needToken) {
+  var headers = admHeaders();
+  var res = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  var j = null;
+  try { j = await res.json(); } catch (e) {}
+  if (!j) throw new Error('服务器返回异常（HTTP ' + res.status + '）');
+  if (!j.ok) {
+    var err = new Error(j.error || ('失败（HTTP ' + res.status + '）'));
+    if (j.tip) err.tip = j.tip;
+    if (j.hintModels) err.hintModels = j.hintModels;
+    if (res.status === 401 && !IN_PANEL) logout();
+    throw err;
+  }
+  return j;
+}
+function logout() {
+  try { localStorage.removeItem('adminToken'); } catch (e) {}
+  TOKEN = '';
+  IN_PANEL = false;
+  showCenter('viewLogin');
+}
+
+/* ---------- 初始化 ---------- */
+async function boot() {
+  $('frontUrl').textContent = location.origin;
+  if (TOKEN) {
+    try { var r0 = await fetch('/api/admin/status', { headers: admHeaders() }); var j0 = await r0.json(); if (j0 && j0.ok) { await enterPanel(); return; } } catch (e) {}
+    try { localStorage.removeItem('adminToken'); } catch (e2) {} TOKEN = '';
+  }
+  try {
+    var stk = localStorage.getItem('stuToken') || '';
+    if (stk) {
+      var r1 = await fetch('/api/admin/status', { headers: { 'Content-Type': 'application/json', 'X-Stu-Token': stk } });
+      var j1 = await r1.json();
+      if (j1 && j1.ok) { await enterPanel(); return; }
+    }
+  } catch (e) {}
+  try {
+    var r2 = await fetch('/api/admin/state'); var st = await r2.json();
+    if (st && !st.initialized) showCenter('viewInit');
+    else showCenter('viewLogin');
+  } catch (e) {
+    showCenter('viewLogin');
+    msg($('loginMsg'), 'bad', '连不上服务器：' + e.message);
+  }
+}
+boot();
+
+$('btnInit').addEventListener('click', async function () {
+  var p1 = $('initPwd').value, p2 = $('initPwd2').value;
+  if (p1.length < 6) { msg($('initMsg'), 'bad', '密码至少 6 位'); return; }
+  if (p1 !== p2) { msg($('initMsg'), 'bad', '两次输入不一样'); return; }
+  this.disabled = true;
+  try {
+    var r = await api('/api/admin/init', { password: p1 });
+    TOKEN = r.token; try { localStorage.setItem('adminToken', r.token); } catch (e) {}
+    await enterPanel();
+  } catch (e) { msg($('initMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+$('btnLogin').addEventListener('click', async function () {
+  var pwd = $('loginPwd').value;
+  if (!pwd) { msg($('loginMsg'), 'bad', '先输入密码'); return; }
+  this.disabled = true;
+  try {
+    var r = await api('/api/admin/login', { password: pwd });
+    TOKEN = r.token; try { localStorage.setItem('adminToken', r.token); } catch (e) {}
+    await enterPanel();
+  } catch (e) { msg($('loginMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+$('loginPwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnLogin').click(); });
+
+/* ---------- Tab 切换 ---------- */
+var CUR_TAB = 'course';
+document.querySelectorAll('#sidenav button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    CUR_TAB = b.getAttribute('data-tab');
+    document.querySelectorAll('#sidenav button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.tabpage').forEach(function (p) { p.classList.remove('on'); });
+    $('tab-' + CUR_TAB).classList.add('on');
+    if (CUR_TAB === 'inbox') { loadInboxAdm(); MSGC = { students: null, classes: null, groups: null }; if ($('msgClsFilter')) { $('msgClsFilter').dataset.filled = ''; $('msgClsFilter').innerHTML = '<option value="">全部班级</option>'; } msgTargetFill(); msgLoadTasks(); msgLoadSent(); }
+    if (CUR_TAB === 'model') loadRewardCap();
+    if (CUR_TAB === 'students') loadStudents();
+    if (CUR_TAB === 'classes') loadClasses();
+    if (CUR_TAB === 'teachers') loadTeachers();
+    if (CUR_TAB === 'groups') loadGroups();
+    if (CUR_TAB === 'tasks') { loadAdminTasks(); }
+    if (CUR_TAB === 'community') { loadCommWall(); loadSite2(); }
+    if (CUR_TAB === 'chats') { loadAdminChats(); loadChatStats(); loadRoundReqs(); }
+    if (CUR_TAB === 'guests') loadSite2();
+    if (CUR_TAB === 'site') { loadSite2(); loadCloud(); }
+    if (CUR_TAB === 'tasks') refreshStatus();
+  });
+});
+
+async function enterPanel() {
+  IN_PANEL = true;
+  showCenter('viewPanel');
+  await refreshStatus();
+  loadStudents();
+  try {
+    var _ij = await api('/api/admin/inbox?status=unread', undefined, true);
+    if (_ij && _ij.ok) ibNavBadge((_ij.counts && _ij.counts.unread) || 0);
+  } catch (e) {}
+}
+
+/* ================= 信息中心 ================= */
+var IB_LIST = [], IB_CNT = {};
+async function loadInboxAdm() {
+  var ps = [];
+  var t = $('ibType').value, st = $('ibStatus').value, c = $('ibCls').value, n = $('ibName').value.trim();
+  if (t) ps.push('type=' + encodeURIComponent(t));
+  if (st) ps.push('status=' + encodeURIComponent(st));
+  if (c) ps.push('cls=' + encodeURIComponent(c));
+  if (n) ps.push('name=' + encodeURIComponent(n));
+  try {
+    var j = await api('/api/admin/inbox' + (ps.length ? '?' + ps.join('&') : ''), undefined, true);
+    IB_LIST = j.list || []; IB_CNT = j.counts || {};
+    $('ibCounts').textContent = '　共 ' + IB_CNT.all + ' 条 · 未读 ' + IB_CNT.unread + ' · 敏感词 ' + IB_CNT.sensitive + ' · 留言 ' + IB_CNT.note + ' · 借用 ' + IB_CNT.borrow + '（待处理 ' + IB_CNT.borrowPending + '）' + ' · 解除轮数 ' + (IB_CNT.round || 0) + '（待处理 ' + (IB_CNT.roundPending || 0) + '）';
+    $('ibQuota').value = j.quota || 0;
+    $('ibQuotaInfo').textContent = '已同意 ' + j.approved + ' 人' + (j.quota > 0 ? ' / 上限 ' + j.quota + ' 人' + (j.approved >= j.quota ? '（已满）' : '') : '（不限人数）');
+    ibNavBadge(IB_CNT.unread || 0);
+    if ($('ibCls').options.length <= 1) {
+      var cj = await api('/api/admin/classes', undefined, true);
+      $('ibCls').innerHTML = '<option value="">全部班级</option>' + (cj.classes || []).map(function (x) {
+        return '<option value="' + esc(x.cls) + '">' + esc(x.cls) + '班</option>';
+      }).join('');
+    }
+    renderInbox();
+  } catch (e) { msg($('ibMsg'), 'bad', e.message); }
+}
+function ibNavBadge(n) {
+  var nb = $('navInboxN'); if (!nb) return;
+  nb.textContent = n > 99 ? '99+' : n; nb.style.display = n > 0 ? 'inline-block' : 'none';
+}
+function renderInbox() {
+  var list = IB_LIST;
+  if (!list.length) { $('ibList').innerHTML = '<div style="font-size:13px;color:#9ca3af;padding:16px 0">这里还没有消息</div>'; return; }
+  // 借用申请：按时间先后编号（谁先申请排前面）
+  var brs = list.filter(function (x) { return x.type === 'borrow'; }).slice().sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+  var noMap = {}; brs.forEach(function (x, i) { noMap[x.id] = i + 1; });
+  $('ibList').innerHTML = list.map(function (x) {
+    var tag = x.type === 'sensitive' ? '<span class="stag C" style="background:#fee2e2;color:#b91c1c">🚫 敏感词记录</span>'
+      : (x.type === 'note' ? '<span class="stag A" style="background:#e0e7ff;color:#3730a3">💬 学生留言</span>'
+        : (x.type === 'round' ? '<span class="stag A" style="background:#ede9fe;color:#5b21b6">🔁 解除轮数申请</span>'
+          : '<span class="stag A" style="background:#dcfce7;color:#166534">🧰 借用申请' + ' 第' + (noMap[x.id] || '?') + '个</span>'));
+    var stat = '';
+    if (x.type === 'borrow' || x.type === 'round') stat = x.status === 'ok' ? '<span style="color:#15803d;font-weight:700">✅ 已同意</span>' : (x.status === 'no' ? '<span style="color:#b91c1c;font-weight:700">❌ 不同意</span>' : '<span style="color:#b45309;font-weight:700">⏳ 待处理</span>');
+    if (x.full) stat += ' <span style="font-size:11.5px;color:#b45309">（申请时名额已满）</span>';
+    var sub = x.type === 'sensitive' ? ('位置：' + esc(x.scene || '') + '　命中词：<b style="color:#b91c1c">' + esc(x.bad || '') + '</b>') : '';
+    return '<div class="panel" style="padding:14px 16px;margin-bottom:10px;border-left:4px solid ' + (x.read ? '#e5e7eb' : '#3b82f6') + '">' +
+      '<div class="row" style="gap:8px;margin-bottom:6px">' + tag + (x.read ? '<span style="font-size:12px;color:#9ca3af">已读</span>' : '<span style="font-size:12px;color:#2563eb;font-weight:700">● 未读</span>') + ' ' + stat +
+      '<span style="font-size:13px;font-weight:700;color:#1d3a6e">' + esc(x.name || '（未登录用户）') + (x.cls ? ' · ' + esc(x.cls) + '班' : '') + '</span>' +
+      '<span style="font-size:12px;color:#9ca3af;margin-left:auto">' + esc(String(x.time || '').replace('T', ' ').slice(0, 19)) + '</span></div>' +
+      (sub ? '<div style="font-size:12.5px;color:#6b7280;margin-bottom:4px">' + sub + '</div>' : '') +
+      '<div style="font-size:14px;color:#111827;line-height:1.7;white-space:pre-wrap;word-break:break-all">' + esc(x.text || '（没有内容）') + '</div>' +
+      '<div class="row" style="margin-top:10px;gap:8px">' +
+        ((x.type === 'borrow' || x.type === 'round') && x.status === 'pending' ? '<button class="btn-g mini" onclick="ibDecide(\'' + x.id + '\',true,\'' + x.type + '\')">✅ 同意' + (x.type === 'round' ? ' +20 轮' : '') + '</button>' + (x.type === 'round' ? '<button class="btn-sec mini" onclick="ibDecide(\'' + x.id + '\',true,\'round\',10)">同意 +10 轮</button>' : '') + '<button class="btn-r mini" onclick="ibDecide(\'' + x.id + '\',false,\'' + x.type + '\')">❌ 不同意</button>' : '') +
+        (!x.read ? '<button class="btn-gray mini" onclick="ibRead(\'' + x.id + '\')">标为已读</button>' : '') +
+        (x.sid ? (x.mute ? '<button class="btn-g mini" onclick="muteStu(\'' + x.sid + '\',\'' + esc(x.name || '') + '\',false)">🔊 解除禁言</button>' : '<button class="btn-o mini" onclick="muteStu(\'' + x.sid + '\',\'' + esc(x.name || '') + '\',true)">🔇 禁言该学生</button>') : '') +
+        '<button class="btn-gray mini" onclick="ibDel(\'' + x.id + '\')">删除</button>' +
+      '</div></div>';
+  }).join('');
+}
+async function ibRead(id) {
+  try { await api('/api/admin/inbox/read', { id: id }, true); loadInboxAdm(); } catch (e) { msg($('ibMsg'), 'bad', e.message); }
+}
+async function ibReadAll() {
+  if (!confirm('把所有消息都标为已读？')) return;
+  try { await api('/api/admin/inbox/read', { all: true }, true); loadInboxAdm(); } catch (e) { msg($('ibMsg'), 'bad', e.message); }
+}
+async function ibDel(id) {
+  if (!confirm('删除这条消息？')) return;
+  try { await api('/api/admin/inbox/del', { id: id }, true); loadInboxAdm(); } catch (e) { msg($('ibMsg'), 'bad', e.message); }
+}
+async function ibDecide(id, ok, kind, rounds) {
+  try {
+    var body = { id: id, ok: !!ok };
+    if (rounds) body.rounds = rounds;
+    var j = await api('/api/admin/inbox/decide', body, true);
+    var isRound = kind === 'round';
+    msg($('ibMsg'), 'ok', ok ? (isRound ? ('✅ 已同意，加 ' + (j.granted || rounds || 20) + ' 轮对话') : '✅ 已同意借用申请') : (isRound ? '已标记为不同意（轮数不变）' : '已标记为不同意'));
+    if (j.full) msg($('ibMsg'), 'info', '已同意人数已到上限（' + j.approved + '/' + j.quota + '），后面的申请也可以继续同意');
+    loadInboxAdm();
+  } catch (e) { msg($('ibMsg'), 'bad', e.message); }
+}
+async function saveQuota() {
+  var v = Number($('ibQuota').value || 0);
+  try {
+    var j = await api('/api/admin/borrow/quota', { quota: v }, true);
+    msg($('ibQuotaMsg'), 'ok', '✅ 已保存：' + (j.quota > 0 ? ('最多同意 ' + j.quota + ' 人（已同意 ' + j.approved + ' 人）') : '不限人数'));
+    loadInboxAdm();
+  } catch (e) { msg($('ibQuotaMsg'), 'bad', e.message); }
+}
+async function muteStu(id, name, mute) {
+  if (!confirm((mute ? '禁言 ' : '解除禁言 ') + (name || '该学生') + '？' + (mute ? '\n\n禁言后 TA 不能发 AI 对话、不能评论，但还能给老师留言。' : '\n\n解除后 TA 可以正常发言了。'))) return;
+  try {
+    await api('/api/admin/students/mute', { id: id, mute: mute }, true);
+    msg($('ibMsg'), 'ok', (name || '该学生') + (mute ? ' 已被禁言 🔇' : ' 已解除禁言 🔊'));
+    $('stuMsg').textContent = '';
+    loadInboxAdm();
+    if (STUDENTS && STUDENTS.length) loadStudents();
+  } catch (e) { msg($('ibMsg'), 'bad', e.message); }
+}
+
+/* ================= 班级管理 ================= */
+async function loadClasses() {
+  try {
+    var j = await api('/api/admin/classes', undefined, true);
+    var list = j.classes || [];
+    $('clsList').innerHTML = list.length ? '<table><thead><tr><th>班级</th><th style="width:110px">学生人数</th><th style="width:120px">操作</th></tr></thead><tbody>'
+      + list.map(function (c) {
+        return '<tr><td><b>' + esc(c.cls) + '班</b></td><td>' + c.count + ' 人</td><td><button class="btn-r mini" onclick="delClass(\'' + esc(c.cls) + '\',' + c.count + ')">删除班级</button></td></tr>';
+      }).join('') + '</tbody></table>'
+      : '<div style="font-size:13px;color:#9ca3af">还没有班级，上面加一个吧</div>';
+  } catch (e) { msg($('clsMsg'), 'bad', e.message); }
+}
+async function addClass() {
+  var v = $('newClsName').value.trim();
+  if (!v) { msg($('clsAddMsg'), 'bad', '先填班级名'); return; }
+  try {
+    var j = await api('/api/admin/classes/add', { cls: v }, true);
+    msg($('clsAddMsg'), 'ok', '✅ 已添加 ' + j.cls + '班');
+    $('newClsName').value = '';
+    loadClasses();
+  } catch (e) { msg($('clsAddMsg'), 'bad', e.message); }
+}
+async function delClass(cls, count) {
+  var tip = '删除「' + cls + '班」？' + (count > 0 ? '\n\n注意：这个班有 ' + count + ' 名学生，会一起被删除（积分、作品、评论也一起删掉），删了不能恢复。' : '\n\n这个班现在没有学生。');
+  if (!confirm(tip)) return;
+  if (count > 0 && !confirm('再确认一次：真的要连 ' + count + ' 名学生一起删除吗？')) return;
+  try {
+    var j = await api('/api/admin/classes/del', { cls: cls }, true);
+    msg($('clsMsg'), 'ok', '✅ 已删除 ' + cls + '班' + (j.deleted ? '（连带删除 ' + j.deleted + ' 名学生）' : ''));
+    loadClasses(); loadStudents();
+  } catch (e) { msg($('clsMsg'), 'bad', e.message); }
+}
+$('btnAddClass').addEventListener('click', addClass);
+$('newClsName').addEventListener('keydown', function (e) { if (e.key === 'Enter') addClass(); });
+
+/* ================= 教师账号 ================= */
+async function loadTeachers() {
+  try {
+    var j = await api('/api/admin/teachers', undefined, true);
+    var ts = j.teachers || [];
+    $('teaList').innerHTML = ts.length ? '<table><thead><tr><th>姓名</th><th style="width:120px">登录密码</th><th style="width:210px">操作</th></tr></thead><tbody>'
+      + ts.map(function (t) {
+        return '<tr><td><b>' + esc(t.name) + '</b></td><td>初始 123456 或已自改</td>' +
+          '<td><button class="btn-o mini" onclick="resetTeaPwd(\'' + t.id + '\',\'' + esc(t.name) + '\')">重置密码</button> ' +
+          '<button class="btn-r mini" onclick="delTeacher(\'' + t.id + '\',\'' + esc(t.name) + '\')">删除</button></td></tr>';
+      }).join('') + '</tbody></table>'
+      : '<div style="font-size:13px;color:#9ca3af">还没有老师账号</div>';
+  } catch (e) { msg($('teaMsg'), 'bad', e.message); }
+}
+async function addTeacher() {
+  var v = $('newTeaName').value.trim();
+  if (!v) { msg($('teaAddMsg'), 'bad', '先填老师姓名'); return; }
+  try {
+    await api('/api/admin/teachers/add', { name: v }, true);
+    msg($('teaAddMsg'), 'ok', '✅ 已添加 ' + v + ' 老师，初始密码 123456，第一次登录要改密码');
+    $('newTeaName').value = '';
+    loadTeachers();
+  } catch (e) { msg($('teaAddMsg'), 'bad', e.message); }
+}
+async function delTeacher(id, name) {
+  if (!confirm('删除「' + name + '」老师的账号？')) return;
+  try {
+    await api('/api/admin/teachers/del', { id: id }, true);
+    msg($('teaMsg'), 'ok', '✅ 已删除 ' + name + ' 的账号');
+    loadTeachers();
+  } catch (e) { msg($('teaMsg'), 'bad', e.message); }
+}
+async function resetTeaPwd(id, name) {
+  if (!confirm('把「' + name + '」老师的密码重置为 123456？')) return;
+  try {
+    await api('/api/admin/teachers/resetpwd', { id: id }, true);
+    msg($('teaMsg'), 'ok', '✅ ' + name + ' 的密码已重置为 123456');
+    loadTeachers();
+  } catch (e) { msg($('teaMsg'), 'bad', e.message); }
+}
+$('btnAddTea').addEventListener('click', addTeacher);
+$('newTeaName').addEventListener('keydown', function (e) { if (e.key === 'Enter') addTeacher(); });
+
+/* ================= 学生管理 ================= */
+var STUDENTS = [];
+var IMPORT_CACHE = [];
+
+async function loadStudents() {
+  try {
+    var j = await api('/api/admin/students', undefined, true);
+    STUDENTS = j.students || [];
+    renderStuTable();
+    fillClsSelects();
+  } catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+
+function fillClsSelects() {
+  var clsSet = {};
+  STUDENTS.forEach(function (s) { clsSet[s.cls] = 1; });
+  var clss = Object.keys(clsSet);
+  var PH = { fltCls: '全部班级', grpCls: '先选班级', commCls: '选班级', addCls: '选已有班级', pcCls: '全部班级', gcCls: '先选班级' };
+  Object.keys(PH).forEach(function (id) {
+    var sel = $(id); if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">' + PH[id] + '</option>'
+      + clss.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '班</option>'; }).join('');
+    if (clss.indexOf(cur) >= 0) sel.value = cur;
+  });
+}
+
+function renderStuTable() {
+  var fc = $('fltCls').value, fn = $('fltName').value.trim();
+  var list = STUDENTS.filter(function (s) {
+    return (!fc || s.cls === fc) && (!fn || s.name.indexOf(fn) >= 0 || (s.nick || '').indexOf(fn) >= 0);
+  });
+  $('stuCount').textContent = '共 ' + list.length + ' 人';
+  $('stuTbody').innerHTML = list.map(function (s) {
+    return '<tr' + (s.disabled ? ' style="opacity:.55"' : '') + '><td>' + esc(s.cls) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.nick !== s.name ? s.nick : '') + '</td>' +
+      '<td><input type="number" value="' + s.credits + '" min="0" onchange="setCredits(\'' + s.id + '\',this.value)"></td>' +
+      '<td>' + (s.disabled ? '<span class="stag C">已停用</span>' : '<span class="stag A">正常</span>') + (s.mute ? ' <span class="stag C" style="background:#fff3bf;color:#8a6100">🔇禁言</span>' : '') + '</td>' +
+      '<td><button class="btn-b mini" onclick="enterStuSpace(\'' + s.id + '\')">🚪 进入空间</button> ' +
+      '<button class="btn-gray mini" onclick="resetNick(\'' + s.id + '\',\'' + esc(s.name) + '\')">重置昵称</button> ' +
+      '<button class="btn-gray mini" onclick="resetPwd(\'' + s.id + '\',\'' + esc(s.name) + '\')">重置密码</button> ' +
+      '<button class="' + (s.disabled ? 'btn-g' : 'btn-o') + ' mini" onclick="toggleStu(\'' + s.id + '\',\'' + esc(s.name) + '\',' + (s.disabled ? 'false' : 'true') + ')">' + (s.disabled ? '启用' : '禁用') + '</button> ' +
+      '<button class="' + (s.mute ? 'btn-g' : 'btn-gray') + ' mini" onclick="muteStu(\'' + s.id + '\',\'' + esc(s.name) + '\',' + (s.mute ? 'false' : 'true') + ')">' + (s.mute ? '🔊 解除禁言' : '🔇 禁言') + '</button> ' +
+      '<button class="btn-r mini" onclick="delStu(\'' + s.id + '\',\'' + esc(s.name) + '\')">删除</button></td></tr>';
+  }).join('');
+}
+$('fltCls').addEventListener('change', renderStuTable);
+$('fltName').addEventListener('input', renderStuTable);
+
+async function setCredits(id, v) {
+  var _st = STUDENTS.find(function (x) { return x.id === id; });
+  if (!confirm('确定把 ' + (_st ? _st.name : '') + ' 的积分从 ' + (_st ? _st.credits : '?') + ' 改成 ' + Number(v) + ' ？（请确认没有点错）')) { renderStuTable(); return; }
+  try {
+    await api('/api/admin/students/update', { id: id, credits: Number(v) }, true);
+    msg($('stuMsg'), 'ok', '✅ 积分已更新');
+    var st = STUDENTS.find(function (x) { return x.id === id; });
+    if (st) st.credits = Number(v);
+  } catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+async function enterStuSpace(id) {
+  try {
+    var j = await api('/api/admin/impersonate', { id: id }, true);
+    if (!j || !j.token) throw new Error('没有拿到学生身份');
+    window.open('/test/workbench.html?imp=' + encodeURIComponent(j.token), '_blank');
+    msg($('stuMsg'), 'ok', '🚪 已用 ' + j.name + ' 的身份打开空间（新窗口），不用密码');
+  } catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+async function resetNick(id, name) {
+  if (!confirm('把 ' + name + ' 的昵称重置成真实姓名「' + name + '」，并发消息告诉 TA？')) return;
+  try {
+    await api('/api/admin/students/resetnick', { id: id }, true);
+    msg($('stuMsg'), 'ok', '✅ ' + name + ' 的昵称已重置，并已发送消息');
+    STUDENTS.forEach(function (x) { if (x.id === id) x.nick = x.name; });
+    renderStuTable();
+  } catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+async function resetPwd(id, name) {
+  if (!confirm('把 ' + name + ' 的密码重置为 123456？')) return;
+  try { await api('/api/admin/students/resetpwd', { id: id }, true); msg($('stuMsg'), 'ok', '✅ ' + name + ' 的密码已重置为 123456'); }
+  catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+async function toggleStu(id, name, disabled) {
+  if (!confirm((disabled ? '停用 ' : '重新启用 ') + name + ' 的账号？' + (disabled ? '停用后 TA 不能登录，也会被踢出去，数据都保留。' : '启用后 TA 可以正常登录。'))) return;
+  try {
+    await api('/api/admin/students/disable', { sid: id, disabled: disabled }, true);
+    msg($('stuMsg'), 'ok', '✅ ' + name + (disabled ? ' 已停用' : ' 已启用'));
+    loadStudents();
+  } catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+async function delStu(id, name) {
+  if (!confirm('确定删除 ' + name + '？TA 的个人空间、分组成员身份都会一起删掉，不可恢复！')) return;
+  try { await api('/api/admin/students/del', { id: id }, true); msg($('stuMsg'), 'ok', '✅ 已删除 ' + name); loadStudents(); }
+  catch (e) { msg($('stuMsg'), 'bad', e.message); }
+}
+
+$('btnAddStu').addEventListener('click', async function () {
+  var cls = $('addClsNew').value.trim() || $('addCls').value;
+  var name = $('addName').value.trim();
+  if (!cls) { msg($('addMsg'), 'bad', '选已有班级，或输入新班级名'); return; }
+  if (!name) { msg($('addMsg'), 'bad', '输入学生姓名'); return; }
+  this.disabled = true;
+  try {
+    var j = await api('/api/admin/students/commit', { students: [{ cls: cls, name: name }] }, true);
+    if (j.added) { msg($('addMsg'), 'ok', '✅ 已添加 ' + cls + '班 ' + name + '，初始密码 123456'); $('addName').value = ''; }
+    else msg($('addMsg'), 'bad', cls + '班已经有「' + name + '」了，没重复添加');
+    loadStudents();
+  } catch (e) { msg($('addMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+$('btnParse').addEventListener('click', async function () {
+  var text = $('importText').value.trim();
+  if (!text) { msg($('importMsg'), 'bad', '先把名单粘贴进来'); return; }
+  this.disabled = true;
+  msg($('importMsg'), 'info', '⏳ AI 正在整理名单，大概 5~15 秒…');
+  try {
+    var j = await api('/api/admin/students/parse', { text: text }, true);
+    IMPORT_CACHE = j.students || [];
+    if (!IMPORT_CACHE.length) { msg($('importMsg'), 'bad', 'AI 没识别出人名，检查粘贴的内容'); return; }
+    $('parseInfo').textContent = '识别出 ' + IMPORT_CACHE.length + ' 人，请核对：';
+    renderPreview();
+    $('previewBox').classList.remove('hidden');
+    msg($('importMsg'), 'info', '核对下面表格，错行点 × 删除，确认后点「确认导入」');
+  } catch (e) { msg($('importMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+function renderPreview() {
+  $('previewTable').querySelector('tbody').innerHTML = IMPORT_CACHE.map(function (s, i) {
+    return '<tr><td>' + esc(s.cls) + '</td><td>' + esc(s.name) + '</td>' +
+      '<td><button class="btn-r mini" onclick="IMPORT_CACHE.splice(' + i + ',1);renderPreview()">×</button></td></tr>';
+  }).join('');
+}
+$('btnCancelImport').addEventListener('click', function () { $('previewBox').classList.add('hidden'); IMPORT_CACHE = []; });
+$('btnCommit').addEventListener('click', async function () {
+  if (!IMPORT_CACHE.length) return;
+  this.disabled = true;
+  try {
+    var j = await api('/api/admin/students/commit', { students: IMPORT_CACHE }, true);
+    msg($('importMsg'), 'ok', '✅ 导入完成：新增 ' + j.added + ' 人' + (j.skipped ? '，跳过重复 ' + j.skipped + ' 人' : '') + '，现在共 ' + j.total + ' 人。初始密码都是 123456。');
+    $('previewBox').classList.add('hidden');
+    $('importText').value = '';
+    IMPORT_CACHE = [];
+    loadStudents();
+  } catch (e) { msg($('importMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+/* ================= 分组管理 ================= */
+var GRP_PICKED = [];
+var grpTimer = null;
+
+async function grpMode(body) {
+  try {
+    await api('/api/admin/groupmode', body, true);
+    loadGroups();
+  } catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+$('btnGrpOpen').addEventListener('click', function () { var c = $('grpCls').value; if (!c) { msg($('grpMsg'), 'bad', '先选班级'); return; } grpMode({ cls: c, open: true }); msg($('grpMsg'), 'ok', '✅ ' + c + ' 班分组已开启，学生端可以看到分组入口了'); });
+$('btnGrpClose').addEventListener('click', function () { var c = $('grpCls').value; if (!c) return; grpMode({ cls: c, open: false }); });
+$('btnGrpLock').addEventListener('click', function () { var c = $('grpCls').value; if (!c) { msg($('grpMsg'), 'bad', '先选班级'); return; } grpMode({ cls: c, locked: true }); msg($('grpMsg'), 'ok', '🔒 已锁定，学生不能再改组'); });
+$('btnGrpMax').addEventListener('click', function () { var c = $('grpCls').value; if (!c) { msg($('grpMsg'), 'bad', '先选班级'); return; } grpMode({ cls: c, max: Number($('grpMax').value) || 0 }); msg($('grpMsg'), 'ok', '✅ 每组上限已设置'); });
+$('grpCls').addEventListener('change', function () { loadGroups(); });
+
+setInterval(function () {
+  if (CUR_TAB === 'groups' && $('grpAuto').checked && $('grpCls').value) loadGroups(true);
+}, 5000);
+
+var GRP_DATA = { groups: [], ungrouped: [], def: 0, cls: '' };
+var OPEN_GID = '';
+
+async function loadGroups(quiet) {
+  var cls = $('grpCls').value;
+  if (!cls) {
+    $('grpList').innerHTML = '<div style="color:#9ca3af;font-size:13px">先在上面选班级</div>';
+    $('ungList').innerHTML = ''; $('ungSummary').textContent = ''; $('grpSummary').textContent = '';
+    return;
+  }
+  if (quiet && $('gMask').style.display === 'block') return; // 弹窗编辑中不自动刷新
+  try {
+    var j = await api('/api/admin/groups?cls=' + encodeURIComponent(cls), undefined, true);
+    var gm = (j.groupMode && j.groupMode[cls]) || {};
+    GRP_DATA = { groups: j.groups || [], ungrouped: j.ungrouped || [], def: (j.defGroupCredits || 0), cls: cls };
+    $('grpSummary').textContent = ' · ' + GRP_DATA.groups.length + ' 个组' + (gm.open ? ' · 分组进行中' : ' · 分组未开启') + (gm.locked ? ' · 已锁定' : '') + (gm.max > 0 ? ' · 每组≤' + gm.max + '人' : '');
+    if (document.activeElement !== $('grpDefCredits')) $('grpDefCredits').value = GRP_DATA.def;
+    renderGGrid(); renderUng();
+  } catch (e) { if (!quiet) msg($('grpMsg'), 'bad', e.message); }
+}
+function renderGGrid() {
+  var gs = GRP_DATA.groups;
+  if (!gs.length) { $('grpList').innerHTML = '<div style="color:#9ca3af;font-size:13px">还没有小组：点上面「➕ 新建小组」，或学生在平板上提交分组</div>'; return; }
+  $('grpList').innerHTML = gs.map(function (g) {
+    var ldr = null; (g.members || []).forEach(function (m) { if (g.leader === m.id) ldr = m; });
+    var mems = (g.members || []).slice();
+    if (ldr) mems = [ldr].concat(mems.filter(function (m) { return m.id !== ldr.id; }));
+    return '<div class="gmini" onclick="openGroup(\'' + g.id + '\')">' +
+      '<div class="gm-t">' + esc(g.label || g.name || '') + '</div>' +
+      '<div class="gm-c">' + (g.members || []).length + ' 人 · 🪙 ' + (g.credits || 0) + ' 分</div>' +
+      '<div class="gm-m">' + (mems.length ? mems.map(function (m) {
+        return '<span class="' + (g.leader === m.id ? 'gm-l' : '') + '">' + (g.leader === m.id ? '👑 ' : '') + esc(m.name) + '</span>';
+      }).join('') : '<span style="color:#9ca3af">还没有成员</span>') + '</div>' +
+      '<div class="gm-e">✏️ 点击编辑</div></div>';
+  }).join('');
+}
+function renderUng() {
+  var us = GRP_DATA.ungrouped || [];
+  $('ungSummary').textContent = ' · ' + us.length + ' 人';
+  $('ungList').innerHTML = us.map(function (s) {
+    return '<span class="chip' + (GRP_PICKED.indexOf(s.id) >= 0 ? ' sel' : '') + '" onclick="openAssign(\'' + s.id + '\',\'' + esc(s.name) + '\')">' + esc(s.name) + '</span>';
+  }).join('') || '<span style="font-size:13px;color:#3f6212">都分好啦 🎉</span>';
+}
+function togglePick(id, el) {
+  var i = GRP_PICKED.indexOf(id);
+  if (i >= 0) { GRP_PICKED.splice(i, 1); el.classList.remove('sel'); }
+  else { GRP_PICKED.push(id); el.classList.add('sel'); }
+}
+function closeG() { $('gMask').style.display = 'none'; $('gBox').innerHTML = ''; OPEN_GID = ''; loadGroups(true); }
+
+/* ---- 未分组学生：点名字 → 选组 / 新建组 ---- */
+function openAssign(sid, name) {
+  var gs = GRP_DATA.groups;
+  var btns = gs.map(function (g) {
+    return '<button class="btn-sec mini" style="margin:4px 6px 4px 0;padding:8px 14px" onclick="assignTo(\'' + g.id + '\',\'' + sid + '\',\'' + esc(name) + '\')">' + esc(g.label || g.name) + '（' + (g.members || []).length + '人）</button>';
+  }).join('') || '<div class="hint">这个班还没有小组</div>';
+  $('gBox').innerHTML = '<h3>把 ' + esc(name) + ' 分到哪一组？</h3>' +
+    '<div style="margin:8px 0">' + btns + '</div>' +
+    '<div style="border-top:1px dashed #e5e7eb;margin-top:10px;padding-top:10px">' +
+    '<button class="btn-b mini" style="padding:8px 14px" onclick="assignNew(\'' + sid + '\',\'' + esc(name) + '\')">➕ 新建一个小组，把 TA 放进去</button></div>' +
+    '<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn-gray mini" style="padding:8px 14px" onclick="closeG()">关闭</button></div>';
+  $('gMask').style.display = 'flex';
+}
+async function assignTo(gid, sid, name) {
+  try {
+    await api('/api/admin/groups/members', { gid: gid, add: [sid] }, true);
+    closeG();
+    msg($('grpMsg'), 'ok', '✅ ' + name + ' 已加入小组');
+  } catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function assignNew(sid, name) {
+  var cls = $('grpCls').value;
+  try {
+    var j = await api('/api/admin/groups/new', { cls: cls }, true);
+    await api('/api/admin/groups/members', { gid: j.gid, add: [sid] }, true);
+    $('gMask').style.display = 'none';
+    await loadGroups(true);
+    msg($('grpMsg'), 'ok', '✅ 已新建「' + j.label + '」并把 ' + name + ' 放进去，可以点卡片继续改名');
+    openGroup(j.gid);
+  } catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function newGroup() {
+  var cls = $('grpCls').value;
+  if (!cls) { msg($('grpMsg'), 'bad', '先选班级'); return; }
+  try {
+    var j = await api('/api/admin/groups/new', { cls: cls }, true);
+    await loadGroups(true);
+    msg($('grpMsg'), 'ok', '✅ 已新建「' + j.label + '」，在弹窗里把学生加进来吧');
+    openGroup(j.gid);
+  } catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+
+/* ---- 小组详情弹窗 ---- */
+function openGroup(gid) {
+  var g = GRP_DATA.groups.filter(function (x) { return x.id === gid; })[0];
+  if (!g) { loadGroups(); return; }
+  OPEN_GID = gid;
+  var ldr = null; (g.members || []).forEach(function (m) { if (g.leader === m.id) ldr = m; });
+  var mems = (g.members || []).slice();
+  if (ldr) mems = [ldr].concat(mems.filter(function (m) { return m.id !== ldr.id; }));
+  var memHtml = mems.length ? mems.map(function (m) {
+    return '<div class="grow"><span style="flex:1">' + (g.leader === m.id ? '👑 <b>' + esc(m.name) + '</b> <span style="font-size:11px;color:#b45309">组长</span>' : esc(m.name)) + '</span>' +
+      (g.leader === m.id ? '' : '<button class="btn-b mini" onclick="gLeader(\'' + gid + '\',\'' + m.id + '\',\'' + esc(m.name) + '\')">设为组长</button>') +
+      '<button class="btn-r mini" onclick="gRemove(\'' + gid + '\',\'' + m.id + '\',\'' + esc(m.name) + '\')">移出</button></div>';
+  }).join('') : '<div class="hint">还没有成员，从下面「加人」里选</div>';
+  var ung = GRP_DATA.ungrouped || [];
+  var ungHtml = ung.length ? '<div style="max-height:130px;overflow:auto;border:1px solid #e5e7eb;border-radius:10px;padding:6px 10px">' +
+    ung.map(function (s) { return '<label style="display:inline-flex;align-items:center;gap:4px;margin:3px 10px 3px 0;font-weight:400"><input type="checkbox" class="gm-addbox" value="' + esc(s.id) + '" style="width:auto;margin:0"> ' + esc(s.name) + '</label>'; }).join('') + '</div>' : '<div class="hint">没有未分组的学生了</div>';
+  $('gBox').innerHTML = '<h3>✏️ ' + esc(g.label || g.name || '') + '<span style="flex:1"></span><button class="btn-gray mini" onclick="closeG()">✕ 关闭</button></h3>' +
+    '<h4>小组名称</h4><div class="row"><input type="text" id="gmName" maxlength="20" value="' + esc(g.name || '') + '" placeholder="留空恢复默认名（如：第1组）" style="flex:1">' +
+    '<button class="btn-b mini" onclick="gNameSave(\'' + gid + '\')">保存名称</button></div>' +
+    '<h4>成员（点子最前的 👑 为组长，只能老师指定）</h4>' + memHtml +
+    (ung.length ? '<h4>加人（未分组的同学）</h4>' + ungHtml + '<div class="row" style="margin-top:6px"><button class="btn-sec mini" onclick="gAddMembers(\'' + gid + '\')">＋ 把勾选的同学加进来</button></div>' : '') +
+    '<h4>小组积分（当前 ' + (g.credits || 0) + ' 分）</h4><div class="row"><input type="number" id="gmAmt" min="0" style="width:110px">' +
+    '<button class="btn-o mini" onclick="gCredit(\'' + gid + '\',\'set\')">设为</button><button class="btn-g mini" onclick="gCredit(\'' + gid + '\',\'add\')">增加</button></div>' +
+    '<div style="border-top:1px dashed #e5e7eb;margin-top:14px;padding-top:10px"><button class="btn-r mini" onclick="gDisband(\'' + gid + '\',\'' + esc(g.label || g.name || '') + '\')">解散这个小组</button></div>';
+  $('gMask').style.display = 'flex';
+}
+async function reopen() { await loadGroups(true); if (OPEN_GID) openGroup(OPEN_GID); }
+async function gNameSave(gid) {
+  var nm = $('gmName').value.trim();
+  try { var j = await api('/api/admin/groups/rename', { gid: gid, name: nm }, true); await reopen(); msg($('grpMsg'), 'ok', '✅ 小组名称已改成「' + (j.label || j.name || '') + '」'); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function gLeader(gid, sid, name) {
+  if (!confirm('指定 ' + name + ' 当组长？（原来组长会被换掉）')) return;
+  try { await api('/api/admin/groups/leader', { gid: gid, sid: sid }, true); await reopen(); msg($('grpMsg'), 'ok', '👑 ' + name + ' 已设为组长'); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function gRemove(gid, sid, name) {
+  if (!confirm('把 ' + name + ' 移出这个组？TA 会回到未分组')) return;
+  try { await api('/api/admin/groups/members', { gid: gid, remove: [sid] }, true); await reopen(); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function gAddMembers(gid) {
+  var ids = Array.prototype.slice.call(document.querySelectorAll('#gBox .gm-addbox:checked')).map(function (x) { return x.value; });
+  if (!ids.length) { msg($('grpMsg'), 'bad', '先勾选要加的同学'); return; }
+  try { await api('/api/admin/groups/members', { gid: gid, add: ids }, true); await reopen(); msg($('grpMsg'), 'ok', '✅ 已加入 ' + ids.length + ' 人'); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function gCredit(gid, mode) {
+  var amount = Number($('gmAmt').value);
+  if (!(amount >= 0)) { msg($('grpMsg'), 'bad', '填积分数量'); return; }
+  if (!confirm('把小组积分' + (mode === 'set' ? '设为 ' : '增加 ') + amount + ' ？（小组积分单独记，不影响个人积分）')) return;
+  try { await api('/api/admin/groups/credits', { gid: gid, mode: mode, amount: amount }, true); await reopen(); msg($('grpMsg'), 'ok', '✅ 小组积分已更新'); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+async function gDisband(gid, label) {
+  if (!confirm('解散「' + label + '」？成员会回到未分组状态。')) return;
+  try { await api('/api/admin/groups/disband', { gid: gid }, true); $('gMask').style.display = 'none'; $('gBox').innerHTML = ''; OPEN_GID = ''; await loadGroups(true); msg($('grpMsg'), 'ok', '已解散'); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+}
+
+/* ---- 默认小组积分 / 整班统一小组积分 ---- */
+$('btnGrpDefCredits').addEventListener('click', async function () {
+  var n = Number($('grpDefCredits').value);
+  if (!(n >= 0)) { msg($('grpMsg'), 'bad', '填默认积分（0 也行）'); return; }
+  try { await api('/api/admin/save', { defaultGroupCredits: n }, true); msg($('grpMsg'), 'ok', '✅ 默认小组积分已设为 ' + n + '，以后新建的小组按这个发分'); loadGroups(true); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+});
+$('btnGrpAllCredits').addEventListener('click', async function () {
+  var cls = $('grpCls').value; if (!cls) { msg($('grpMsg'), 'bad', '先选班级'); return; }
+  var mode = $('grpAllMode').value, amount = Number($('grpAllAmt').value);
+  if (!(amount >= 0)) { msg($('grpMsg'), 'bad', '填积分数量'); return; }
+  if (!confirm('把 ' + cls + ' 班所有小组的积分' + (mode === 'set' ? '统一设为 ' : '统一增加 ') + amount + '？')) return;
+  try { var j = await api('/api/admin/groups/credits/class', { cls: cls, mode: mode, amount: amount }, true); msg($('grpMsg'), 'ok', '✅ 已更新 ' + (j.count || 0) + ' 个小组的积分'); loadGroups(true); }
+  catch (e) { msg($('grpMsg'), 'bad', e.message); }
+});
+$('btnGrpNew').addEventListener('click', newGroup);
+
+/* ================= 任务管理 ================= */
+$('taskSysRel').addEventListener('change', function () { $('relCfg').style.display = this.checked ? 'block' : 'none'; });
+$('btnRelLoad').addEventListener('click', async function () {
+  this.disabled = true;
+  $('relClsList').textContent = '读取中…';
+  try {
+    var j = await api('/api/admin/release/classes?url=' + encodeURIComponent($('relUrl').value.trim()), undefined, true);
+    if (j.list && j.list.length) {
+      $('relClsList').textContent = '在线读到 ' + j.list.length + ' 个行政班：' + j.list.map(function (c) { return c.name + '(' + c.id + ')'; }).join('、');
+    } else {
+      $('relClsList').textContent = '没读到班级：' + (j.err || '接口没返回数据');
+    }
+  } catch (e) { $('relClsList').textContent = '读取失败：' + e.message; }
+  finally { this.disabled = false; }
+});
+function collectRelCfg() {
+  return { url: $('relUrl').value.trim(), ssid: $('relSsid').value.trim(), pass: $('relPass').value,
+           key: $('relKey').value.trim(), classes: $('relClasses').value.trim() };
+}
+$('btnPolish').addEventListener('click', async function () {
+  var text = $('taskDesc').value.trim();
+  if (!text) { msg($('taskMsg'), 'bad', '先在「任务要求」里写几句草稿（大白话也行），再点 AI 整理'); return; }
+  this.disabled = true; var old = this.textContent; this.textContent = '🤖 整理中…';
+  try {
+    var j = await api('/api/admin/tasks/polish', { text: text }, true);
+    if (j && j.ok && j.text) { $('taskDesc').value = j.text; msg($('taskMsg'), 'ok', '✅ AI 整理好了，看一眼不满意可以直接改'); }
+    else msg($('taskMsg'), 'bad', (j && j.error) || 'AI 整理失败');
+  } catch (e) { msg($('taskMsg'), 'bad', e.message); }
+  finally { this.disabled = false; this.textContent = old; }
+});
+
+async function taskAdd(draft) {
+  var title = $('taskTitle').value.trim();
+  if (!title) { msg($('taskMsg'), 'bad', '任务标题必填'); return; }
+  var isRel = $('taskSysRel').checked;
+  if (isRel && !$('relSsid').value.trim()) { msg($('taskMsg'), 'bad', '放学任务要填 WiFi 名称'); return; }
+  var _btn = document.getElementById(draft ? 'btnTaskDraft' : 'btnTaskAdd'); if (_btn) _btn.disabled = true;
+  try {
+    var tType = (document.querySelector('input[name="taskType"]:checked') || {}).value || 'personal';
+    var dlAt = $('taskDeadlineAt').value || '';
+    var tMust = (document.querySelector('input[name="taskMust"]:checked') || {}).value === '1';
+    if (tMust && !dlAt) { msg($('taskMsg'), 'bad', '必做任务要设置截止时间（到点自动解除强制）'); if (_btn) _btn.disabled = false; return; }
+    await api('/api/admin/tasks', { title: title, desc: $('taskDesc').value.trim(), type: tType, must: tMust, draft: !!draft,
+      deadline: dlAt ? dlAt.replace('T', ' ') : '', deadlineAt: dlAt,
+      sys: isRel ? 'release' : '', sysCfg: isRel ? collectRelCfg() : undefined }, true);
+    msg($('taskMsg'), 'ok', draft ? ('💾 已存进任务库（学生看不到）。去「✉️ 给学生发消息」里选它，就能随消息发出或单独推送') : ('✅ 任务已发布' + (tType === 'group' ? '（小组任务：全组交一份）' : '（个人任务）') + (tMust ? '·必做' : '·选做') + (isRel ? '，已开启放学系统对接' : '') + '，学生端「课堂任务」里能看到'));
+    $('taskTitle').value = ''; $('taskDesc').value = ''; $('taskDeadlineAt').value = '';
+    loadAdminTasks();
+  } catch (e) { msg($('taskMsg'), 'bad', e.message); }
+  finally { if (_btn) _btn.disabled = false; }
+}
+$('btnTaskAdd').addEventListener('click', function () { taskAdd(false); });
+$('btnTaskDraft').addEventListener('click', function () { taskAdd(true); });
+
+async function loadAdminTasks() {
+  try {
+    var j = await api('/api/admin/tasks', undefined, true);
+    var tasks = j.tasks || [];
+    $('taskList').innerHTML = tasks.length ? tasks.map(function (t) {
+      var subs = t.submissions || [];
+      var uneval = subs.filter(function (s) { return !s.evaluated; }).length;
+      var dl2 = t.deadlineAt ? String(t.deadlineAt).replace('T', ' ') : (t.deadline || '');
+      return '<div class="panel"><h3>' + esc(t.title) + ' <span class="stag ' + (t.type === 'group' ? 'A' : 'no') + '">' + (t.type === 'group' ? '🧑‍🤝‍🧑 小组任务' : '🙋 个人任务') + '</span>' + (t.must ? (t.released ? ' <span class="stag no">必做·已提前结束</span>' : ' <span class="stag C">⭐ 必做</span>') : ' <span class="stag no">选做</span>') + (t.draft ? ' <span class="stag B">💾 任务库·未发布</span>' : '') + '</h3>' +
+        '<div style="font-size:12px;color:#9ca3af">' + (dl2 ? '截止：' + esc(dl2) + ' · ' : '') + '发布于 ' + t.created.slice(0, 10) + ' · ' + (t.type === 'group' ? '提交 ' : '提交 ') + subs.length + '/' + (t.type === 'group' ? '各组' : j.totalStudents + ' 人') + '</div>' +
+        (t.desc ? '<div style="font-size:13px;color:#6b7280;margin-top:6px;white-space:pre-wrap">' + esc(t.desc) + '</div>' : '') +
+        '<div class="row" style="margin-top:10px">' +
+        (t.sys === 'release' ? '<span class="stag A">🔗 放学系统任务</span> <a href="javascript:void(0)" style="font-size:12px;color:#4d6bfe" onclick="editRel(\'' + t.id + '\')">改配置</a> ' : '') +
+        (subs.length ? '<button class="btn-g mini" style="padding:7px 14px" onclick="evalTask(\'' + t.id + '\',this)">🤖 批量评分（' + (uneval ? uneval + ' 份待评' : '全部已评，重新评分') + '）</button>' : '') +
+        '<button class="btn-sec mini" style="padding:7px 14px" onclick="exportTask(\'' + t.id + '\')">📊 导出作业情况</button>' +
+        (t.must ? (t.released ? '<button class="btn-sec mini" style="padding:7px 14px" onclick="releaseTask(\'' + t.id + '\',false)">🔓 恢复强制</button>' : '<button class="btn-o mini" style="padding:7px 14px" onclick="releaseTask(\'' + t.id + '\',true)">⏹ 提前结束</button>') : '') +
+        '<button class="btn-r mini" style="padding:7px 14px" onclick="delTask(\'' + t.id + '\',\'' + esc(t.title) + '\')">删除任务</button></div>' +
+        (subs.length ? '<div class="task-sub">' + subs.map(function (s) {
+          var lvCls = (s.level === 'S' || s.level === 'A') ? 'A' : (s.level === 'B' ? 'B' : (s.level === 'C' ? 'C' : 'no'));
+          return '<div style="padding:7px 0;border-bottom:1px dashed #f0f2f5;font-size:13px">' +
+            '<b>' + esc(s.name) + '</b> <span style="color:#9ca3af;font-size:12px">' + esc(s.cls) + ' · v' + s.version + ' · ' + (s.time || '').slice(5, 16).replace('T', ' ') + '</span> ' +
+            '<span class="stag ' + lvCls + '">' + (s.level || '未评分') + '</span>' +
+            (s.score !== null && s.score !== undefined ? ' <span style="color:#4b5563;font-size:12px;font-weight:700">' + s.score + ' 分</span>' : '') +
+            (s.parts ? '<span style="color:#9ca3af;font-size:11.5px">（完整 ' + s.parts.complete + ' / 流程 ' + s.parts.flow + ' / 独立 ' + s.parts.indep + ' / 细节 ' + s.parts.detail + '）</span>' : '') +
+            (s.hints !== null && s.hints !== undefined ? ' <span style="color:#a16207;font-size:12px">求助 ' + s.hints + ' 次</span>' : '') +
+            ' <a href="javascript:void(0)" style="font-size:12px;color:#4d6bfe" onclick="gradeManual(\'' + t.id + '\',\'' + s.sid + '\',\'' + esc(s.level || '') + '\',\'' + esc((s.comment || '').replace(/'/g, '')) + '\')">改等级</a>' +
+            (s.comment ? '<div style="color:#4b5563;margin-top:4px;line-height:1.6">' + esc(s.comment) + '</div>' : '') +
+            '</div>';
+        }).join('') + '</div>' : '') + '</div>';
+    }).join('') : '<div class="panel" style="color:#9ca3af;font-size:13px">还没有任务，在上面布置第一个吧</div>';
+    loadRoundReqs();
+  } catch (e) { msg($('taskMsg'), 'bad', e.message); }
+}
+
+async function evalTask(tid, btn) {
+  btn.disabled = true;
+  var old = btn.textContent;
+  btn.textContent = '⏳ 批改中，别关页面…';
+  try {
+    var j = await api('/api/admin/tasks/evaluate', { taskId: tid }, true);
+    msg($('taskMsg'), 'ok', '✅ 评分完成：' + j.evaluated + ' 份' + (j.failed ? '，失败 ' + j.failed + ' 份（可再点一次）' : '') + '。S/A/B/C 和评语学生端已能看到。');
+    loadAdminTasks();
+  } catch (e) {
+    msg($('taskMsg'), 'bad', e.message);
+    btn.textContent = old; btn.disabled = false;
+  }
+}
+async function gradeManual(tid, sid, curLv, curComment) {
+  var lv = prompt('等级改成什么？（填 S / A / B / C，留空=不改等级）', curLv || '');
+  if (lv === null) return;
+  lv = lv.trim().toUpperCase();
+  if (lv && ['S', 'A', 'B', 'C'].indexOf(lv) < 0) { alert('只能填 S / A / B / C'); return; }
+  var cm = prompt('评语（留空=不改评语）', curComment || '');
+  if (cm === null) return;
+  var body = { taskId: tid, sid: sid };
+  if (lv) body.level = lv;
+  if (cm.trim()) body.comment = cm.trim();
+  try { await api('/api/admin/tasks/grade', body, true); msg($('taskMsg'), 'ok', '✅ 已改好'); loadAdminTasks(); }
+  catch (e) { msg($('taskMsg'), 'bad', e.message); }
+}
+async function editRel(tid) {
+  var j = await api('/api/admin/tasks', undefined, true);
+  var t = (j.tasks || []).find(function (x) { return x.id === tid; });
+  if (!t) return;
+  var c = t.sysCfg || {};
+  var url = prompt('放学系统网址（不要以 / 结尾）', c.url || 'https://school.example.invalid'); if (url === null) return;
+  var ssid = prompt('WiFi 名称', c.ssid || ''); if (ssid === null) return;
+  var pass = prompt('WiFi 密码（留空=不改）', ''); if (pass === null) return;
+  var key = prompt('设备密钥（留空=不带 x-device-key）', c.key || ''); if (key === null) return;
+  var cls = prompt('只允许操作这些班（班级 id 逗号分隔，留空=全部）', (c.classes || []).join(',') || ''); if (cls === null) return;
+  var cfg = { url: url.trim(), ssid: ssid.trim(), pass: pass || c.pass || '', key: key.trim(), classes: cls.trim() };
+  try { await api('/api/admin/tasks/update', { id: tid, sysCfg: cfg }, true); msg($('taskMsg'), 'ok', '✅ 放学配置已更新'); loadAdminTasks(); }
+  catch (e) { msg($('taskMsg'), 'bad', e.message); }
+}
+$('btnRoundRefresh').addEventListener('click', loadRoundReqs);
+async function loadRoundReqs() {
+  try {
+    var j = await api('/api/admin/round/requests', undefined, true);
+    var list = j.requests || [];
+    $('roundReqList').innerHTML = list.length ? list.map(function (r) {
+      var st = r.status === 'pending' ? '<span class="stag C">待处理</span>' : (r.status === 'ok' ? '<span class="stag A">已同意 +' + r.granted + ' 轮</span>' : '<span class="stag no">已拒绝</span>');
+      return '<div style="padding:8px 0;border-bottom:1px dashed #f0f2f5;font-size:13px">' +
+        '<b>' + esc(r.name || r.sid) + '</b> <span style="color:#9ca3af;font-size:12px">' + esc(r.cls || '') + ' · 已用 ' + (r.rounds || 0) + ' 轮 · 积分 ' + (r.credits || 0) + ' · ' + (r.time || '').slice(5, 16).replace('T', ' ') + '</span> ' + st +
+        (r.reason ? '<div style="color:#4b5563;margin-top:3px">申请理由：' + esc(r.reason) + '</div>' : '') +
+        (r.status === 'pending' ? '<div class="row" style="margin-top:6px"><button class="btn-g mini" onclick="roundAct(\'approve\',\'' + r.id + '\',20)">✅ 同意 +20 轮</button><button class="btn-sec mini" onclick="roundAct(\'approve\',\'' + r.id + '\',10)">同意 +10 轮</button><button class="btn-r mini" onclick="roundAct(\'reject\',\'' + r.id + '\')">拒绝</button></div>' : '') +
+        '</div>';
+    }).join('') : '<div class="hint">暂时没有申请（对话轮数上限 ' + (j.limit || 0) + ' 轮）</div>';
+  } catch (e) { msg($('roundMsg'), 'bad', e.message); }
+}
+async function roundAct(act, id, rounds) {
+  try {
+    await api('/api/admin/round/' + act, { id: id, rounds: rounds }, true);
+    msg($('roundMsg'), 'ok', '✅ 已处理');
+    loadRoundReqs();
+  } catch (e) { msg($('roundMsg'), 'bad', e.message); }
+}
+async function delTask(tid, title) {
+  if (!confirm('删除任务「' + title + '」？学生的提交记录也会一起删掉。')) return;
+  try { await api('/api/admin/tasks/del', { id: tid }, true); loadAdminTasks(); }
+  catch (e) { msg($('taskMsg'), 'bad', e.message); }
+}
+
+/* ================= 社区管理 ================= */
+var COMM_STUDENTS = [];
+
+$('commCls').addEventListener('change', function () {
+  var cls = this.value;
+  var list = STUDENTS.filter(function (s) { return s.cls === cls; });
+  $('commStu').innerHTML = '<option value="">选学生</option>' + list.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('');
+});
+$('btnCommSpace').addEventListener('click', async function () {
+  var sid = $('commStu').value;
+  if (!sid) { msg($('commMsg'), 'bad', '先选学生'); return; }
+  try {
+    var j = await api('/api/admin/students/space?sid=' + encodeURIComponent(sid), undefined, true);
+    var list = (j.programs || []).slice().reverse();
+    $('commSpaceList').innerHTML = list.length ? '<table><thead><tr><th>版本</th><th>内容</th><th>时间</th><th></th></tr></thead><tbody>' +
+      list.map(function (p) {
+        return '<tr><td>v' + p.version + '</td><td>' + esc(p.title || p.idea.slice(0, 30) || '未命名') + '</td><td>' + (p.time || '').slice(5, 16).replace('T', ' ') + '</td>' +
+          '<td><button class="btn-g mini" onclick="feature(\'' + sid + '\',' + p.version + ',\'' + esc((p.title || p.idea.slice(0, 20) || '程序作品')).replace(/'/g, '') + '\')">🌟 上墙</button></td></tr>';
+      }).join('') + '</tbody></table>' : '<div style="font-size:13px;color:#9ca3af">TA 的空间还是空的</div>';
+  } catch (e) { msg($('commMsg'), 'bad', e.message); }
+});
+async function feature(sid, version, title) {
+  var t = prompt('上墙标题：', title);
+  if (t === null) return;
+  try {
+    await api('/api/admin/community/add', { sid: sid, version: version, title: t }, true);
+    msg($('commMsg'), 'ok', '✅ 已上墙，学生端社区能看到并点赞了');
+    loadCommWall();
+  } catch (e) { msg($('commMsg'), 'bad', e.message); }
+}
+async function loadCommWall() {
+  try {
+    var j = await api('/api/admin/students', undefined, true);
+    COMM_STUDENTS = j.students || [];
+  } catch (e) {}
+  // 复用学生端接口看社区（带 admin token 不行，直接新接口不加——用公共数据拼）
+  try {
+    // 老师没有 stu token，社区列表从学生空间接口拿不到点赞；这里直接调学生接口会 401。
+    // 简单方案：另开管理接口省略，先通过公开方式：社区数据在 /api/stu/community 需学生 token。
+    // 所以给老师一个只读视图：利用 community.json 的 add/del 已有，列表临时用下方渲染逻辑（见 server 端 /api/admin/community 未实现时降级提示）。
+    var j = await api('/api/admin/community', undefined, true);
+    renderWall(j.list || []);
+  } catch (e) {
+    $('commWall').innerHTML = '<div style="font-size:13px;color:#9ca3af">' + esc(e.message) + '</div>';
+  }
+}
+function renderWall(list) {
+  var CATN = { free: '✨ 自由创作', group: '🧑‍🤝‍🧑 小组任务', guest: '🪪 游客作品' };
+  $('commWall').innerHTML = list.length ? list.map(function (w) {
+    var c = w.cat || 'free';
+    var tag = CATN[c] || CATN.free;
+    if (c === 'free' && w.sub) tag += ' · ' + w.sub;
+    var cov = w.cover ? '<img src="' + esc(w.cover) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px;margin-right:10px;flex:none">' : '';
+    var cms = (w.comments || []).length ? '<div style="margin-top:8px;border-top:1px dashed #e5e7eb;padding-top:6px">' + w.comments.map(function (cm) {
+      return '<div style="display:flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 0">' +
+        '<b>' + esc(cm.name) + '</b>' + (cm.isTeacher ? '<span class="stag no">老师</span>' : '') +
+        '<span style="color:#6b7280;flex:1;word-break:break-word">' + esc(cm.text) + '</span>' +
+        '<span style="color:#9ca3af;font-size:11px">' + esc((cm.time || '').slice(0, 10)) + '</span>' +
+        '<button class="btn-r mini" onclick="delAdmCmt(\'' + w.id + '\',\'' + cm.id + '\')">删评论</button></div>';
+    }).join('') + '</div>' : '';
+    return '<div class="gcard" style="display:flex;align-items:flex-start">' + cov + '<div style="flex:1;min-width:0">' +
+      '<div>' + (w.star ? '<span class="stag A" style="background:#fff4e5;color:#d97b12">⭐ 优秀作业</span>' : '') + '<span class="gt" style="margin-left:6px">' + esc(w.title) + '</span><span class="stag no" style="margin-left:8px">' + tag + '</span>' + (w.grade ? '<span class="stag A" style="margin-left:6px;background:#e0f2fe;color:#075985">评级 ' + esc(w.grade) + '</span>' : '') + (w.remix === 'no' ? '<span class="stag no" style="margin-left:6px">禁止改编</span>' : '') + (w.fromTitle ? '<span class="stag no" style="margin-left:6px">改编自 ' + esc(w.fromAuthor || '同学') + '《' + esc(w.fromTitle) + '》</span>' : '') + '</div>' +
+      '<div style="font-size:12px;color:#9ca3af;margin-top:4px">' + esc(w.author || '') + ' · ❤ ' + (w.likes || 0) + ' · 💬 ' + ((w.comments || []).length) + ' · ' + esc((w.time || '').slice(0, 10)) + '</div>' +
+      (w.desc ? '<div style="font-size:12px;color:#6b7280;margin-top:4px">' + esc(w.desc) + '</div>' : '') +
+      cms +
+      '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span style="font-size:12px;color:#6b7280">老师评级：</span><button class="btn-sec mini" onclick="gradeWork(\'' + w.id + '\',\'S\')">S</button><button class="btn-sec mini" onclick="gradeWork(\'' + w.id + '\',\'A\')">A</button><button class="btn-sec mini" onclick="gradeWork(\'' + w.id + '\',\'B\')">B</button><button class="btn-sec mini" onclick="gradeWork(\'' + w.id + '\',\'C\')">C</button><button class="btn-gray mini" onclick="gradeWork(\'' + w.id + '\',\'\')">清除</button><button class="btn-r mini" onclick="unfeature(\'' + w.id + '\',\'' + esc(w.title) + '\')">下架</button></div>' +
+      '</div></div>';
+  }).join('') : '<div style="font-size:13px;color:#9ca3af">还没有作品，学生保存作品时勾「发布到编程社区」就会出现在这里</div>';
+}
+async function delAdmCmt(workId, cid) {
+  if (!confirm('删除这条评论？')) return;
+  try {
+    await api('/api/admin/community/comment/del', { id: workId, cid: cid }, true);
+    msg($('commMsg'), 'ok', '✅ 评论已删除');
+    loadCommWall();
+  } catch (e) { msg($('commMsg'), 'bad', e.message); }
+}
+
+async function unfeature(cid, title) {
+  if (!confirm('把「' + title + '」从社区下架？')) return;
+  try { await api('/api/admin/community/del', { id: cid }, true); loadCommWall(); }
+  catch (e) { msg($('commMsg'), 'bad', e.message); }
+}
+
+/* ================= 界面自定义 ================= */
+var SITE2_LOGO = '';
+$('logoFile').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (f.size > 15 * 1024 * 1024) { msg($('siteMsg'), 'bad', '图片超过 15MB，换一张吧'); this.value = ''; return; }
+  var rd = new FileReader();
+  rd.onload = function () { openCropper(String(rd.result || '')); };
+  rd.onerror = function () { msg($('siteMsg'), 'bad', '图片读取失败'); };
+  rd.readAsDataURL(f);
+  this.value = '';
+});
+$('btnLogoReset').addEventListener('click', function () {
+  SITE2_LOGO = ''; $('logoFile').value = ''; $('logoPreview').src = 'assets/classroom.svg';
+  msg($('siteMsg'), 'info', '已恢复默认校徽，点「保存」后生效');
+});
+
+async function loadCloud() {
+  var box = $('cloudBox'); if (!box) return;
+  try {
+    var j = await api('/api/admin/cloud', undefined, true);
+    var c = (j && j.cloud) || {};
+    if (!c.enabled) { box.style.color = '#b45309'; box.textContent = '⚠️ 云端同步未启用：数据只在本机临时盘，重新部署可能丢失，请尽快联系技术支持。'; return; }
+    box.style.color = '#166534';
+    box.innerHTML = '✅ 已开启：改动自动上传到云端' + (c.pending ? '（待上传 ' + c.pending + ' 个）' : '') +
+      '<br>最近同步：' + (c.lastOk ? new Date(c.lastOk).toLocaleString() : '—') + '　累计上传：' + (c.uploaded || 0) + ' 个文件';
+  } catch (e) { box.textContent = '读取同步状态失败：' + e.message; }
+}
+$('btnCloudPush').addEventListener('click', async function () {
+  var b = this, old = b.textContent; b.disabled = true; b.textContent = '上传中…';
+  try {
+    var r = await api('/api/admin/cloud', { action: 'push' }, true);
+    if (r && r.ok) msg($('backupMsg'), 'ok', '☁️ 已把 ' + r.pushed + ' 个数据文件上传到云端' + (r.failed ? '（' + r.failed + ' 个失败，稍后会自动重试）' : ''));
+    else msg($('backupMsg'), 'bad', (r && r.error) || '上传失败');
+    loadCloud();
+  } catch (e) { msg($('backupMsg'), 'bad', '上传失败：' + e.message); }
+  b.disabled = false; b.textContent = old;
+});
+
+async function loadSite2() {
+  try {
+    var j = await api('/api/admin/site2', undefined, true);
+    $('siteWelcome').value = j.welcome || '';
+    $('siteSub2').value = j.siteSub || '';
+    SITE2_LOGO = j.logo || '';
+    $('logoPreview').src = j.logo || 'assets/classroom.svg';
+    $('siteNotice').value = j.notice || '';
+    $('siteCommOn').checked = !!j.communityOn;
+    $('siteTaskOn').checked = !!j.tasksOn;
+    if ($('siteGuestOn')) $('siteGuestOn').checked = !!j.guestOn;
+    if ($('siteGuestPwd')) $('siteGuestPwd').value = j.guestPwd || '';
+    paintGuestSw();
+    if ($('freeCatsTa') && j.freeCats) $('freeCatsTa').value = (j.freeCats || []).join('\n');
+  } catch (e) { msg($('siteMsg'), 'bad', e.message); }
+}
+$('btnSiteSave').addEventListener('click', async function () {
+  this.disabled = true;
+  try {
+    await api('/api/admin/site2', {
+      welcome: $('siteWelcome').value.trim(),
+      siteSub: $('siteSub2').value.trim(),
+      logo: SITE2_LOGO,
+      notice: $('siteNotice').value.trim(),
+      communityOn: $('siteCommOn').checked,
+      tasksOn: $('siteTaskOn').checked
+    }, true);
+    msg($('siteMsg'), 'ok', '✅ 已保存，学生刷新后生效');
+  } catch (e) { msg($('siteMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+/* ================= 积分配置 ================= */
+$('btnPc').addEventListener('click', async function () {
+  var cls = $('pcCls').value, mode = $('pcMode').value, amount = Number($('pcAmount').value);
+  if (!(amount >= 0)) { msg($('creditMsg'), 'bad', '填积分数量'); return; }
+  var ids = STUDENTS.filter(function (s) { return !cls || s.cls === cls; }).map(function (s) { return s.id; });
+  if (!ids.length) { msg($('creditMsg'), 'bad', '没有学生'); return; }
+  var scope = cls ? cls + ' 班 ' + ids.length + ' 人' : '全校 ' + ids.length + ' 人';
+  var modeTxt = mode === 'set' ? '统一设为 ' : (mode === 'reduce' ? '统一减少 ' : '统一增加 ');
+  if (!confirm('对' + scope + modeTxt + amount + ' 个人积分？')) return;
+  try {
+    var j = await api('/api/admin/students/batchcredits', { ids: ids, mode: mode, amount: amount }, true);
+    say('creditMsg', 'ok', '✅ 已更新 ' + j.updated + ' 人的个人积分（' + modeTxt + amount + '）');
+    loadStudents();
+  } catch (e) { say('creditMsg', 'bad', e.message); }
+});
+
+$('gcCls').addEventListener('change', loadGroupCredits);
+async function loadGroupCredits() {
+  var cls = $('gcCls').value;
+  if (!cls) { $('gcList').innerHTML = ''; return; }
+  try {
+    var j = await api('/api/admin/groups?cls=' + encodeURIComponent(cls), undefined, true);
+    var groups = j.groups || [];
+    $('gcList').innerHTML = groups.length ? groups.map(function (g) {
+      return '<div class="gcard"><span class="gt">' + esc(g.label || g.name) + '</span>' +
+        '<span style="font-size:12px;color:#9ca3af;margin-left:8px">' + g.members.length + ' 人 · 当前 ' + (g.credits || 0) + ' 分</span>' +
+        '<div class="row" style="margin-top:8px">' +
+        '<input type="number" id="gcAmt_' + g.id + '" placeholder="数量" style="width:90px" min="0">' +
+        '<button class="btn-o mini" onclick="groupCredit(\'' + g.id + '\',\'set\')">设为</button>' +
+        '<button class="btn-g mini" onclick="groupCredit(\'' + g.id + '\',\'add\')">增加</button></div></div>';
+    }).join('') : '<div style="font-size:13px;color:#9ca3af">这个班还没有小组</div>';
+  } catch (e) { msg($('creditMsg'), 'bad', e.message); }
+}
+async function groupCredit(gid, mode) {
+  var amount = Number($('gcAmt_' + gid).value);
+  if (!(amount >= 0)) { msg($('creditMsg'), 'bad', '填积分数量'); return; }
+  if (!confirm('把小组积分' + (mode === 'set' ? '设为 ' : '增加 ') + amount + '？')) return;
+  try {
+    await api('/api/admin/groups/credits', { gid: gid, mode: mode, amount: amount }, true);
+    msg($('creditMsg'), 'ok', '✅ 小组积分已更新');
+    loadGroupCredits();
+  } catch (e) { msg($('creditMsg'), 'bad', e.message); }
+}
+
+/* ================= 模型配置（原有逻辑） ================= */
+var PROVIDERS = {
+  ark:      { base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-2-1-pro-260915',
+              models: ['doubao-seed-2-1-pro-260915', 'doubao-seed-2-1-lite-250915', 'doubao-seed-1-6-250615'],
+              hint: '到火山引擎控制台 → 方舟大模型服务 → API Key 管理 获取' },
+  deepseek: { base: 'https://api.deepseek.com/v1', model: 'deepseek-flash',
+              models: ['deepseek-flash', 'deepseek-v4-pro'],
+              hint: '到 platform.deepseek.com → API keys 创建（国内直连，按量付费很便宜）' },
+  dashscope: { base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus',
+              models: ['qwen-plus', 'qwen-max', 'qwen-turbo', 'qwen3-max'],
+              hint: '到阿里云百炼控制台 → API-KEY 管理 获取（sk- 开头）' },
+  siliconflow: { base: 'https://api.siliconflow.cn/v1', model: 'deepseek-ai/DeepSeek-V3',
+              models: ['deepseek-ai/DeepSeek-V3', 'Qwen/Qwen2.5-72B-Instruct', 'deepseek-ai/DeepSeek-R1'],
+              hint: '到 siliconflow.cn → API 密钥 获取' },
+  custom:   { base: '', model: '', models: [],
+              hint: '填任何 OpenAI 兼容接口地址，需以 /v1 这类版本号结尾；模型名照服务商文档填' }
+};
+var IMG_PROVIDERS = {
+  ark:      { base: 'https://ark.cn-beijing.volces.com/api/v3',
+              models: ['doubao-seedream-5-0-flash-260915', 'doubao-seedream-5-0-pro-260628', 'doubao-seedream-5-5-261028', 'doubao-seedream-4-5-251128', 'doubao-seedream-4-0-250828', 'doubao-seedream-3-0-t2i-250415'],
+              hint: '火山引擎控制台 → 火山方舟 → 开通 Seedream 模型 → API Key 管理。同一个方舟 Key 文字和图片都能用。' },
+  dashscope:{ base: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+              models: ['qwen-image-3.0-pro', 'qwen-image-3.0', 'qwen-image-2.1-pro', 'qwen-image-2.1-turbo'],
+              hint: '阿里云百炼控制台 → API-KEY 管理，复制 Key（sk- 开头）。' },
+  siliconflow: { base: 'https://api.siliconflow.cn/v1',
+              models: ['Kwai-Kolors/Kolors', 'Qwen/Qwen-Image', 'Tongyi-MAI/Z-Image-Turbo', 'black-forest-labs/FLUX.1-schnell'],
+              hint: 'siliconflow.cn → API 密钥。Kwai-Kolors/Kolors 目前免费，适合学校用。' },
+  custom:   { base: '', models: [], hint: '填任何 OpenAI 兼容的图片生成接口地址（以 /v1 这类版本号结尾），模型名照服务商文档填。' }
+};
+
+/* 下拉选模型：选「其他」→ 自己填 */
+function fillModelSelect(selId, inpId, list, isCustom) {
+  var box = $(selId); if (!box) return;
+  if (!list || !list.length) {
+    box.innerHTML = '<option value="">自定义接口：请照服务商文档填模型名</option>';
+    box.disabled = true; return;
+  }
+  box.disabled = false;
+  box.innerHTML = list.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('') +
+    '<option value="__custom">✏️ 其他（下面手动填）</option>';
+  var cur = ($(inpId).value || '').trim();
+  if (cur && list.indexOf(cur) < 0) box.value = '__custom'; else if (cur) box.value = cur;
+}
+function syncModelSelect(selId, inpId) {
+  var box = $(selId); if (!box || box.disabled) return;
+  var cur = ($(inpId).value || '').trim();
+  var has = false;
+  for (var i = 0; i < box.options.length; i++) { if (box.options[i].value === cur) { has = true; break; } }
+  box.value = has ? cur : (cur ? '__custom' : box.options[0].value);
+}
+
+function renderChips(list, isCustom) {
+  fillModelSelect('modelChips', 'inpModel', list, isCustom);
+  syncChips();
+}
+function syncChips() { syncModelSelect('modelChips', 'inpModel'); }
+$('modelChips').addEventListener('change', function () {
+  if (this.value && this.value !== '__custom') $('inpModel').value = this.value;
+  else if (this.value === '__custom') $('inpModel').focus();
+});
+$('inpModel').addEventListener('input', function () { syncModelSelect('modelChips', 'inpModel'); });
+
+$('selProvider').addEventListener('change', function () {
+  var cfg = PROVIDERS[this.value] || PROVIDERS.ark;
+  $('inpBase').value = cfg.base;
+  $('inpModel').value = cfg.model || '';
+  $('inpModel').placeholder = cfg.model || '模型名称';
+  $('keyHint').textContent = cfg.hint;
+  $('inpBase').readOnly = (this.value !== 'custom');
+  renderChips((cfg.models || []).slice(), this.value === 'custom');
+});
+
+/* ---------- 图片模型：服务商 → 自动带接口地址和模型 ---------- */
+function imgProvByBase(base) {
+  var b = String(base || '');
+  if (/ark\.cn-beijing\.volces\.com/.test(b)) return 'ark';
+  if (/dashscope\.aliyuncs\.com/.test(b)) return 'dashscope';
+  if (/api\.siliconflow\.cn/.test(b)) return 'siliconflow';
+  return 'custom';
+}
+function applyImgProvider(key, keepModel) {
+  var cfg = IMG_PROVIDERS[key] || IMG_PROVIDERS.ark;
+  $('selImgProvider').value = key;
+  $('inpImgBase').value = cfg.base;
+  if (!keepModel) $('inpImgModel').value = (cfg.models || [])[0] || '';
+  $('imgProvHint').textContent = cfg.hint;
+  fillModelSelect('selImgModel', 'inpImgModel', (cfg.models || []).slice(), key === 'custom');
+  if (key !== 'custom' && !keepModel && cfg.models && cfg.models[0]) $('selImgModel').value = cfg.models[0];
+}
+$('selImgProvider').addEventListener('change', function () { applyImgProvider(this.value, false); });
+$('selImgModel').addEventListener('change', function () {
+  if (this.value && this.value !== '__custom') $('inpImgModel').value = this.value;
+  else if (this.value === '__custom') $('inpImgModel').focus();
+});
+$('inpImgModel').addEventListener('input', function () { syncModelSelect('selImgModel', 'inpImgModel'); });
+
+/* ---------- 全局 Toast：操作有没有成功，一眼就能看到 ---------- */
+function toast(text, kind) {
+  try {
+    var el = document.getElementById('gToast');
+    if (!el) { el = document.createElement('div'); el.id = 'gToast'; document.body.appendChild(el); }
+    el.className = 'show ' + (kind || '');
+    el.textContent = text;
+    clearTimeout(window.__gToastT);
+    window.__gToastT = setTimeout(function () { el.className = ''; }, 3200);
+  } catch (e) {}
+}
+/* 统一：面板里的一行提示 + 屏幕下方弹出的大提示 */
+function say(id, kind, text) {
+  var el = $(id); if (el) msg(el, kind, text);
+  toast(text, kind === 'bad' ? 'bad' : (kind === 'ok' ? 'ok' : ''));
+}
+
+async function refreshStatus() {
+  try {
+    var st = await api('/api/admin/status', undefined, true);
+    var dot = st.hasKey ? '<span class="dot g"></span>' : '<span class="dot r"></span>';
+    var src = st.keySource === 'file' ? '后台配置' : st.keySource === 'env' ? '服务器环境变量' : '未配置';
+    var html = ''
+      + '<div class="row"><span class="k">AI 状态</span><span class="v">' + dot + (st.hasKey ? '已就绪' : '未配置 Key') + '</span></div>'
+      + '<div class="row"><span class="k">Key 来源</span><span class="v">' + src + '</span></div>'
+      + '<div class="row"><span class="k">服务商</span><span class="v">' + (st.provider || '—') + '</span></div>'
+      + '<div class="row"><span class="k">当前模型</span><span class="v">' + st.model + '</span></div>';
+    if (st.envPassword) { html += '<div class="row"><span class="k">密码来源</span><span class="v">环境变量（后台不可改）</span></div>'; $('btnPwd').disabled = true; }
+    $('statusBox').innerHTML = html;
+    if ($('imgStatusBox')) {
+      var idot = st.imgKeySet ? '<span class="dot g"></span>' : (st.imgKeyFrom === 'text-key' ? '<span class="dot g"></span>' : '<span class="dot r"></span>');
+      $('imgStatusBox').innerHTML = ''
+        + '<div class="row"><span class="k">图片模型状态</span><span class="v">' + idot + (st.imgKeySet ? '已单独配置 Key' : (st.imgKeyFrom === 'text-key' ? '未单独配置，暂用文字模型的 Key（要求同为方舟）' : '未配置 Key')) + '</span></div>'
+        + '<div class="row"><span class="k">图片模型</span><span class="v">' + esc(st.imgModel || '') + '</span></div>'
+        + '<div class="row"><span class="k">接口地址</span><span class="v">' + esc(st.imgBase || '') + '</span></div>';
+      var ipk = st.imgProv || imgProvByBase(st.imgBase || '');
+      $('selImgProvider').value = ipk;
+      if (!$('inpImgModel').value) $('inpImgModel').value = st.imgModel || '';
+      if (st.imgModelDefault) $('inpImgModel').placeholder = st.imgModelDefault;
+      if (!$('inpImgBase').value) $('inpImgBase').value = st.imgBase || '';
+      $('imgProvHint').textContent = (IMG_PROVIDERS[ipk] || IMG_PROVIDERS.ark).hint;
+      fillModelSelect('selImgModel', 'inpImgModel', ((IMG_PROVIDERS[ipk] || {}).models || []).slice(), ipk === 'custom');
+      if (st.imgKeySet) $('inpImgKey').placeholder = '已保存（输入新 Key 可替换；留空保存不会清空）';
+    }
+    if ($('badWordsTa') && st.sensitiveWords) $('badWordsTa').value = (st.sensitiveWords || []).join('\n');
+    if ($('sensitiveAIToggle')) $('sensitiveAIToggle').checked = (st.sensitiveAI !== false);
+    $('inpDefCredits').value = (st.defaultCredits !== undefined ? st.defaultCredits : 10);
+    $('inpChatLimit').value = (st.chatDailyLimit !== undefined ? st.chatDailyLimit : 0);
+    if (st.chatCost !== undefined) $('inpChatCost').value = st.chatCost;
+    if (st.flowCost !== undefined) $('inpFlowCost').value = st.flowCost;
+    if (st.codeCost !== undefined) $('inpCodeCost').value = st.codeCost;
+    if (st.adjustCost !== undefined) $('inpAdjustCost').value = st.adjustCost;
+    if (st.hintCost !== undefined) $('inpHintCost').value = st.hintCost;
+    if (st.chatRoundLimit !== undefined) $('inpRoundLimit').value = st.chatRoundLimit;
+    if (st.grade) {
+      $('gComplete').value = st.grade.wComplete; $('gFlow').value = st.grade.wFlow;
+      $('gIndep').value = st.grade.wIndep; $('gDetail').value = st.grade.wDetail;
+      $('cutS').value = st.grade.cutS; $('cutA').value = st.grade.cutA; $('cutB').value = st.grade.cutB;
+    }
+    $('inpTaskGuide').checked = (st.taskGuideOn !== false);
+    var cur = st.apiBase || '', matched = 'custom';
+    for (var k in PROVIDERS) { if (PROVIDERS[k].base && cur.indexOf(PROVIDERS[k].base) === 0) { matched = k; break; } }
+    $('selProvider').value = matched;
+    $('inpBase').value = cur;
+    $('inpModel').value = st.model || '';
+    $('inpModel').placeholder = st.defaultModel || '';
+    $('inpBase').readOnly = (matched !== 'custom');
+    $('keyHint').textContent = (PROVIDERS[matched] || PROVIDERS.custom).hint;
+    renderChips((PROVIDERS[matched] || {}).models || [], matched === 'custom');
+    if (st.hasKey && st.keySource === 'file') $('inpKey').placeholder = '已保存（输入新 Key 可替换；留空保存不会清空）';
+  } catch (e) { msg($('panelMsg'), 'bad', '读取状态失败：' + e.message); }
+}
+
+/* 当前在配文字模型还是图片模型 */
+function modelKind() { return ($('selModelKind') || {}).value === 'image' ? 'image' : 'text'; }
+function paintModelKind() {
+  var k = modelKind();
+  if ($('mkText')) $('mkText').style.display = k === 'text' ? '' : 'none';
+  if ($('mkImage')) $('mkImage').style.display = k === 'image' ? '' : 'none';
+  if ($('btnTest')) $('btnTest').textContent = k === 'image' ? '🔌 测试生成一张封面' : '🔌 测试连接';
+  if ($('btnSave')) $('btnSave').textContent = k === 'image' ? '💾 保存图片模型' : '💾 保存配置';
+  if ($('btnClearKey')) $('btnClearKey').style.display = k === 'image' ? 'none' : '';
+  if ($('imgPreview') && k !== 'image') $('imgPreview').innerHTML = '';
+  if ($('panelMsg')) msg($('panelMsg'), 'info', '');
+}
+if ($('selModelKind')) $('selModelKind').addEventListener('change', paintModelKind);
+
+$('btnSave').addEventListener('click', async function () {
+  if (modelKind() === 'image') return doImgSave(this);
+  this.disabled = true;
+  try {
+    var body = {
+      model: $('inpModel').value.trim(),
+      apiBase: $('inpBase').value.trim()
+    };
+    if ($('inpKey').value.trim()) body.apiKey = $('inpKey').value.trim();   // 留空 = 不改动已保存的 Key
+    if ($('inpDefCredits').value.trim() !== '') body.defaultCredits = Number($('inpDefCredits').value);
+    if ($('inpChatLimit').value.trim() !== '') body.chatDailyLimit = Number($('inpChatLimit').value);
+    [['inpChatCost', 'chatCost'], ['inpFlowCost', 'flowCost'], ['inpCodeCost', 'codeCost'], ['inpAdjustCost', 'adjustCost'], ['inpHintCost', 'hintCost']].forEach(function (kv) {
+      var el = $(kv[0]); if (el && el.value.trim() !== '') body[kv[1]] = Number(el.value);
+    });
+    if ($('inpRoundLimit').value.trim() !== '') body.chatRoundLimit = Number($('inpRoundLimit').value);
+    body.grade = {
+      wComplete: Number($('gComplete').value || 40), wFlow: Number($('gFlow').value || 20),
+      wIndep: Number($('gIndep').value || 30), wDetail: Number($('gDetail').value || 10),
+      cutS: Number($('cutS').value || 90), cutA: Number($('cutA').value || 75), cutB: Number($('cutB').value || 60)
+    };
+    body.taskGuideOn = $('inpTaskGuide').checked;
+    var r = await api('/api/admin/save', body, true);
+    $('inpKey').value = '';
+    say('panelMsg', 'ok', '✅ 已保存。' + (r.hasKey ? 'AI 已就绪。' : '当前没有 Key，AI 不可用。'));
+    await refreshStatus();
+  } catch (e) { say('panelMsg', 'bad', '❌ 保存失败：' + e.message); }
+  finally { this.disabled = false; }
+});
+
+$('btnClearKey').addEventListener('click', async function () {
+  if (!confirm('确定清空已保存的 API Key 吗？清空后 AI 对话、流程、代码生成都会不能用。')) return;
+  this.disabled = true;
+  try {
+    var r = await api('/api/admin/save', { apiKey: '' }, true);
+    $('inpKey').value = '';
+    say('panelMsg', 'ok', '🗑 已清空 API Key（AI 暂不可用，换好新 Key 再保存即可）');
+    await refreshStatus();
+  } catch (e) { say('panelMsg', 'bad', '❌ ' + e.message); }
+  finally { this.disabled = false; }
+});
+
+$('btnTest').addEventListener('click', async function () {
+  if (modelKind() === 'image') return doImgTest(this);
+  this.disabled = true;
+  say('panelMsg', 'info', '⏳ 正在测试连接…');
+  try {
+    var body = { apiBase: $('inpBase').value.trim() };
+    if ($('inpKey').value.trim()) body.apiKey = $('inpKey').value.trim();
+    if ($('inpModel').value.trim()) body.model = $('inpModel').value.trim();
+    var r = await api('/api/admin/test', body, true);
+    say('panelMsg', 'ok', '✅ 连接成功！模型回复：' + r.reply);
+  } catch (e) {
+    var txt = '❌ ' + e.message;
+    if (e.tip) txt += '\n👉 ' + e.tip;
+    say('panelMsg', 'bad', txt);
+    if (e.hintModels && e.hintModels.length) {
+      renderChips(e.hintModels, false);
+      Array.prototype.forEach.call($('modelChips').querySelectorAll('.chip'), function (el) { el.classList.add('tip'); });
+    }
+  } finally { this.disabled = false; }
+});
+
+$('btnPwd').addEventListener('click', async function () {
+  var np = $('newPwd').value;
+  if (np.length < 6) { msg($('pwdMsg'), 'bad', '新密码至少 6 位'); return; }
+  this.disabled = true;
+  try {
+    await api('/api/admin/password', { newPassword: np }, true);
+    msg($('pwdMsg'), 'ok', '✅ 密码已修改，请重新登录');
+    setTimeout(function () { logout(); }, 1200);
+  } catch (e) { msg($('pwdMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+/* ================= 对话记录（v3.0） ================= */
+var ADMIN_CHATS = [];
+
+async function loadChatStats() {
+  try {
+    var st = await api('/api/admin/chatstats', undefined, true);
+    var chips = '';
+    chips += '<span class="chip">📅 ' + esc(st.month || '--') + ' 总轮数：<b>' + (st.totalRounds || 0) + '</b></span>';
+    chips += '<span class="chip">🌞 今日轮数：<b>' + (st.todayRounds || 0) + '</b></span>';
+    chips += '<span class="chip">⛔ 当前限制：<b>' + (st.limit > 0 ? ('每生每天 ' + st.limit + ' 轮') : '不限制') + '</b></span>';
+    chips += '<span class="chip">🙋 本月活跃学生：<b>' + ((st.perStudent || []).length) + '</b></span>';
+    $('chatStatChips').innerHTML = chips;
+  } catch (e) { $('chatStatChips').innerHTML = '<span class="hint">统计读取失败：' + esc(e.message) + '</span>'; }
+}
+
+async function loadAdminChats() {
+  $('chatsList').innerHTML = '<div class="hint">读取中…</div>';
+  try {
+    var j = await api('/api/admin/chats', undefined, true);
+    ADMIN_CHATS = j.chats || [];
+    var clsSet = {};
+    ADMIN_CHATS.forEach(function (c) { clsSet[c.cls || '未分班'] = 1; });
+    var cur = $('chatClsFilter').value;
+    $('chatClsFilter').innerHTML = '<option value="">全部班级</option>' +
+      Object.keys(clsSet).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+    renderAdminChats();
+  } catch (e) { $('chatsList').innerHTML = '<div class="hint">读取失败：' + esc(e.message) + '</div>'; }
+}
+
+function renderAdminChats() {
+  var cls = $('chatClsFilter').value;
+  var kw = $('chatKw').value.trim().toLowerCase();
+  var list = ADMIN_CHATS.filter(function (c) {
+    if (cls && (c.cls || '未分班') !== cls) return false;
+    if (kw) {
+      var hay = ((c.title || '') + (c.name || '')).toLowerCase();
+      if (hay.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+  if (!list.length) { $('chatsList').innerHTML = '<div class="hint">没有符合条件的对话</div>'; return; }
+  $('chatsList').innerHTML = list.map(function (c) {
+    var badge = c.guest ? '<span style="background:#e0f2fe;color:#0369a1;font-size:11px;border-radius:99px;padding:1px 8px;margin-left:6px">游客</span>' : '';
+    return '<div class="chat-item" data-id="' + esc(c.id) + '" style="border:1px solid #ead9c2;border-radius:12px;margin-bottom:8px;overflow:hidden">' +
+      '<div class="ci-head" style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;background:#fffdf9">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.title || '新对话') + badge + '</div>' +
+        '<div style="font-size:12px;color:#8a7561;margin-top:2px">' + esc(c.cls || '') + ' · ' + esc(c.name || '') + ' · ' + (c.rounds || 0) + ' 轮 · ' + esc(String(c.updated || '').replace('T', ' ').slice(0, 16)) + '</div></div>' +
+        '<button class="btn-o mini btn-del-chat" data-id="' + esc(c.id) + '" style="padding:5px 10px">🗑</button>' +
+      '</div>' +
+      '<div class="ci-msgs" style="display:none;border-top:1px dashed #ead9c2;padding:10px 14px;max-height:360px;overflow-y:auto;background:#faf6ef"></div>' +
+    '</div>';
+  }).join('');
+}
+
+$('chatsList').addEventListener('click', async function (e) {
+  var del = e.target.closest('.btn-del-chat');
+  if (del) {
+    e.stopPropagation();
+    if (!confirm('删除这条对话记录？学生的这个对话会一起消失')) return;
+    try {
+      await api('/api/admin/chats/del', { chatId: del.getAttribute('data-id') }, true);
+      ADMIN_CHATS = ADMIN_CHATS.filter(function (c) { return c.id !== del.getAttribute('data-id'); });
+      renderAdminChats(); loadChatStats();
+      msg($('chatsMsg'), 'ok', '已删除');
+    } catch (err) { msg($('chatsMsg'), 'bad', err.message); }
+    return;
+  }
+  var head = e.target.closest('.ci-head');
+  if (!head) return;
+  var box = head.parentElement.querySelector('.ci-msgs');
+  if (box.style.display === 'block') { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div class="hint">读取中…</div>';
+  try {
+    var j = await api('/api/admin/chats/messages?chatId=' + encodeURIComponent(head.parentElement.getAttribute('data-id')), undefined, true);
+    var ms = (j && j.messages) || [];
+    if (!ms.length) { box.innerHTML = '<div class="hint">（空对话）</div>'; return; }
+    box.innerHTML = ms.map(function (m) {
+      var isU = m.role === 'user';
+      return '<div style="display:flex;margin-bottom:8px;' + (isU ? 'justify-content:flex-end' : '') + '">' +
+        '<div style="max-width:82%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word;' +
+        (isU ? 'background:#fdeeda;border:1px solid #f3d3a5' : 'background:#fff;border:1px solid #e5e7eb') + '">' +
+        '<div style="font-size:11px;color:#a8a29e;margin-bottom:2px">' + (isU ? '🧑 学生' : '🤖 AI') + '</div>' + esc(m.text) + '</div></div>';
+    }).join('');
+  } catch (err) { box.innerHTML = '<div class="hint">读取失败：' + esc(err.message) + '</div>'; }
+});
+$('chatClsFilter').addEventListener('change', renderAdminChats);
+$('chatKw').addEventListener('input', renderAdminChats);
+$('btnChatsRefresh').addEventListener('click', function () { loadAdminChats(); loadChatStats(); });
+
+$('btnSnapshot').addEventListener('click', async function () {
+  this.disabled = true;
+  try {
+    var j = await api('/api/admin/snapshot', undefined, true);
+    var blob = new Blob([JSON.stringify(j, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = 'backup_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    msg($('backupMsg'), 'ok', '✅ 备份已下载（' + Object.keys(j.files || {}).length + ' 个数据文件），请妥善保存');
+  } catch (e) { msg($('backupMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+$('btnRestore').addEventListener('click', function () { $('restoreFile').click(); });
+$('restoreFile').addEventListener('change', function () {
+  var f = this.files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = async function () {
+    try {
+      var j = JSON.parse(rd.result);
+      if (!j.files) { msg($('backupMsg'), 'bad', '这不是有效的备份文件'); return; }
+      if (!confirm('恢复备份会覆盖当前全部数据（学生/作品/对话/配置），确定吗？')) return;
+      var r = await api('/api/admin/restore', { files: j.files }, true);
+      msg($('backupMsg'), 'ok', '✅ 已恢复 ' + (r.restored || 0) + ' 个数据文件' + (r.skipped ? '，跳过 ' + r.skipped + ' 个' : ''));
+    } catch (e) { msg($('backupMsg'), 'bad', '恢复失败：' + e.message); }
+  };
+  rd.readAsText(f);
+  this.value = '';
+});
+
+/* ================= 校徽裁剪 + 自动压缩（v3.0） ================= */
+var CROP = { img: null, scale: 1, dw: 0, dh: 0, sel: { x: 0, y: 0, size: 100 }, drag: null };
+var CROP_MAX_BYTES = 440 * 1024;   // dataURL 字符数预算（服务端 450K 以内）
+
+function openCropper(dataUrl) {
+  var img = new Image();
+  img.onload = function () {
+    var maxW = Math.min(520, window.innerWidth * 0.8), maxH = 420;
+    var sc = Math.min(maxW / img.width, maxH / img.height, 1);
+    CROP.img = img; CROP.scale = sc;
+    CROP.dw = Math.max(1, Math.round(img.width * sc));
+    CROP.dh = Math.max(1, Math.round(img.height * sc));
+    var side = Math.round(Math.min(CROP.dw, CROP.dh) * 0.8);
+    CROP.sel = { x: Math.round((CROP.dw - side) / 2), y: Math.round((CROP.dh - side) / 2), size: side };
+    CROP.drag = null;
+    var cv = document.getElementById('cropCanvas');
+    cv.width = CROP.dw; cv.height = CROP.dh;
+    drawCrop();
+    document.getElementById('cropModal').classList.add('open');
+  };
+  img.onerror = function () { msg($('siteMsg'), 'bad', '这张图片打不开，换一张试试'); };
+  img.src = dataUrl;
+}
+
+function drawCrop() {
+  var cv = document.getElementById('cropCanvas'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(CROP.img, 0, 0, CROP.dw, CROP.dh);
+  // 遮罩
+  ctx.fillStyle = 'rgba(30,20,5,.45)';
+  ctx.fillRect(0, 0, cv.width, CROP.sel.y);
+  ctx.fillRect(0, CROP.sel.y + CROP.sel.size, cv.width, cv.height - CROP.sel.y - CROP.sel.size);
+  ctx.fillRect(0, CROP.sel.y, CROP.sel.x, CROP.sel.size);
+  ctx.fillRect(CROP.sel.x + CROP.sel.size, CROP.sel.y, cv.width - CROP.sel.x - CROP.sel.size, CROP.sel.size);
+  // 选框
+  ctx.strokeStyle = '#f08c1e'; ctx.lineWidth = 2;
+  ctx.strokeRect(CROP.sel.x + 1, CROP.sel.y + 1, CROP.sel.size - 2, CROP.sel.size - 2);
+  // 九宫格线
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1;
+  for (var i = 1; i <= 2; i++) {
+    var gx = CROP.sel.x + CROP.sel.size * i / 3, gy = CROP.sel.y + CROP.sel.size * i / 3;
+    ctx.beginPath(); ctx.moveTo(gx, CROP.sel.y); ctx.lineTo(gx, CROP.sel.y + CROP.sel.size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CROP.sel.x, gy); ctx.lineTo(CROP.sel.x + CROP.sel.size, gy); ctx.stroke();
+  }
+  // 四角 handle
+  ctx.fillStyle = '#f08c1e';
+  cropHandles().forEach(function (h) { ctx.fillRect(h.x - 5, h.y - 5, 10, 10); });
+}
+function cropHandles() {
+  var s = CROP.sel;
+  return [{ x: s.x, y: s.y, k: 'tl' }, { x: s.x + s.size, y: s.y, k: 'tr' },
+          { x: s.x, y: s.y + s.size, k: 'bl' }, { x: s.x + s.size, y: s.y + s.size, k: 'br' }];
+}
+function cropPos(e) {
+  var cv = document.getElementById('cropCanvas'), r = cv.getBoundingClientRect();
+  var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+  var cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+  return { x: cx * (cv.width / r.width), y: cy * (cv.height / r.height) };
+}
+function cropDown(e) {
+  e.preventDefault();
+  var p = cropPos(e), hs = cropHandles(), s = CROP.sel;
+  for (var i = 0; i < hs.length; i++) {
+    if (Math.abs(p.x - hs[i].x) <= 9 && Math.abs(p.y - hs[i].y) <= 9) { CROP.drag = { mode: 'resize', k: hs[i].k }; return; }
+  }
+  if (p.x >= s.x && p.x <= s.x + s.size && p.y >= s.y && p.y <= s.y + s.size) {
+    CROP.drag = { mode: 'move', dx: p.x - s.x, dy: p.y - s.y };
+  }
+}
+function cropMove(e) {
+  if (!CROP.drag) return;
+  e.preventDefault();
+  var p = cropPos(e), s = CROP.sel, d = CROP.drag;
+  if (d.mode === 'move') {
+    s.x = Math.max(0, Math.min(CROP.dw - s.size, Math.round(p.x - d.dx)));
+    s.y = Math.max(0, Math.min(CROP.dh - s.size, Math.round(p.y - d.dy)));
+  } else {
+    // 以固定对角为锚，保持正方形
+    var ax = (d.k === 'tl' || d.k === 'bl') ? s.x + s.size : s.x;
+    var ay = (d.k === 'tl' || d.k === 'tr') ? s.y + s.size : s.y;
+    var side = Math.max(24, Math.round(Math.max(Math.abs(p.x - ax), Math.abs(p.y - ay))));
+    var nx = (d.k === 'tl' || d.k === 'bl') ? ax - side : ax;
+    var ny = (d.k === 'tl' || d.k === 'tr') ? ay - side : ay;
+    if (nx < 0) { side += nx; nx = 0; }
+    if (ny < 0) { side += ny; ny = 0; }
+    if (nx + side > CROP.dw) side = CROP.dw - nx;
+    if (ny + side > CROP.dh) side = CROP.dh - ny;
+    if (side < 24) return;
+    s.x = Math.round(nx); s.y = Math.round(ny); s.size = Math.round(side);
+  }
+  drawCrop();
+}
+function cropUp() { CROP.drag = null; }
+
+(function bindCropEvents() {
+  var cv = document.getElementById('cropCanvas');
+  if (!cv) return;
+  cv.addEventListener('mousedown', cropDown);
+  window.addEventListener('mousemove', cropMove);
+  window.addEventListener('mouseup', cropUp);
+  cv.addEventListener('touchstart', cropDown, { passive: false });
+  cv.addEventListener('touchmove', cropMove, { passive: false });
+  cv.addEventListener('touchend', cropUp);
+})();
+
+var _cropCancel = document.getElementById('cropCancel');
+if (_cropCancel) _cropCancel.addEventListener('click', function () {
+  var _m = document.getElementById('cropModal'); if (_m) _m.classList.remove('open');
+});
+var _cropReset = document.getElementById('cropReset');
+if (_cropReset) _cropReset.addEventListener('click', function () {
+  var side = Math.round(Math.min(CROP.dw, CROP.dh) * 0.8);
+  CROP.sel = { x: Math.round((CROP.dw - side) / 2), y: Math.round((CROP.dh - side) / 2), size: side };
+  drawCrop();
+});
+
+/* 输出压缩链：256→224→192→160→128 PNG；仍超则 webp；再兜底 jpeg */
+function emitLogo(sx, sy, ss) {
+  var sizes = [256, 224, 192, 160, 128];
+  for (var i = 0; i < sizes.length; i++) {
+    var out = sizes[i];
+    var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+    var ctx = cv.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(CROP.img, sx, sy, ss, ss, 0, 0, out, out);
+    var url = cv.toDataURL('image/png');
+    if (url.length <= CROP_MAX_BYTES) return finishCrop(url);
+    url = cv.toDataURL('image/webp', 0.92);
+    if (url.indexOf('data:image/webp') === 0 && url.length <= CROP_MAX_BYTES) return finishCrop(url);
+  }
+  var cv2 = document.createElement('canvas'); cv2.width = 128; cv2.height = 128;
+  var c2 = cv2.getContext('2d');
+  c2.fillStyle = '#fff'; c2.fillRect(0, 0, 128, 128);
+  c2.drawImage(CROP.img, sx, sy, ss, ss, 0, 0, 128, 128);
+  finishCrop(cv2.toDataURL('image/jpeg', 0.9));
+}
+function finishCrop(url) {
+  SITE2_LOGO = url;
+  $('logoPreview').src = url;
+  document.getElementById('cropModal').classList.remove('open');
+  var kb = Math.round(url.length / 1024);
+  msg($('siteMsg'), 'ok', '✅ 校徽已处理好（约 ' + kb + ' KB），点「保存」后学生端生效');
+}
+var _cropOk = document.getElementById('cropOk');
+if (_cropOk) _cropOk.addEventListener('click', function () {
+  var inv = 1 / CROP.scale;
+  var sx = Math.max(0, Math.round(CROP.sel.x * inv));
+  var sy = Math.max(0, Math.round(CROP.sel.y * inv));
+  var ss = Math.min(CROP.img.width - sx, CROP.img.height - sy, Math.round(CROP.sel.size * inv));
+  if (ss < 10) { msg($('siteMsg'), 'bad', '选框太小了'); return; }
+  emitLogo(sx, sy, ss);
+});
+var _cropSkip = document.getElementById('cropSkip');
+if (_cropSkip) _cropSkip.addEventListener('click', function () {
+  var img = CROP.img;
+  var side = Math.min(img.width, img.height);
+  emitLogo(Math.round((img.width - side) / 2), Math.round((img.height - side) / 2), side);
+});
+
+/* ================= v35/v36 新增面板按钮 ================= */
+function bindClick(id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); }
+
+/* 游客通道大开关 */
+function paintGuestSw() {
+  var on = !!(($('siteGuestOn') || {}).checked);
+  if ($('guestSwWrap')) $('guestSwWrap').classList.toggle('on', on);
+  if ($('guestSwText')) $('guestSwText').textContent = on ? '游客通道：✅ 已打开' : '游客通道：已关闭';
+}
+if ($('siteGuestOn')) $('siteGuestOn').addEventListener('change', paintGuestSw);
+window.addEventListener('error', function (ev) { try { toast('页面出错了：' + ((ev && ev.message) || ''), 'bad'); } catch (x) {} });
+
+bindClick('btnTaskCfgSave', async function () {
+  try {
+    var b = {};
+    if ($('inpRoundLimit').value.trim() !== '') b.chatRoundLimit = Number($('inpRoundLimit').value);
+    if ($('inpChatLimit').value.trim() !== '') b.chatDailyLimit = Number($('inpChatLimit').value);
+    await api('/api/admin/save', b, true);
+    say('taskCfgMsg', 'ok', '✅ 对话设置已保存');
+  } catch (e) { say('taskCfgMsg', 'bad', '保存失败：' + e.message); }
+});
+
+bindClick('btnGradeSave', async function () {
+  try {
+    await api('/api/admin/save', { grade: {
+      wComplete: $('gComplete').value, wFlow: $('gFlow').value, wIndep: $('gIndep').value, wDetail: $('gDetail').value,
+      cutS: $('cutS').value, cutA: $('cutA').value, cutB: $('cutB').value
+    } }, true);
+    say('gradeMsg', 'ok', '✅ 评分标准已保存');
+  } catch (e) { say('gradeMsg', 'bad', '保存失败：' + e.message); }
+});
+
+bindClick('btnDefCreditsSave', async function () {
+  try {
+    if ($('inpDefCredits').value.trim() === '') { say('defCreditsMsg', 'bad', '填一个数字，比如 10'); return; }
+    await api('/api/admin/save', { defaultCredits: Number($('inpDefCredits').value) }, true);
+    say('defCreditsMsg', 'ok', '✅ 学生默认积分已保存：' + $('inpDefCredits').value + ' 分（以后新导入的学生按这个数发）');
+  } catch (e) { say('defCreditsMsg', 'bad', '保存失败：' + e.message); }
+});
+
+bindClick('btnFreeCatsSave', async function () {
+  try {
+    await api('/api/admin/site2', { freeCats: $('freeCatsTa').value }, true);
+    var g = await api('/api/admin/site2', undefined, true);
+    if (g.freeCats) $('freeCatsTa').value = g.freeCats.join('\n');
+    say('freeCatsMsg', 'ok', '✅ 自由创作分类已保存：' + (g.freeCats || []).join(' / '));
+  } catch (e) { say('freeCatsMsg', 'bad', '保存失败：' + e.message); }
+});
+
+bindClick('btnBadWordsSave', async function () {
+  try {
+    var j = await api('/api/admin/save', { sensitiveWords: $('badWordsTa').value, sensitiveAI: $('sensitiveAIToggle').checked }, true);
+    if (j.sensitiveWords) $('badWordsTa').value = j.sensitiveWords.join('\n');
+    say('badWordsMsg', 'ok', '✅ 已保存：AI 语义检测' + ($('sensitiveAIToggle').checked ? '已开启' : '已关闭') + '，快筛词表 ' + ((j.sensitiveWords || []).length) + ' 个词');
+  } catch (e) { say('badWordsMsg', 'bad', '保存失败：' + e.message); }
+});
+
+bindClick('btnGuestCfgSave', async function () {
+  try {
+    var on = $('siteGuestOn').checked;
+    var pwd = $('siteGuestPwd').value.trim();
+    if (on && !pwd) { say('guestCfgMsg', 'bad', '打开游客通道要先设一个口令，学生现场要填'); return; }
+    await api('/api/admin/site2', { guestOn: on, guestPwd: pwd }, true);
+    paintGuestSw();
+    say('guestCfgMsg', 'ok', on ? '✅ 已保存：游客通道已打开，学生刷新登录页就能看到「🪪 游客（体验）」' : '✅ 已保存：游客通道已关闭，登录页的游客入口已消失');
+  } catch (e) { say('guestCfgMsg', 'bad', '保存失败：' + e.message); }
+});
+
+/* 图片模型：保存 / 测试（由 btnSave / btnTest 按下拉选择分发过来） */
+async function doImgSave(btn) {
+  if (btn) btn.disabled = true;
+  say('panelMsg', 'info', '⏳ 正在保存图片模型…');
+  try {
+    var prov = $('selImgProvider').value;
+    var base = $('inpImgBase').value.trim();
+    var model = $('inpImgModel').value.trim();
+    if (prov === 'custom' && !base) { say('panelMsg', 'bad', '选了「自定义」就要填接口地址和模型名'); return; }
+    if (!model) { say('panelMsg', 'bad', '先选一个模型（或自己填模型名）'); return; }
+    var b = { imgModel: model, imgBase: base };
+    if ($('inpImgKey').value.trim()) b.imgKey = $('inpImgKey').value.trim();
+    var j = await api('/api/admin/save', b, true);
+    $('inpImgKey').value = '';
+    await refreshStatus();
+    say('panelMsg', 'ok', '✅ 图片模型已保存（' + model + '）' + (j.imgKeySet ? '，Key 已保存' : '，还没填 Key：学生保存作品时不会自动出封面，记得回来补上'));
+  } catch (e) { say('panelMsg', 'bad', '❌ 保存失败：' + e.message); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+async function doImgTest(btn) {
+  var old = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '🎨 生成中…（10~30 秒）'; }
+  say('panelMsg', 'info', '⏳ 正在让图片模型画一张封面，稍等一下…');
+  if ($('imgPreview')) $('imgPreview').innerHTML = '<div class="hint">🎨 正在生成测试封面…</div>';
+  try {
+    var j = await api('/api/admin/imgtest', {
+      imgKey: $('inpImgKey').value.trim(), imgModel: $('inpImgModel').value.trim(), imgBase: $('inpImgBase').value.trim()
+    }, true);
+    if ($('imgPreview')) $('imgPreview').innerHTML = j.cover ? '<img src="' + esc(j.cover) + '?t=' + Date.now() + '" style="max-width:300px;border-radius:12px;border:1px solid #e5e7eb">' : '';
+    try { await refreshStatus(); } catch (e2) {}
+    say('panelMsg', 'ok', '✅ 测试成功！已绑定并保存图片模型：' + (j.model || '') + (j.switched ? '（刚才选的模型不可用，已自动换成这个）' : '') + '，学生保存作品时会自动出封面');
+  } catch (e) {
+    if ($('imgPreview')) $('imgPreview').innerHTML = '';
+    say('panelMsg', 'bad', '❌ 测试失败：' + e.message);
+  }
+  if (btn) { btn.disabled = false; btn.textContent = old; }
+}
+
+paintModelKind();
+</script>
+
+<script>
+/* ===== v4.4 新增：侧栏拖动排序 / 发消息 / 任务导出与提前结束 / 社区评级 / 激励机制 / AI 生图权限 / 分组拖拽与完成 ===== */
+(function () {
+  var nav = document.getElementById('sidenav'); if (!nav) return;
+  try {
+    var saved = JSON.parse(localStorage.getItem('adminNavOrderV44') || 'null');
+    if (Array.isArray(saved)) saved.forEach(function (k) { var el = nav.querySelector('button[data-tab="' + k + '"]'); if (el) el.parentNode.appendChild(el); });
+  } catch (e) {}
+  var dragEl = null;
+  function persist() {
+    var order = []; nav.querySelectorAll('button[data-tab]').forEach(function (x) { order.push(x.getAttribute('data-tab')); });
+    try { localStorage.setItem('adminNavOrderV44', JSON.stringify(order)); } catch (e) {}
+  }
+  nav.querySelectorAll('button[data-tab]').forEach(function (b) {
+    b.setAttribute('draggable', 'true'); b.title = '按住拖动可调整顺序';
+    b.addEventListener('dragstart', function (e) { dragEl = b; b.style.opacity = '.4'; try { e.dataTransfer.setData('text/plain', b.getAttribute('data-tab')); } catch (er) {} });
+    b.addEventListener('dragend', function () { b.style.opacity = ''; dragEl = null; persist(); });
+    b.addEventListener('dragover', function (e) { e.preventDefault(); if (!dragEl || dragEl === b) return;
+      var r = b.getBoundingClientRect(); var mid = r.top + r.height / 2;
+      if(b.parentNode!==dragEl.parentNode)return; b.parentNode.insertBefore(dragEl, (e.clientY < mid) ? b : b.nextSibling); });
+  });
+})();
+
+var MSGC = { students: null, classes: null, groups: null };
+async function msgTargetFill() {
+  var sc = $('msgScope').value, sel = $('msgTarget'); if (!sel) return;
+  var q = ($('msgSearch') ? $('msgSearch').value : '').trim().toLowerCase();
+  var cf = $('msgClsFilter') ? $('msgClsFilter').value : '';
+  sel.innerHTML = '<option value="">加载中…</option>';
+  try {
+    var opts = [];
+    if (sc === 'class') {
+      if (!MSGC.classes) MSGC.classes = (await api('/api/admin/classes', undefined, true)).classes || [];
+      opts = MSGC.classes.filter(function (c) { return !q || String(c.cls).toLowerCase().indexOf(q) >= 0; })
+        .map(function (c) { return ['<option value="' + esc(c.cls) + '">' + esc(c.cls) + '班（' + c.count + ' 人）</option>', String(c.cls)]; });
+    } else if (sc === 'group') {
+      if (!MSGC.groups) MSGC.groups = (await api('/api/admin/groups', undefined, true)).groups || [];
+      if ($('msgClsFilter') && !$('msgClsFilter').dataset.filled) {
+        var clsSet = {}; MSGC.groups.forEach(function (g) { if (g.cls) clsSet[g.cls] = 1; });
+        $('msgClsFilter').innerHTML = '<option value="">全部班级</option>' + Object.keys(clsSet).sort().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '班</option>'; }).join('');
+        $('msgClsFilter').dataset.filled = '1';
+      }
+      opts = MSGC.groups.filter(function (g) {
+        if (cf && g.cls !== cf) return false;
+        if (!q) return true;
+        return (String(g.name || '') + ' ' + String(g.cls || '') + ' ' + (g.members || []).join(' ')).toLowerCase().indexOf(q) >= 0
+          || ((g.members || []).some(function (id) { var st = (MSGC.students || {})[id]; return st && String(st.name || '').toLowerCase().indexOf(q) >= 0; }));
+      }).map(function (g) { return ['<option value="' + esc(g.id) + '">' + esc(g.cls) + ' · ' + esc(g.name) + '（' + (g.members || []).length + ' 人）</option>', String(g.cls)]; });
+    } else {
+      if (!MSGC.students) {
+        var arr = (await api('/api/admin/students', undefined, true)).students || [];
+        MSGC.students = {}; arr.forEach(function (x) { MSGC.students[x.id] = x; });
+      }
+      var arr2 = Object.keys(MSGC.students).map(function (k) { return MSGC.students[k]; }).filter(function (x) { return !x.teacher; });
+      if ($('msgClsFilter') && !$('msgClsFilter').dataset.filled) {
+        var cs = {}; arr2.forEach(function (x) { if (x.cls) cs[x.cls] = 1; });
+        $('msgClsFilter').innerHTML = '<option value="">全部班级</option>' + Object.keys(cs).sort().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '班</option>'; }).join('');
+        $('msgClsFilter').dataset.filled = '1';
+      }
+      opts = arr2.filter(function (x) {
+        if (cf && x.cls !== cf) return false;
+        if (!q) return true;
+        return (String(x.name || '') + ' ' + String(x.nick || '') + ' ' + String(x.cls || '') + ' ' + String(x.id || '')).toLowerCase().indexOf(q) >= 0;
+      }).map(function (x) { return ['<option value="' + esc(x.id) + '">' + esc(x.cls) + ' · ' + esc(x.name) + (x.nick && x.nick !== x.name ? '（' + esc(x.nick) + '）' : '') + '</option>', String(x.cls)]; });
+    }
+    sel.innerHTML = opts.length ? opts.map(function (o) { return o[0]; }).join('') : '<option value="">没有匹配的对象，换个关键词试试</option>';
+  } catch (e) { MSGC = { students: null, classes: null, groups: null }; sel.innerHTML = '<option value="">加载失败</option>'; msg($('msgSendMsg'), 'bad', e.message); }
+}
+async function msgLoadTasks() {
+  var sel = $('msgTaskSel'); if (!sel) return;
+  try {
+    var j = await api('/api/admin/tasks', undefined, true);
+    var list = (j.tasks || []);
+    sel.innerHTML = '<option value="">不附带任务</option>' + list.map(function (t) {
+      return '<option value="' + esc(t.id) + '">' + (t.draft ? '💾 ' : '📋 ') + esc(t.title) + (t.must ? ' · 必做' : ' · 选做') + (t.draft ? '（任务库）' : '') + '</option>';
+    }).join('');
+  } catch (e) {}
+}
+async function msgNewTask(pick) {
+  var title = ($('mntTitle').value || '').trim();
+  if (!title) { msg($('mntMsg'), 'bad', '先写任务标题'); return; }
+  var must = $('mntMust').checked; var dl = $('mntDl').value || '';
+  if (must && !dl) { msg($('mntMsg'), 'bad', '必做任务要填截止时间'); return; }
+  try {
+    var j = await api('/api/admin/tasks', { title: title, desc: ($('mntDesc').value || '').trim(), type: $('mntType').value, must: must, draft: true,
+      deadline: dl ? dl.replace('T', ' ') : '', deadlineAt: dl }, true);
+    await msgLoadTasks();
+    if (pick && j.id) { $('msgTaskSel').value = j.id; msg($('msgSendMsg'), 'ok', '✅ 新任务已存进任务库并选上，写完消息点「发送消息」就会一起发给学生'); }
+    else msg($('mntMsg'), 'ok', '💾 已存进任务库（学生看不到），可以在上面的「附带任务」里选到它');
+    $('mntTitle').value = ''; $('mntDesc').value = ''; $('mntMust').checked = false; $('mntDl').value = '';
+    loadAdminTasks();
+  } catch (e) { msg($('mntMsg'), 'bad', e.message); }
+}
+async function msgPushTask() {
+  var id = $('msgTaskSel').value;
+  if (!id) { msg($('msgSendMsg'), 'bad', '先在上面的「附带任务」里选一个任务'); return; }
+  try {
+    var j = await api('/api/admin/tasks/push', { id: id }, true);
+    msg($('msgSendMsg'), 'ok', '✅ 任务已推送到学生编程界面「课堂任务」，学生现在就能看到');
+    await msgLoadTasks(); loadAdminTasks();
+    if (id) $('msgTaskSel').value = id;
+  } catch (e) { msg($('msgSendMsg'), 'bad', e.message); }
+}
+async function sendMsgAdm() {
+  var text = ($('msgText').value || '').trim();
+  if (!text) { msg($('msgSendMsg'), 'bad', '先写要发的内容'); return; }
+  var target = $('msgTarget').value;
+  if (!target) { msg($('msgSendMsg'), 'bad', '先选发给谁'); return; }
+  try {
+    var tid = $('msgTaskSel') ? $('msgTaskSel').value : '';
+    var j = await api('/api/admin/msg/send', { scope: $('msgScope').value, target: target, text: text, level: $('msgLevel').value, taskId: tid || undefined }, true);
+    msg($('msgSendMsg'), 'ok', '✅ 已发送，' + (j.count || 0) + ' 位学生会收到' + ($('msgLevel').value === 'strong' ? '（强提醒，会弹窗）' : '（普通提醒，只显示未读数）') + (tid ? '，并附带一个任务' : ''));
+    $('msgText').value = '';
+    msgLoadSent(); msgLoadTasks();
+  } catch (e) { msg($('msgSendMsg'), 'bad', e.message); }
+}
+async function msgLoadSent() {
+  var box = $('sentList'); if (!box) return;
+  var sc = $('sentScope') ? $('sentScope').value : '';
+  try {
+    var j = await api('/api/admin/msgs' + (sc ? ('?scope=' + encodeURIComponent(sc)) : ''), undefined, true);
+    var list = j.list || [];
+    if (!list.length) { box.innerHTML = '<div style="color:#9ca3af;font-size:13px">还没有发出去的消息</div>'; return; }
+    var SN = { class: '🏫 班级', group: '🧑‍🤝‍🧑 小组', person: '✉️ 个人' };
+    box.innerHTML = list.map(function (m) {
+      return '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff">'
+        + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12.5px;font-weight:700;color:#4d6bfe">' + (SN[m.scope] || '') + ' ' + esc(m.targetName || '') + '</span>'
+        + (m.level === 'strong' ? '<span class="stag C">🔔 强提醒</span>' : '')
+        + (m.task ? '<span class="stag A">📋 附带任务：' + esc(m.task.title || '') + '</span>' : '')
+        + '<span style="margin-left:auto;font-size:11.5px;color:#9ca3af">' + esc(String(m.time || '').slice(5, 16).replace('T', ' ')) + '</span></div>'
+        + '<div style="font-size:14px;color:#111827;margin-top:6px;white-space:pre-wrap;line-height:1.7">' + esc(m.text || '') + '</div>'
+        + '<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="font-size:12px;color:#6b7280">已读 ' + (m.read || 0) + ' / ' + (m.total || 0) + '</span>'
+        + '<button class="btn-r mini" style="margin-left:auto;padding:4px 10px" onclick="msgDelSent(\'' + esc(m.id) + '\')">删除</button></div></div>';
+    }).join('');
+  } catch (e) { box.innerHTML = '<div style="color:#b91c1c;font-size:13px">' + esc(e.message) + '</div>'; }
+}
+async function msgDelSent(id) {
+  if (!confirm('删除这条消息？学生那边也会看不到。')) return;
+  try { await api('/api/admin/msgs/del', { id: id }, true); msgLoadSent(); } catch (e) { alert(e.message); }
+}
+
+async function exportTask(id) {
+  try {
+    var res = await fetch('/api/admin/tasks/export?id=' + encodeURIComponent(id), { headers: admHeaders() });
+    if (!res.ok) throw new Error('导出失败（HTTP ' + res.status + '）');
+    var blob = await res.blob();
+    var cd = res.headers.get('Content-Disposition') || '';
+    var name = '作业情况.csv';
+    var m = /filename\*=UTF-8''([^;]+)/.exec(cd); if (m) { try { name = decodeURIComponent(m[1]); } catch (e) {} }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    msg($('taskMsg'), 'ok', '✅ 已导出：' + name + '（用 Excel 或 WPS 直接打开就行）');
+  } catch (e) { msg($('taskMsg'), 'bad', e.message); }
+}
+async function releaseTask(id, released) {
+  if (!confirm(released ? '提前结束这个必做任务？\n\n结束后学生编程页就不再强制锁在这个任务上，没做完的学生可以之后补做。' : '恢复强制？学生编程页会重新锁在这个必做任务上（没到截止时间的话）。')) return;
+  try {
+    await api('/api/admin/tasks/release', { id: id, released: !!released }, true);
+    msg($('taskMsg'), 'ok', released ? '✅ 已提前结束，学生可以自由编程了' : '✅ 已恢复强制');
+    loadAdminTasks();
+  } catch (e) { msg($('taskMsg'), 'bad', e.message); }
+}
+async function gradeWork(id, g) {
+  try {
+    await api('/api/admin/community/grade', { id: id, grade: g }, true);
+    msg($('commMsg'), 'ok', g ? ('✅ 已评 ' + g + ' 级（老师手动评级，学生端社区卡片上能看到）') : '已清除评级');
+    loadCommWall();
+  } catch (e) { msg($('commMsg'), 'bad', e.message); }
+}
+async function loadRewardCap() {
+  try {
+    var j = await api('/api/admin/status', undefined, true);
+    var rw = j.reward || {};
+    $('rwLike').value = (rw.like !== undefined ? rw.like : 1);
+    $('rwFav').value = (rw.fav !== undefined ? rw.fav : 2);
+    $('rwStar').value = (rw.star !== undefined ? rw.star : 10);
+  } catch (e) { msg($('rewardMsg'), 'bad', e.message); }
+  loadPickerData();
+}
+function selVals(id) { return Array.prototype.slice.call($(id).selectedOptions).map(function (o) { return o.value; }).filter(function (v) { return v; }); }
+$('btnRewardSave').addEventListener('click', async function () {
+  try {
+    await api('/api/admin/save', { reward: { like: Number($('rwLike').value), fav: Number($('rwFav').value), star: Number($('rwStar').value) } }, true);
+    msg($('rewardMsg'), 'ok', '✅ 已保存激励积分标准');
+  } catch (e) { msg($('rewardMsg'), 'bad', e.message); }
+});
+
+/* ===== v4.7：奖励积分 / 发放权限卡（班级、小组、个人 三种都支持多选） ===== */
+var PICKER = { classes: [], groups: [], students: [] };
+var PICK = { rw: { classes: {}, groups: {}, users: {} }, cd: { classes: {}, groups: {}, users: {} } };
+
+async function loadPickerData() {
+  try {
+    var jc = await api('/api/admin/classes', undefined, true);
+    var jg = await api('/api/admin/groups', undefined, true);
+    var js = await api('/api/admin/students', undefined, true);
+    PICKER.classes = (jc.classes || []).map(function (c) { return c.cls || c; });
+    PICKER.groups = (jg.groups || []);
+    PICKER.students = (js.students || []).filter(function (s) { return !s.teacher; });
+    renderPickers('rw'); renderPickers('cd');
+  } catch (e) { msg($('rwMsg'), 'bad', e.message); }
+}
+function pkChip(pf, kind, id, text) {
+  return '<span class="chip' + (PICK[pf][kind][id] ? ' sel' : '') + '" onclick="togglePk(\'' + pf + '\',\'' + kind + '\',\'' + esc(id) + '\')">' + esc(text) + '</span>';
+}
+function renderPickers(pf) {
+  var p = (pf === 'rw') ? 'rw' : 'cd';
+  $('rwCls').innerHTML = PICKER.classes.length ? PICKER.classes.map(function (c) { return pkChip('rw', 'classes', c, c + ' 班'); }).join('') : '<span class="hint">没有班级</span>';
+  $('cdCls').innerHTML = PICKER.classes.length ? PICKER.classes.map(function (c) { return pkChip('cd', 'classes', c, c + ' 班'); }).join('') : '<span class="hint">没有班级</span>';
+  var gs = PICKER.groups || [];
+  $('rwGrp').innerHTML = gs.length ? gs.map(function (g) { return pkChip('rw', 'groups', g.id, g.cls + ' · ' + (g.label || g.name) + '（' + (g.members || []).length + '人）'); }).join('') : '<span class="hint">还没有小组</span>';
+  $('cdGrp').innerHTML = gs.length ? gs.map(function (g) { return pkChip('cd', 'groups', g.id, g.cls + ' · ' + (g.label || g.name) + '（' + (g.members || []).length + '人）'); }).join('') : '<span class="hint">还没有小组</span>';
+  renderStuPick('rw'); renderStuPick('cd');
+}
+function renderStuPick(pf) {
+  var kw = ($(pf === 'rw' ? 'rwStuKw' : 'cdStuKw').value || '').trim();
+  var list = PICKER.students.filter(function (s) { return !kw || (s.cls + s.name).indexOf(kw) >= 0; });
+  var shown = list.slice(0, 60);
+  $(pf === 'rw' ? 'rwStu' : 'cdStu').innerHTML = shown.length ? shown.map(function (s) { return pkChip(pf, 'users', s.id, s.cls + ' ' + s.name); }).join('') +
+    (list.length > shown.length ? '<span class="hint">…还有 ' + (list.length - shown.length) + ' 人，搜名字找</span>' : '') : '<span class="hint">没找到</span>';
+  var k = PICK[pf], nc = Object.keys(k.classes).length, ng = Object.keys(k.groups).length, nu = Object.keys(k.users).length;
+  var info = '已选：' + nc + ' 个班级 · ' + ng + ' 个小组 · ' + nu + ' 名学生';
+  if ($(pf === 'rw' ? 'rwSelInfo' : 'cdSelInfo')) $(pf === 'rw' ? 'rwSelInfo' : 'cdSelInfo').textContent = info;
+}
+function togglePk(pf, kind, id) {
+  var m = PICK[pf][kind];
+  if (m[id]) delete m[id]; else m[id] = 1;
+  if (kind === 'users') { renderStuPick(pf); } else { renderPickers(pf); }
+}
+function pkList(pf) {
+  var k = PICK[pf];
+  return { classes: Object.keys(k.classes), groups: Object.keys(k.groups), users: Object.keys(k.users) };
+}
+function pkClear(pf) { PICK[pf] = { classes: {}, groups: {}, users: {} }; renderPickers(pf); }
+
+$('btnRwSend').addEventListener('click', async function () {
+  var amt = Number($('rwAmount').value);
+  if (!(amt > 0)) { msg($('rwMsg'), 'bad', '填奖励积分（大于 0）'); return; }
+  var p = pkList('rw');
+  if (!p.classes.length && !p.groups.length && !p.users.length) { msg($('rwMsg'), 'bad', '先点选班级 / 小组 / 学生（至少一个）'); return; }
+  var reason = $('rwReason').value.trim() || '老师奖励';
+  var notify = $('rwNotify').checked;
+  if (!confirm('给选中的 ' + p.classes.length + ' 个班级 / ' + p.groups.length + ' 个小组 / ' + p.users.length + ' 名学生 各 +' + amt + ' 积分（' + reason + '），' + (notify ? '并发消息通知学生' : '不发消息') + '？')) return;
+  this.disabled = true;
+  try {
+    var j = await api('/api/admin/credits/reward', { amount: amt, reason: reason, notify: notify, classes: p.classes, groups: p.groups, users: p.users }, true);
+    msg($('rwMsg'), 'ok', '✅ 已奖励 ' + (j.students || 0) + ' 名学生' + ((j.groups || 0) ? '、' + j.groups + ' 个小组' : '') + ((j.classes || 0) ? '、' + j.classes + ' 个班级' : '') + (notify ? '，消息已发出' : ''));
+    $('rwAmount').value = ''; $('rwReason').value = '';
+    pkClear('rw');
+    if (typeof loadStudents === 'function') loadStudents();
+  } catch (e) { msg($('rwMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+$('btnCdSend').addEventListener('click', async function () {
+  var cnt = Number($('cdCount').value);
+  if (!(cnt >= 1)) { msg($('cdMsg'), 'bad', '每人至少发 1 张'); return; }
+  var p = pkList('cd');
+  if (!p.classes.length && !p.groups.length && !p.users.length) { msg($('cdMsg'), 'bad', '先点选班级 / 小组 / 学生（至少一个）'); return; }
+  var kind = $('cdKind').value;
+  var kn = { avatar: 'AI 头像生成卡', cover: 'AI 作品封面生成卡', pattern: 'AI 个性化工作台卡（花纹卡）' }[kind];
+  if (!confirm('给选中的 ' + p.classes.length + ' 个班级 / ' + p.groups.length + ' 个小组 / ' + p.users.length + ' 名学生 每人发 ' + cnt + ' 张「' + kn + '」，并发消息告诉他们？')) return;
+  this.disabled = true;
+  try {
+    var j = await api('/api/admin/cards/grant', { kind: kind, count: cnt, classes: p.classes, groups: p.groups, users: p.users }, true);
+    msg($('cdMsg'), 'ok', '✅ 已给 ' + (j.count || 0) + ' 名学生每人发 ' + cnt + ' 张「' + kn + '」');
+    pkClear('cd');
+  } catch (e) { msg($('cdMsg'), 'bad', e.message); }
+  finally { this.disabled = false; }
+});
+
+/* 分组：成员拖动排序 + 分组完成 */
+var MEM_DRAG = null;
+function bindMemDrag() {
+  var els = document.querySelectorAll('#grpList .mem[draggable]');
+  els.forEach(function (el) {
+    el.addEventListener('dragstart', function (e) { MEM_DRAG = el; el.style.opacity = '.4'; try { e.dataTransfer.setData('text/plain', el.getAttribute('data-sid')); } catch (er) {} });
+    el.addEventListener('dragend', function () { el.style.opacity = ''; MEM_DRAG = null;
+      var gid = el.getAttribute('data-gid');
+      var arr = []; document.querySelectorAll('#grpList .mem[data-gid="' + gid + '"]').forEach(function (x) { arr.push(x.getAttribute('data-sid')); });
+      api('/api/admin/groups/reorder', { gid: gid, members: arr }, true).then(function () { msg($('grpMsg'), 'ok', '✅ 组内顺序已保存'); }).catch(function (e) { msg($('grpMsg'), 'bad', e.message); });
+    });
+    el.addEventListener('dragover', function (e) { e.preventDefault(); if (!MEM_DRAG || MEM_DRAG === el) return;
+      if (MEM_DRAG.getAttribute('data-gid') !== el.getAttribute('data-gid')) return;
+      var r = el.getBoundingClientRect(); var mid = r.left + r.width / 2;
+      el.parentNode.insertBefore(MEM_DRAG, (e.clientX < mid) ? el : el.nextSibling); });
+  });
+}
+/* ===== v4.4：支持 admin.html#tab=inbox 直接打开指定板块 ===== */
+function applyHashTab() {
+  var m = /[#?&]tab=([a-z]+)/i.exec(location.hash || '');
+  if (!m) return;
+  var b = document.querySelector('#sidenav button[data-tab="' + m[1] + '"]');
+  if (b) b.click();
+}
+if (typeof window.enterPanel === 'function') {
+  var _ep44 = window.enterPanel;
+  window.enterPanel = async function () { await _ep44(); applyHashTab(); };
+}
+window.addEventListener('hashchange', applyHashTab);
+setTimeout(function () { var vp = document.getElementById('viewPanel'); if (vp && !vp.classList.contains('hidden')) applyHashTab(); }, 350);
+
+$('btnGrpDone').addEventListener('click', async function () {
+  var c = $('grpCls').value; if (!c) { msg($('grpMsg'), 'bad', '先选班级'); return; }
+  if (!confirm('确认 ' + c + ' 班分组完成？\n\n完成后会锁定分组，学生不能再自己改组（组长由你在后台指定）。')) return;
+  try {
+    await api('/api/admin/groups/complete', { cls: c }, true);
+    msg($('grpMsg'), 'ok', '✅ ' + c + ' 班分组完成并锁定');
+    loadGroups();
+  } catch (e) { msg($('grpMsg'), 'bad', e.message); }
+});
+</script>
+</body>
+</html>

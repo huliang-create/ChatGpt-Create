@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌控板编程天地</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: linear-gradient(160deg, #dceafd 0%, #eef4ff 55%, #f7faff 100%); min-height: 100vh;
+         display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .box { width: 100%; max-width: 400px; }
+  .brand { text-align: center; margin-bottom: 18px; }
+  .brand img { width: 76px; height: 76px; object-fit: contain; }
+  .brand h1 { font-size: 25px; color: #1d3a6e; letter-spacing: 1px; margin-top: 10px; }
+  .brand p { font-size: 13px; color: #7c8fb5; margin-top: 5px; }
+  .card { background: #fff; border-radius: 18px; padding: 20px 26px 22px; box-shadow: 0 10px 34px rgba(30,64,175,.10); }
+  .who-tabs { display: flex; background: #eef3ff; border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+  .who-tabs button { flex: 1; padding: 9px 0; border: none; background: transparent; font-size: 14px; font-weight: 700; color: #7c8fb5; border-radius: 9px; cursor: pointer; font-family: inherit; }
+  .who-tabs button.on { background: #fff; color: #2563eb; box-shadow: 0 2px 8px rgba(37,99,235,.15); }
+  .fld { margin-bottom: 14px; }
+  .fld label { display: block; font-size: 13px; font-weight: 600; color: #3a4a6b; margin-bottom: 6px; }
+  .fld input, .fld select { width: 100%; padding: 12px 14px; font-size: 16px; border: 1.5px solid #dbe4f0; border-radius: 10px; outline: none; background: #fbfdff; font-family: inherit; }
+  .fld input:focus, .fld select:focus { border-color: #3b82f6; background: #fff; }
+  .fld .sub { font-size: 12px; color: #9ca8c0; margin-top: 5px; }
+  .go { width: 100%; padding: 13px; font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; border-radius: 10px; cursor: pointer; margin-top: 4px; font-family: inherit; }
+  .go:disabled { opacity: .6; cursor: not-allowed; }
+  .back { position: fixed; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 10px; background: #fff; color: #3a4a6b; font-size: 13px; text-decoration: none; box-shadow: 0 4px 14px rgba(30,64,175,.10); border: 1px solid #e2eaf7; }
+  .back:hover { color: #2563eb; border-color: #b9d2fb; }
+  .msg { display: none; margin-top: 12px; font-size: 13px; color: #b91c1c; background: #fef2f2; padding: 10px 12px; border-radius: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<a class="back" href="workbench.html" onclick="try{if(history.length>1){history.back();return false;}}catch(e){}">← 返回</a>
+<div class="box">
+  <div class="brand">
+    <img id="logoImg" src="assets/classroom.svg" alt="校徽">
+    <h1 id="siteTitle">掌控板编程天地</h1>
+    <p id="siteSub">信息科技课堂 · 掌控板编程学习平台</p>
+  </div>
+  <div class="card">
+    <div class="who-tabs">
+      <button id="tabStu" class="on">👦 学生登录</button>
+      <button id="tabTea">🧑‍🏫 教师登录</button>
+    </div>
+
+    <!-- 学生 -->
+    <div id="paneStu">
+      <div class="fld"><label>班级</label><select id="sCls"><option value="">加载中…</option></select></div>
+      <div class="fld"><label>姓名</label><input id="sName" placeholder="输入你的姓名" maxlength="20" autocomplete="off"></div>
+      <div class="fld"><label id="pwdLab">密码</label><input id="sPwd" type="password" placeholder="输入密码" maxlength="40">
+        <div class="sub" id="pwdSub">首次登录使用初始密码，登录后请及时在个人中心修改</div>
+      </div>
+      <button class="go" id="btnStu">登 录</button>
+    </div>
+
+    <!-- 教师 -->
+    <div id="paneTea" style="display:none">
+      <div class="fld"><label>选择老师账号</label><select id="tName"><option value="">加载中…</option></select></div>
+      <div class="fld"><label>密码</label><input id="tPwd" type="password" placeholder="输入密码" maxlength="40">
+        <div class="sub">老师账号首次登录的初始密码也是 123456，登录后要先改密码</div>
+      </div>
+      <button class="go" id="btnTea">登 录</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+function showMsg(t) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; }
+function hideMsg() { $('msg').style.display = 'none'; }
+
+/* ===== 学生 / 教师 切换 ===== */
+var MODE = 'stu';
+function setMode(m) {
+  MODE = m;
+  $('tabStu').classList.toggle('on', m === 'stu');
+  $('tabTea').classList.toggle('on', m === 'tea');
+  $('paneStu').style.display = m === 'stu' ? 'block' : 'none';
+  $('paneTea').style.display = m === 'tea' ? 'block' : 'none';
+  hideMsg();
+}
+$('tabStu').addEventListener('click', function () { setMode('stu'); });
+$('tabTea').addEventListener('click', function () { setMode('tea'); });
+
+/* ===== 学生登录 ===== */
+var CLASSES = [], GUEST_ON = false;
+function renderCls() {
+  var html = '<option value="">选择班级</option>' + CLASSES.map(function (c) { return '<option value="' + c + '">' + c + '班</option>'; }).join('');
+  if (GUEST_ON) html += '<option value="游客">🪪 游客（体验）</option>';
+  if (!CLASSES.length && !GUEST_ON) html = '<option value="">暂无班级（等老师导入名单）</option>';
+  $('sCls').innerHTML = html;
+  onClsChange();
+}
+function onClsChange() {
+  var isG = $('sCls').value === '游客';
+  $('pwdLab').textContent = isG ? '游客口令' : '密码';
+  $('sPwd').placeholder = isG ? '输入老师现场公布的口令' : '输入密码';
+  $('pwdSub').textContent = isG ? '只用填姓名 + 现场公布的口令，就能进来体验编程 ✨' : '首次登录使用初始密码，登录后请及时在个人中心修改';
+}
+$('sCls').addEventListener('change', onClsChange);
+
+fetch('/api/stu/site2').then(function (r) { return r.json(); }).then(function (j) {
+  if (j && j.ok) {
+    if (j.welcome) { $('siteTitle').textContent = j.welcome; document.title = j.welcome; }
+    if (j.siteSub) $('siteSub').textContent = j.siteSub;
+    if (j.logo) $('logoImg').src = j.logo;
+    GUEST_ON = !!j.guestOn;
+    renderCls();
+  }
+}).catch(function () {});
+
+fetch('/api/auth/classes').then(function (r) { return r.json(); }).then(function (j) {
+  CLASSES = (j && j.classes) || [];
+  renderCls();
+}).catch(function () { $('sCls').innerHTML = '<option value="">加载失败，刷新试试</option>'; });
+
+function stuGo() {
+  var cls = $('sCls').value, name = $('sName').value.trim(), pwd = $('sPwd').value;
+  if (!cls) { showMsg('先选班级'); return; }
+  if (!name) { showMsg('输入姓名'); return; }
+  if (!pwd) { showMsg(cls === '游客' ? '输入游客口令' : '输入密码'); return; }
+  $('btnStu').disabled = true;
+  fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cls: cls, name: name, pwd: pwd }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) {
+        localStorage.setItem('stuToken', j.token);
+        localStorage.setItem('stuInfo', JSON.stringify(j.student));
+        try { localStorage.removeItem('adminToken'); } catch (e) {}
+        location.href = 'chat.html';
+      } else { showMsg(j.error || '登录失败'); $('btnStu').disabled = false; }
+    }).catch(function () { showMsg('网络错误，稍后再试'); $('btnStu').disabled = false; });
+}
+$('btnStu').addEventListener('click', stuGo);
+['sName', 'sPwd'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') stuGo(); }); });
+
+/* ===== 教师登录（账号从下拉里选名字） ===== */
+fetch('/api/auth/teachers').then(function (r) { return r.json(); }).then(function (j) {
+  var ts = (j && j.teachers) || [];
+  $('tName').innerHTML = ts.length
+    ? ts.map(function (t) { return '<option value="' + t.name + '">' + t.name + '</option>'; }).join('')
+    : '<option value="">还没有老师账号</option>';
+}).catch(function () { $('tName').innerHTML = '<option value="">加载失败，刷新试试</option>'; });
+
+function teaGo() {
+  var name = $('tName').value, pwd = $('tPwd').value;
+  if (!name) { showMsg('先选老师账号'); return; }
+  if (!pwd) { showMsg('输入密码'); return; }
+  $('btnTea').disabled = true;
+  fetch('/api/auth/teacher/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, pwd: pwd }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) {
+        localStorage.setItem('stuToken', j.token);
+        localStorage.setItem('stuInfo', JSON.stringify({ id: j.teacher.id, name: j.teacher.name, isTeacher: true }));
+        if (j.adminToken) localStorage.setItem('adminToken', j.adminToken);
+        location.href = 'chat.html';
+      } else { showMsg(j.error || '登录失败'); $('btnTea').disabled = false; }
+    }).catch(function () { showMsg('网络错误，稍后再试'); $('btnTea').disabled = false; });
+}
+$('btnTea').addEventListener('click', teaGo);
+$('tPwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') teaGo(); });
+
+/* 已登录直接去编程界面 */
+try {
+  if (localStorage.getItem('stuToken')) {
+    fetch('/api/auth/me', { headers: { 'x-stu-token': localStorage.getItem('stuToken') } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) location.href = 'chat.html'; })
+      .catch(function () {});
+  }
+} catch (e) {}
+</script>
+</body>
+</html>
