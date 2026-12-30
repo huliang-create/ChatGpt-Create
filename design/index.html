@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>掌控板 · 设计室</title><style>*{box-sizing:border-box} :root{--ink:#212b3a;--mut:#738095;--bd:#e2e6ed;--p:#4255d9;--tint:#eef0ff;--green:#12826a;--sh:0 2px 4px #22335b07,0 12px 38px #283b6511}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#f4f6fa;color:var(--ink)}button,input,textarea,select{font:inherit;color:inherit}input,select,textarea{min-width:0;width:100%;border:1px solid #dfe4ed;border-radius:8px;background:white;padding:9px 10px}textarea{resize:vertical}button{background:transparent;border:0;border-radius:8px;padding:8px 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:left;cursor:pointer;line-height:1.4}button:hover{background:#eef1f6;color:#273c91}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #8995ed;outline-offset:1px}svg{flex-shrink:0;vertical-align:middle}small,.mut{color:var(--mut);font-size:12px}b,strong,h1,h2,h3{font-weight:650}h2{font-size:18px;margin:0}h3{font-size:14px;margin:0}p{margin:7px 0 12px;line-height:1.75;overflow-wrap:anywhere}.row,.tabs,.between,.line,.dock,.tools{display:flex;align-items:center;gap:7px}.between{justify-content:space-between}.row>*{min-width:0}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.primary,.primary:hover{background:var(--p);color:white}.primary:hover{filter:brightness(1.08)}.outline{border:1px solid var(--bd);background:white}.tint,.active{background:var(--tint);color:#364aca;font-weight:600}.error{color:#c24648}.full{width:100%}.tiny{padding:6px 8px;font-size:12px}.tag{font:600 11px/1.6 inherit;font-size:11px;border-radius:6px;padding:3px 6px;background:#f0f2f8;color:#6e7d95;white-space:nowrap}.brand{font-size:16px;letter-spacing:-.35px;font-weight:700;gap:10px;white-space:nowrap}.brand svg{border-radius:11px}.brand span span{font-weight:400;opacity:.42;margin:0 5px}#top{height:67px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px;background:white;border-bottom:1px solid var(--bd)}.tabs{padding:4px;border-radius:11px;background:#f1f3f7;gap:2px}.tabs button{color:#566177;font-weight:530;white-space:nowrap;padding:8px 14px}.tabs button.active{background:white;color:var(--p);box-shadow:0 2px 4px #18294214}.status{font-size:12px;color:var(--green);padding-right:7px}.status.err{color:#c4513c}#desk{display:grid;grid-template-columns:224px minmax(0,1fr) 292px;height:calc(100dvh - 67px)}aside{min-height:0;overflow:auto;background:white;scrollbar-width:thin;scrollbar-color:#dfe4ee transparent}#left{border-right:1px solid var(--bd);padding:0 12px 24px}#right{border-left:1px solid var(--bd);padding:0 17px 32px}#desk.compare{grid-template-columns:minmax(0,1fr) 258px}#desk.compare #left{display:none}.sticky{position:sticky;top:0;background:white;z-index:4;padding:16px 1px 10px}.search{position:relative;margin:9px 0}.search svg{position:absolute;top:11px;left:10px;color:#758397}.search input{font-size:13px;background:#f6f7fa;padding:9px 8px 9px 33px;border:0}.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.roles button{font-size:12px;padding:7px 1px}.entry{font-size:13px;justify-content:flex-start;gap:9px;width:100%;padding:8px 10px;margin:1px 0}.entry svg{opacity:.72}.entry .num{font:11px ui-monospace,monospace;color:#8a94a9}.group{justify-content:flex-start;color:#66718a;font-size:12px;font-weight:600;width:100%;padding:13px 6px 6px}.group small{margin-left:auto}.more{padding:12px 0;margin-top:14px;border-top:1px solid var(--bd)}
+main{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}#strip{display:flex;align-items:center;gap:7px;padding:10px 17px;height:55px;border-bottom:1px solid var(--bd);background:#fff;white-space:nowrap}#strip button{padding:7px}.divider{height:20px;border-right:1px solid var(--bd);margin:0 6px}#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(#d5dbe7 .87px,transparent 1px) 0 0/17px 17px,#f3f5f9}.scroll{height:100%;overflow:auto;scrollbar-width:thin}.mat{min-width:100%;min-height:100%;width:max-content;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 28px 80px;gap:10px}.frame{position:relative}.paper{width:1000px;height:640px;transform-origin:0 0;position:absolute;top:0;left:0;background:#edf3fc;box-shadow:0 0 0 1px #e2e7f1,0 12px 35px #2a38551a;border-radius:15px;overflow:hidden;color:#26436b}.paper.login{background:linear-gradient(154deg,#d8e9ff,#f5f9ff 90%)}.paper.home{background:linear-gradient(163deg,#dcecfb,#f6f9ff 63%,#f3edff)}.paper.admin{background:#eef1f8}.artlabel{color:#63728a;font-size:12px;font-weight:550}.artlabel i{display:inline-block;background:#40a88a;width:7px;height:7px;border-radius:50%;margin-right:7px}.dock{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:white;box-shadow:var(--sh);padding:5px;border-radius:12px;border:1px solid var(--bd);z-index:5}.dock button{padding:7px 10px;font-size:13px}.dock button.act{color:white;background:var(--p)}.el{position:absolute;white-space:pre-line;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere;padding:4px 10px;font-size:16px;line-height:1.4;font-weight:520;gap:6px;border-radius:10px;text-align:center;border:1px solid transparent}.el.panel{background:white;box-shadow:0 9px 26px #1b46750d;border-radius:18px;z-index:0}.el.text,.el.title,.el.heading,.el.sub,.el.logo,.el.board,.el.block,.el.code,.el.bubble{pointer-events:none}.el.text{padding:0;justify-content:flex-start;color:#445977;font-size:15px}.el.title{font-size:28px;font-weight:730;color:#153968}.el.sub{font-size:16px;color:#667e9f}.el.heading{font-size:22px;justify-content:flex-start;font-weight:700;color:#172f59;padding:0}.el.block,.el.bubble,.el.code{padding:9px 16px;background:#f2f6fd;justify-content:flex-start;text-align:left;color:#496082}.el.bubble{background:#e1edff}.el.code{background:#1d304a;color:#b9eace;font:15px/1.45 monospace;white-space:pre-wrap}.el.board,.el.logo{padding:0}.board svg,.logo svg{width:100%;height:100%}.el.btn,.el.hover,.el.input,.el.select,.el.tile{background:white;border:1px solid #d6e2f3}.el.input,.el.select{padding:6px 14px;text-align:left;justify-content:space-between;color:#617494}.el.primary{background:linear-gradient(125deg,#4284f7,#215de2);font-weight:660;color:white}.el.plain{color:#576e8e}.admin .el.plain,.admin .el.on{justify-content:flex-start;padding-left:22px}.el.soft{background:#f0f5fe;color:#4e6b99}.el.on{background:#e3eeff;color:#245ed4;font-weight:650}.el.danger{background:#feeceb;color:#ab3639}.el.tile{flex-direction:column;align-items:flex-start;gap:4px;padding:16px;font-weight:680;font-size:18px;box-shadow:0 4px 10px #36559006}.tile span:first-child{display:flex;border-radius:12px;height:37px;width:37px;align-items:center;justify-content:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,white)}.tile small{font-weight:400;font-size:13px}.preview .el[data-live]{cursor:pointer}.preview .el[data-live]:hover{filter:brightness(.975);box-shadow:0 4px 12px #2e5caa28;outline:2px solid #568afb77;z-index:2}.preview .el[data-live]:active,.el.pressed{filter:brightness(.88);transform:translateY(2px)}.preview .el.hover{opacity:0}.preview .el.hover.shown,.preview .el.hover:is(:hover,:focus),.preview [data-e=history]:hover~.hover{opacity:1}.edit .el,.notes .el{pointer-events:auto;user-select:none;touch-action:none;cursor:move}.notes .el{cursor:crosshair}.edit .el:hover,.notes .el:hover{outline:2px dashed #4357dc}.el.chosen{outline:3px solid var(--p);overflow:visible;z-index:4}.el.chosen.panel{z-index:0}.handle{position:absolute;width:20px;height:20px;right:-10px;bottom:-10px;cursor:nwse-resize;border-radius:5px;background:white;border:3px solid var(--p)}.pin{position:absolute;z-index:6;background:#f1a331;border:2px solid white;color:white;font-weight:700;font-size:16px;border-radius:50% 50% 50% 0;width:32px;height:32px;box-shadow:0 2px 5px #35341a35}.changed{outline:3px dashed #ee9842;outline-offset:2px}
+.section{padding:18px 0;border-bottom:1px solid var(--bd)}.section:last-child{border:0}.section p,.explain{color:#647188;font-size:13px}.eyebrow{font-size:12px;letter-spacing:.8px;color:#697991;margin-bottom:6px}.op{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:10px 6px;border-bottom:1px solid #eff1f5;width:100%;font-size:13px;border-radius:5px}.op .between{gap:8px}.op small{line-height:1.55}.op.on{background:var(--tint)}.link{color:#3e55d3}.note,.tip,.record{padding:12px;border-radius:10px;background:#f4f6fb;margin-top:9px;overflow-wrap:anywhere;font-size:13px}.tip{background:#eef2ff;color:#344da3}.note{background:#fff7e5}.note.done{background:#f2f4f8;opacity:.75}.note p,.record p{margin:5px 0;color:inherit;white-space:pre-line}.field{display:block;font-size:12px;color:#66758c;margin-top:10px}.field :is(input,select,textarea){margin-top:4px;color:#22304a;font-size:14px}.check{display:flex;align-items:center;gap:7px;font-size:13px;margin:10px 0}.check input{width:17px;accent-color:var(--p)}.switch{width:36px;height:21px;border-radius:20px;background:#c0c9da;padding:3px;justify-content:flex-start;flex-shrink:0}.switch:after{content:'';width:15px;height:15px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002}.switch.on{background:var(--p);justify-content:flex-end}.props{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.space{margin-top:12px}.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:17px;flex-wrap:wrap}
+dialog{border:none;padding:23px 25px;width:min(460px,94vw);max-height:89dvh;overflow:auto;border-radius:16px;box-shadow:0 25px 90px #17244935;color:var(--ink)}dialog::backdrop{background:#1622395c;backdrop-filter:blur(2px)}dialog h2{margin:0}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:white;background:#192741;box-shadow:var(--sh);z-index:50;pointer-events:none;border-radius:10px;padding:10px 15px;display:none;width:max-content;max-width:90vw}.graph{position:absolute;transform-origin:0 0;left:0;top:0}.node{position:absolute;display:flex;align-items:flex-start;flex-direction:column;gap:6px;justify-content:center;width:174px;height:75px;border:1px solid #cdd6e7;background:#fff;box-shadow:0 3px 6px #10224409;border-radius:11px;padding:11px 14px;user-select:none;touch-action:none;cursor:grab}.node>*{max-width:100%}.node.now{background:#4054d8;color:#fff;border-color:#4559da;box-shadow:0 6px 18px #4255d937}.node.now small{color:#dfe4ff}.edge{position:absolute;background:white;font-size:12px;border:1px solid #d6def1;display:block;max-width:156px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#40539f;padding:4px 7px}.edge.hot{background:#ffefcf;color:#ad6014}.flowwrap{position:relative;margin:30px auto 90px}.split{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}.pane{display:flex;flex-direction:column;min-width:0;gap:12px;justify-content:center}.pane .frame{align-self:center}.pane .scroll{height:auto;max-height:80%;padding:3px;overflow:auto}.pane select{font-size:13px}.pane .frame{margin:auto}.cmpmsg{padding:18px;text-align:center;background:white}.mobile{display:none}.pick{background:#edf1ff;padding:5px 9px;border-radius:8px;color:#4056bf}
+@media(hover:none){.preview .el.hover{opacity:1}}
+@media(max-width:1240px){#desk{grid-template-columns:193px minmax(0,1fr) 264px}.tabs button{padding:7px 10px}#top{padding:0 11px}.brand{font-size:14px}.status{width:22px;overflow:hidden;white-space:nowrap}.wideOnly{display:none}#right{padding:0 13px 20px}}
+@media(max-width:1000px){#desk,#desk.compare{grid-template-columns:1fr}#left,#right,#desk.compare #left{display:none;position:absolute;top:67px;bottom:0;z-index:10;box-shadow:var(--sh);width:min(350px,91vw)}#left{left:0}#right{right:0}#desk #left.show,#desk #right.show,#desk.compare #left.show{display:block}.mobile{display:inline-flex}.brand>span{display:none}.tabs button{font-size:13px}#strip{padding:8px 10px}.edit .handle{width:32px;height:32px;bottom:-18px;right:-18px}.status{width:auto}.tools .words{display:none}.el.hover{opacity:1!important}}
+@media(max-width:760px){#top{height:109px;align-content:center;gap:5px;flex-wrap:wrap}.brand>span{display:inline}.brand svg{width:30px}.tabs{order:3;width:100%;justify-content:space-between;gap:0}.tabs button{padding:9px 4px;flex:1;gap:3px}.tabs svg{width:15px}.tools{gap:2px}.tools button{font-size:12px;padding:8px}.status{max-width:90px;font-size:11px}#desk,#desk.compare{height:calc(100dvh - 109px)}#left,#right{top:109px}#strip{height:53px;gap:3px;font-size:12px}#strip button{padding:6px}.narrowHide{display:none}.mat{padding:16px 8px 70px;justify-content:center}.dock{gap:2px;padding:4px;bottom:14px}.dock button{font-size:12px;padding:7px}.split{display:flex;flex-direction:column;gap:14px;overflow:auto;justify-content:flex-start;padding:10px 12px 80px}.pane{flex-shrink:0;gap:8px}.pane .scroll{max-height:none}.pane select{padding:7px}.artlabel{font-size:11px}.field :is(input,textarea,select){font-size:16px}.mobilehint{display:block}#toast{bottom:74px}.brand{font-size:13px;gap:6px}.frame .el.chosen{outline-width:4px}}
+@media(max-width:385px){.tabs svg,.status svg,.brand>span{display:none}.tools{gap:5px}}
+@media(max-height:520px) and (orientation:landscape){#top{height:54px;flex-wrap:nowrap}.brand>span,.status,.tabs svg{display:none}.tabs{order:0;width:auto}.tabs button{padding:7px 12px}.tools{gap:3px}#desk,#desk.compare{height:calc(100dvh - 54px)}#left,#right{top:54px}.split{display:grid}.dock{bottom:6px}#strip{height:42px}}
+
+.preview .el[data-live]{pointer-events:auto}.el.slider input{accent-color:#395ede}.el.slider output{min-width:28px}
+@media(max-width:760px) and (min-height:521px){
+.mat{justify-content:flex-start;padding-top:25px}.phoneops{margin-top:12px;width:calc(100vw - 30px);background:#ffffffde;border:1px solid var(--bd);border-radius:14px;padding:12px;align-self:flex-start;margin-left:6px;position:sticky;left:15px}.phonegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.phonegrid button{font-size:13px;justify-content:flex-start;min-height:42px}.phonegrid svg{color:#7587ca}.phoneops p{font-size:13px;color:#67758b}.edit .el.chosen{overflow:visible}.phoneops .switch{width:45px;height:25px}.phoneops .switch:after{width:19px;height:19px}
+}
+</style></head>
+<body><div id="app"><div id="top"></div><div id="desk"><aside id="left"></aside><main><div id="strip"></div><div id="stage"></div></main><aside id="right"></aside></div></div>
+<dialog id="modal"></dialog><div id="toast" role="status"></div><input hidden type="file" id="file" accept=".json,application/json">
+<script id="seed" type="application/json">{"token":"original","page":"login","book":{"schema":"mpython-studio/1","ask":false,"events":[]}}</script>
+<script>
+'use strict';
+// v4.7 interaction atlas · a schematic reconstruction using fictitious examples.
+function atlas(){
+const pages={}, nav={mail:'信息中心',pupils:'学生管理',classes:'班级管理',staff:'教师账号',groups:'分组管理',tasks:'任务管理',wall:'编程社区',convos:'对话管理',visitors:'游客管理',site:'系统设置',models:'模型与积分配置'};
+let p,g,src;
+const section=(group,file)=>{g=group;src=file};
+function page(id,title,desc,kind='sheet'){
+ p=pages[id]={id,title,desc,kind,group:g,ref:src,items:[]};return p
+}
+function item(t,go,k,x,y,w,h,how='',tip='',id){
+ p.items.push({id:id||'e'+p.items.length,t,go:go||'',k,x,y,w,h,how:how||({input:'输入',select:'点击选择',slider:'拖动 / 滑动',text:'阅读',title:'阅读',block:'阅读',board:'查看',logo:'查看',panel:'背景'}[k]||'单击 / 轻触'),tip})
+}
+const label=(t,x,y,w,h,k='text')=>item(t,'',k,x,y,w,h);
+const box=(x,y,w,h)=>label('',x,y,w,h,'panel');
+const btn=(t,go,x,y,w,k='btn',how,tip,id)=>item(t,go,k,x,y,w,42,how,tip,id);
+section('学生 · 入口','index.html · 34–170');
+function login(teacher=false,guest=false){
+ page(teacher?'teacher':guest?'guest':'login',teacher?'教师登录':guest?'游客体验':'学生登录',teacher?'切换教师页签，选择账号。成功后先进入创意对话，工作台里另有管理入口。':guest?'老师开启游客功能后，班级下拉框出现游客选项。用体验名和口令进入。':'首次打开默认是学生登录。选班级、输入姓名和密码。已有有效登录状态时会跳过本页。','login');
+ btn('←  返回','home',26,22,94,'btn','单击','优先返回浏览器上一页，无记录时回工作台','back');
+ label('','457',32,86,73,'logo');label('附小编程天地',270,107,460,43,'title');label('掌控板编程学习平台',270,149,460,27,'sub');
+ box(282,194,436,teacher?345:416);
+ btn('学生登录','login',309,219,191,teacher?'soft':'on');btn('教师登录','teacher',500,219,191,teacher?'on':'soft');
+ const fields=teacher?['选择老师账号','密码']:['班级',guest?'体验姓名':'姓名',guest?'游客口令':'密码'];
+ fields.forEach((t,i)=>{label(t,311,274+77*i,300,23);item(i===0?teacher?'示例老师':guest?'游客（体验）':'六年级 1 班':t==='姓名'?'示例同学':t==='体验姓名'?'访客甲':'••••••','',!i?'select':'input',309,301+i*77,382,42,i?'输入 / 回车':'点击选择',!i&&!teacher?'切换班级或游客身份':'只使用模拟信息',!i?'class':'field'+i)});
+ const y=teacher?433:510;label(guest?'请使用老师提供的口令':'初次登录后，请按提示修改密码。',310,y-6,390,24);
+ btn('登录',teacher?'tchat':guest?'gchat':'chat',309,y+28,382,'primary','单击 / 回车','演示默认成功，可从分支查看首次登录和错误情况','enter');
+ if(!teacher)item(guest?'切回班级':'选择游客',guest?'login':'guest','branch',0,0,0,0,'下拉选择','仅开启游客功能时出现');
+ if(!guest)item('首次登录',teacher?'tpwd':'pwd','branch',0,0,0,0,'条件触发','在对话页弹出改密层');
+ item('登录失败',teacher?'terr':guest?'gerr':'err','branch',0,0,0,0,'校验失败','留在表单并提示错误');
+ item('登录状态有效',teacher?'tchat':guest?'gchat':'chat','branch',0,0,0,0,'自动进入');
+}
+login();
+function sheet(id,title,desc,rows,back,kind='sheet'){
+ page(id,title,desc,kind);
+ const admin=kind==='admin';
+ if(admin){
+ box(14,14,201,612);label('管理后台',34,30,157,42,'heading');
+ Object.entries(nav).forEach(([key,v],i)=>btn(v,key,27,83+47*i,175,key===id?'on':'plain','点击 / 拖动排序','原版在电脑端可调整菜单顺序','nav'+key));
+ }
+ const x=admin?234:108,w=admin?748:784;
+ box(x,admin?14:34,w,admin?612:572);
+ label(title,x+35,admin?36:62,w-208,41,'heading');
+ if(back)btn('←  返回',back,x+w-140,admin?35:59,109,'soft','单击','返回来源页或关闭弹层','close');
+ label(desc,x+35,admin?87:116,w-70,54,'block');
+ const start=admin?158:187,step=Math.min(71,Math.floor((admin?440:393)/rows.length));
+ rows.forEach((row,i)=>{
+  const cols=row.split('|'),cw=(w-70+12)/cols.length;
+  cols.forEach((spec,j)=>{
+   let [t,go,k,how,tip]=spec.split('~');
+   item(t,go,k||'btn',Math.round(x+35+cw*j),start+i*step,Math.floor(cw-12),Math.min(step-9,53),how,tip)
+  })
+ })
+}
+src='chat.html · 首次改密层';
+sheet('pwd','首次修改密码','对话页上方的强制改密层。新密码至少 6 位，两次一致才能继续。',['新密码~~input','重复新密码~~input','确认修改~chat~primary','长度不足 / 两次不同~pwd~soft~校验失败~保留窗口，重新填写']);
+src='index.html · 34–170';
+sheet('err','登录未通过','班级、姓名、密码不符合要求时显示行内提示，不进入对话。',['修改后重试~login~primary']);
+section('教师 · 入口','index.html / chat.html');
+login(true);
+sheet('tpwd','教师首次改密','登录成功后先完成密码修改。',['输入至少 6 位新密码~~input','再次确认~~input','确认~tchat~primary|不一致，重新填写~tpwd']);
+sheet('terr','教师登录未通过','选择正确账号，核对密码后重试。',['返回登录~teacher']);
+section('游客 · 入口','index.html / admin.html');
+login(false,true);
+sheet('gerr','游客口令无效','核对口令和体验名。老师可在游客管理中更新开关和口令。',['返回游客登录~guest']);
+section('学生 · 创意对话','chat.html · 350–510 / 600 起');
+function chat(id,title,desc,state='cover',role='s'){
+ page(id,title,desc,'chat');
+ const isT=role==='t',home=isT?'thome':'home',begin=isT?'tchat':role==='g'?'gchat':'chat';
+ box(0,0,1000,65);label('掌控 AI 编程平台',24,13,260,39,'heading');
+ btn('消息',isT?'tmail':'messages',515,11,90,'plain');btn(isT?'我的工作台':'学生空间',home,615,11,122,'soft');
+ btn(isT?'示例老师':'示例同学',home,745,11,124,'plain','点击头像','头像同样打开工作台');btn('退出','quit',883,11,95);
+ box(10,78,180,550);btn('＋ 新对话',begin,22,96,156,'primary');label('对话记录',29,157,132,30);
+ btn('光控小夜灯','talk',21,196,158,'soft','单击 / 悬停','悬停显示改名和删除按钮','history');
+ btn('改名','rename',22,240,74,'hover','悬停后单击','触屏直接点按');btn('删除','delchat',103,240,74,'hover','悬停后单击');
+ btn('历史创意  ›','ideas',20,565,160,'plain','单击展开');
+ const mid=state==='wide'?785:442;
+ box(201,78,mid,550);
+ if(state==='cover'){
+ label('',201+mid/2-44,123,88,79,'logo');
+ label('把创意想清楚',205,215,mid-8,40,'title');label('和 AI 老师一起设计掌控板程序',209,265,mid-16,30,'sub');
+ item('我想做一个光控小夜灯','','input',221,316,mid-40,94,'输入 / Shift + 回车','最多 500 字，回车发送','prompt');
+ btn('发送','talk',201+mid-113,358,80,'primary','单击 / 回车','开始对话','send');
+ ['光控小夜灯','按键计数器','噪音提醒器','天气预报器'].forEach((t,i)=>btn(t,'',232+195*(i%2),441+54*Math.floor(i/2),181,'soft','单击','将示例带入输入区','chip'+i));
+ }else{
+ label('我想做一盏会自己亮起来的小夜灯。',241,166,mid-60,69,'bubble');
+ label('你打算用什么判断天黑了？\n如果光线又变亮，灯应该怎么办？',222,259,mid-48,99,'block');
+ btn('求助一下','hint',220,416,132,'soft');btn('申请加轮数','more',367,416,147,'soft','条件出现后单击','剩余轮数不足时可申请');
+ item('继续说你的想法','','input',221,475,mid-40,86,'输入 / Shift + 回车','回车发送','prompt');
+ btn('发送','talk',201+mid-113,512,80,'primary','单击 / 回车','获得下一轮追问','send');
+ label('本轮对话  2 / 8',225,570,226,28);
+ }
+ btn(state==='wide'?'展开面板':'收起面板',state==='wide'?'talk':'wide',201+mid-126,88,115,'plain');
+ if(state!=='wide'){
+ box(655,78,335,550);btn('保存为作品','save',673,94,299,'primary');
+ ['flow','code','run'].forEach((v,i)=>btn(['流程','代码','运行'][i],v,672+101*i,98,96,state===v?'on':'soft'));
+ // Tabs sit below the save control.
+ p.items.slice(-3).forEach(e=>e.y=150);
+ if(state==='flow'){
+ label('① 读取环境光线\n↓\n② 低于阈值？\n暗 → 开灯　亮 → 关灯\n↓\n③ 重复检测','681',210,282,229,'block');
+ btn('重新生成流程','flow',673,456,299);btn('生成代码','code',673,517,299,'primary');
+ }else if(state==='code'){
+ label('示例代码  /  mPython\n\nwhile True:\n    v = light.read()\n    if v < 200:\n        turn_on()\n    else:\n        turn_off()',671,204,304,213,'code');
+ btn('复制','',672,430,90,'soft','单击','模拟复制代码');btn('下载','',770,430,90,'soft','单击','模拟下载 .py');btn('调整','adjust',869,430,105,'soft');
+ btn('重新生成','code',672,493,142);btn('去运行仿真','run',824,493,150,'primary');
+ }else if(state==='run'){
+ label('',694,199,260,158,'board');
+ btn('开始仿真','sim',671,369,304,'primary');btn('连接掌控板','serial',671,422,146);btn('清空程序','clear',828,422,146);
+ btn('串口控制台','terminal',671,475,304,'soft');
+ }else{
+ label('流程  →  代码  →  运行',670,297,302,48,'sub');
+ btn('生成流程','flow',674,382,298,'primary','单击','先聊清需求，再确认生成');
+ }
+ }
+ if(state==='cover'){item('课堂引导任务','guide','branch',0,0,0,0,'任务生效时','显示任务卡或强制引导');item('强提醒','alert','branch',0,0,0,0,'收到消息时')}
+}
+chat('chat','创意对话','学生登录后的第一站。左边管理对话，中间说想法，右边生成流程、代码和运行。');
+chat('talk','多轮追问','学生逐步说明输入、判断、输出。回车发送，Shift + 回车换行。','talk');
+chat('wide','收起右侧面板','收起活动区，给对话留出更大空间。','wide');
+sheet('rename','对话改名','鼠标悬停记录，点改名。',['新标题~~input','确定~talk~primary|取消~talk'],'talk');
+sheet('delchat','删除对话','悬停后点击删除，再次确认。设计室中不会删除任何实际记录。',['取消~talk|确认删除~chat~danger'],'talk');
+sheet('ideas','历史创意','点击标题展开早期创意列表，再选一条查看。',['声控提醒器~talk|收起列表~chat'],'chat');
+sheet('hint','求助一下','在现有想法上获取提示，再回到对话继续说。',['想一想传感器会读到什么。~~block','继续回答~talk~primary'],'talk');
+sheet('more','申请增加轮数','达到对话限制时申请，老师在消息中处理。',['填写申请理由~~input','提交申请~talk~primary|取消~talk'],'talk');
+sheet('guide','课堂引导任务','教师指定的任务出现于对话入口，强制模式下需先处理任务。',['今天要完成 · 校园节能灯~~block','按任务开始~talk~primary|查看任务~task'],'chat');
+sheet('alert','强提醒','需要先阅读老师发来的重要消息。',['我知道了~chat~primary|前往任务~task']);
+sheet('quit','退出登录','确认退出后回登录页。',['继续使用~@back|确认退出~login~danger']);
+section('学生 · 编程与实物','chat.html / sim.js / serial.js');
+chat('flow','生成流程','从对话生成流程草案，可重新生成，再转到代码。','flow');
+chat('code','生成代码','查看、复制、下载或提出调整要求，再去运行。图中仅为示意。','code');
+chat('run','运行面板','有代码时进入仿真或实物连接。无代码时需要先生成。','run');
+sheet('adjust','调整程序','输入想修改的行为，确认后核对新代码。',['我想再加一个手动开关~~input','调整代码~code~primary|取消~code'],'code');
+page('sim','掌控板仿真','按住 A / B 或触摸字母，拖动模拟环境滑块。这里演示交互反馈，不执行程序。','sim');
+box(35,35,930,570);label('运行仿真',72,65,240,45,'heading');btn('关闭','run',825,62,104);
+label('',64,158,474,310,'board');
+btn('A','',98,267,51,'on','按下 / 松开','模拟 A 键');btn('B','',454,267,51,'on','按下 / 松开','模拟 B 键');
+'PYTHON'.split('').forEach((t,i)=>btn(t,'',139+i*55,389,45,'on','触摸 / 松开','模拟触摸 '+t));
+['光线','声音','倾斜'].forEach((t,i)=>{label(t,590,160+i*95,100,30);item(t,'','slider',590,194+i*95,315,46)});
+btn('开始 / 暂停','',140,510,180,'primary','单击','切换仿真状态','play');btn('停止','run',344,510,116);btn('重置','sim',490,510,116);
+sheet('serial','连接真实掌控板','原版通过浏览器串口选择设备。设计室只演练步骤，不申请设备权限。',['选择串口并连接~linked~primary|拒绝 / 不支持~serialerr','取消~run'],'run');
+sheet('serialerr','连接未成功','检查浏览器支持、USB 数据线、端口占用。',['重新选择~serial|改用仿真~sim'],'run');
+sheet('linked','已连接掌控板','确认板上旧程序可替换，再选择刷入。',['刷入运行~terminal~primary|清空程序~clear','查看输出~terminal|断开连接~run'],'run');
+sheet('clear','清空板上程序','危险操作须确认，原版会影响板上的程序。',['保留~linked|确认清空~linked~danger'],'run');
+sheet('terminal','串口控制台','检查刷入后的运行输出，有报错时可请求修复。',['连接成功 · 正在读取…~~code','清空输出~~btn~~已模拟清空|出现报错~fix','断开~run|返回已连接面板~linked'],'run');
+sheet('fix','报错修复','读取错误提示，发起修复后再次运行验证。',['查看报错详情~~code','帮我修好~code~primary|返回控制台~terminal'],'terminal');
+
+section('学生 · 保存与发布','chat.html · 511–546 / 1150–1247');
+sheet('save','保存为作品','从对话右上角进入。填写作品信息后，下一步才决定是否公开。',['光控小夜灯~~input|作品类别~~select','一句话介绍~~input','AI 生成封面~~btn~~等待生成，可跳过|选择图标封面~~select','允许改编~~select|不允许改编~~select','取消~talk|下一步~publish~primary'],'talk');
+sheet('publish','是否发布到编程社区','公开前要选择是否允许改编。只保存时仍留在对话，稍后可到空间查看。',['不发布，只保存~talk|发布到社区~talk~primary','未选择改编权限~save~soft~校验失败|已有发布版本~update~soft~有重复版本'],'save');
+sheet('update','更新已有发布版本','已发布的程序再次发布时，确认是否更新社区里的版本。',['取消更新~talk|确认更新~talk~primary'],'talk');
+section('学生 · 工作台','workbench.html · 226–290');
+function home(teacher){
+ page(teacher?'thome':'home',teacher?'教师工作台':'学生工作台',teacher?'教师与学生共用工作台，教师额外显示管理后台入口。':'对话页的学生空间和头像都到这里。卡片随教师配置显示，分组开放时出现横幅。','home');
+ box(0,0,1000,71);label('附小编程天地',32,12,270,44,'heading');
+ if(!teacher)btn('积分  120','credits',545,14,114,'soft');
+ btn(teacher?'示例老师':'示例同学','profile',680,14,159);btn('退出','login',862,14,102,'plain');
+ label(teacher?'我的工作台':'学生工作台',43,91,270,50,'title');
+ if(!teacher)btn('分组开放中　选择伙伴 →','join',669,94,288,'on','条件显示后单击');
+ const tiles=[['编程工作台',teacher?'tchat':'chat','继续和 AI 聊想法'],['个人空间','space','作品与历史版本'],['小组空间','group','查看共享的程序'],['编程社区','community','浏览同学的作品'],['信息列表','messages','通知与分组提醒'],['编辑外观','look','头像与工作台背景'],['有话对老师说','inbox','留言与借用掌控板'],['课堂任务','task','查看任务，提交作品'],...(teacher?[['管理后台','pupils','账号、班级与教学管理']]:[]),['下载桌面客户端','exe','Windows 轻应用']];
+ tiles.forEach(([t,to,tip],i)=>item(t,to,'tile',42+i%4*233,165+Math.floor(i/4)*145,217,129,'单击 / 悬停',tip))
+}
+home(false);
+sheet('space','个人空间','按版本查看程序，打开后可以检查流程、代码和运行结果。',['光控小夜灯 · v2~work~primary|改名~retitle|分享到小组~share','按键计数器 · v1~work|改名~retitle|分享到小组~share'],'home');
+sheet('retitle','修改程序名称','输入新标题并确认，回到版本列表。',['光控小夜灯~~input','保存改名~space~primary|取消~space'],'space');
+sheet('share','分享到小组','已加入小组时分享指定版本。未分组时需要先完成分组。',['已加入 · 分享成功~space~primary|尚未加入小组~join'],'space');
+sheet('group','小组空间','同一小组查看共享作品，成员管理由老师负责。',['光控小夜灯 · 小组程序~work~primary|查看代码~workcode','查看成员~members|还未分组~join'],'home');
+sheet('members','我的小组','查看组长和组员。需要更换组长或调整成员时联系老师。',['第一组 · 组长 1 人，组员 1 人~~block'],'group');
+sheet('join','选择同伴','老师开放分组后可选未组队的同学，不能超过班级人数上限。',['同学甲~~btn~单击选中 / 取消~选择未分组同学|同学乙 · 已分组~~soft~~已分组，不能重复选择','提交分组~members~primary|关闭或已锁定~home'],'home');
+sheet('work','作品查看器','空间里的程序可以查看多个面板，无需重新开始对话。',['流程~workflow|代码~workcode|运行~sim','读取光线 → 判断亮度 → 控制灯光~~block','连接掌控板~serial|下载程序~~btn~~模拟下载当前版本'],'@back');
+sheet('workflow','作品流程','按顺序核对每一步是否符合设计。',['反复读取光线 → 低于阈值开灯，否则关灯~~block','代码~workcode|仿真~sim'],'work');
+sheet('workcode','作品代码','查看这一版本的程序，选择仿真或实物。',['while True:  …~~code','查看流程~workflow|仿真~sim|连接实物~serial'],'work');
+sheet('messages','信息列表','红点表示未读。点击消息查看，任务消息可继续进入课堂任务。',['未读 · 新任务~notice~primary|分组通知~members','课堂提醒~alert|关闭~@back'],'@back');
+sheet('notice','任务消息','阅读通知后可直接查看任务内容。',['查看课堂任务~task~primary|返回消息列表~messages'],'messages');
+sheet('look','编辑外观','选择头像、背景、花纹或卡片外观。',['更换头像~~select|背景样式~~select','AI 花纹~pattern|卡片外观~~select','保存外观~home~primary|取消~home'],'home');
+sheet('pattern','AI 花纹','描述主题，预览生成的图案再应用。',['深蓝色的夜空~~input','生成预览~~btn~~预览已模拟|应用~look~primary'],'look');
+sheet('inbox','有话对老师说','给老师留言，或切换到借用掌控板。',['给老师留言~inbox~on|借用掌控板~borrow','写下想说的话~~input','发送留言~inbox~primary|查看记录~~btn~~展开历史消息'],'home');
+sheet('borrow','借用掌控板','说明用途，提交后从记录查看审批结果。',['写下借用理由~~input','发送申请~inbox~primary|查看申请记录~~btn~~等待老师回复'],'inbox');
+sheet('task','课堂任务','分清个人任务和小组任务，选择自己保存过的程序版本。',['节能小夜灯 · 任务要求~~block','选择作品版本~~select|还没有程序~chat','提交 / 重新提交~submitted~primary|已截止~score'],'home');
+sheet('submitted','提交结果','核对已交的版本。截止前可以重新选择程序提交。',['光控小夜灯 · v2~~block','重新提交~task|查看评价~score'],'task');
+sheet('score','任务评价','查看老师已发布的评价和成绩，未发布时显示等待评价。',['评价结果 · 待发布~~block'],'task');
+sheet('profile','个人中心','点击头像查看资料，修改头像、昵称或密码。',['选择头像~~select|昵称~~input','保存资料~profile~primary|积分记录~credits','现在的密码~~input|新密码（4 至 20 位）~~input','修改密码~profile|我的数据与成就墙~~block'],'home');
+sheet('credits','积分明细','从工作台余额或个人中心打开。按类别筛选收支。',['当前余额~~on|累计获得~~soft|累计支出~~soft','全部~~select|奖励~~btn~~筛选奖励|消耗~~btn~~筛选消耗','课堂互动奖励　+5~~block'],'@back');
+sheet('exe','下载桌面客户端','原入口指向 Windows 客户端，所给正式版源码中未附该安装文件。这里只标明去向。',['返回工作台~home~primary'],'home');
+section('学生 · 编程社区','workbench.html · 580–790 / 1268 起');
+sheet('community','编程社区','按类型与排序浏览，选一件作品看详情。',['全部~~select|自由创作~~btn~~按类别筛选|小组任务~~btn~~筛选小组|游客作品~~btn~~筛选游客','排序~~select|我的收藏~~btn~~仅看收藏','光控小夜灯~detail~primary|按键计数器~detail|噪音提醒器~detail'],'home');
+sheet('detail','社区作品详情','查看作品、互动或改编。只有作者允许时学生才看得到改编按钮。',['流程~workflow|代码~workcode|仿真~sim','点赞~~btn~~切换点赞|收藏~~btn~~切换收藏|评论~comment','改编这个作品~remix~primary|禁止改编~~soft~权限限制~隐藏改编入口'],'community');
+sheet('comment','评论作品','输入评论，提交后回到详情，受发言权限和敏感词限制。',['我喜欢这个设计~~input','发表评论~detail~primary|未通过检查~comment~soft~校验失败','有权限时删除评论~detail~danger'],'detail');
+sheet('remix','改编作品','将来源作品带入对话继续修改。再次保存时标记来源。',['继续创作~talk~primary|取消~detail'],'detail');
+section('教师 · 授课','chat.html / workbench.html');
+chat('tchat','教师创意对话','我的工作台通往后台入口，消息打开教师收件箱。编程功能与学生共用，教师部分操作无需确认。','cover','t');home(true);
+sheet('tmail','教师消息','从对话页处理学生来信，查看已发送和申请。',['收件箱~tmail~on|已发送~tsent','借用申请~tdecision|加轮申请~tdecision','学生留言~~block'],'tchat');
+sheet('tdecision','处理学生请求','核对申请后同意或拒绝，结果反馈给学生。',['同意~tmail~primary|拒绝~tmail'],'tmail');
+sheet('tsent','教师已发送','查看发出的通知与处理记录。',['任务通知 · 已发出~~block'],'tmail');
+section('游客 · 体验','index.html / chat.html');
+chat('gchat','游客创意对话','用游客身份体验对话。后续展示共用页面，实际权限取决于教师配置。','cover','g');
+section('后台 · 入口','admin.html · 入口与侧栏');
+sheet('admin','后台登录','直接打开 admin.html 需要验证。教师可从工作台的管理后台进入。',['管理密码（示例）~~input','登录~pupils~primary|首次设置~init','验证失败~admin~soft~校验失败'],'login');
+sheet('init','初始化后台','首次未配置管理密码时完成初始化。',['新密码~~input|确认密码~~input','设置并进入~pupils~primary'],'admin');
+function desk(id,desc,rows){sheet(id,nav[id],desc,rows,'thome','admin')}
+section('后台 · 消息','admin.html · 信息中心 / 2600 起');
+desk('mail','集中处理学生消息，按类型查看，或主动发给指定范围。',['收件箱~mail~on|发消息~send|已发送~sent','留言~letter|借用申请~approve|增加轮数~approve','敏感提醒~letter|借用名额~quota']);
+sheet('letter','学生消息详情','核对来源、内容和时间，再决定是否发消息。',['示例来信 · 我想改进小夜灯~~block','发消息~send|返回收件箱~mail'],'mail');
+sheet('approve','审批申请','核实申请类型。借用需要检查名额，加轮需要确定数量。',['名额或轮数~~input','同意~mail~primary|拒绝~mail'],'mail');
+sheet('quota','借用名额','设置可用名额，影响借用审批。',['可借数量~~input','保存~mail~primary'],'mail');
+sheet('send','发送消息','选班级、小组或个人，可附任务并设置提醒强度。',['选择班级~~select|选择小组~~select|选择个人~~select','普通提醒~~select|强提醒~~select','输入消息~~input','关联已有任务~~select|快速建任务~quick','发送~sent~primary|取消~mail'],'mail');
+sheet('quick','快速建任务','在发消息时补充任务，再回到消息编辑。',['任务名~~input|要求~~input','创建并关联~send~primary'],'send');
+sheet('sent','已发送消息','查看已发记录，选择需要删除的消息。',['示例任务通知~~block|删除~unsend~danger'],'mail');
+sheet('unsend','确认删除消息','核对要删除的记录。',['取消~sent|确认~sent~danger'],'sent');
+section('后台 · 账号与班级','admin.html · 201–410 / 学生与班级操作');
+desk('pupils','后台默认页。可以按班级筛选学生，批量导入或单独维护。',['班级筛选~~select|查找学生~~input|刷新~pupils','AI 导入名单~importer~primary|单独添加~addstu','示例同学 · 六年级 1 班~~block|编辑~editstu|积分~points','禁用 / 禁言~restrict|代入学生~actas|删除~rmstu~danger']);
+sheet('importer','导入学生名单','粘贴名单，识别班级和姓名后，一定要先核对预览。',['六年级 1 班　示例同学~~input','AI 识别~checklist~primary|取消~pupils'],'pupils');
+sheet('checklist','核对导入结果','检查重复、缺项与班级，确认后才写入。',['示例同学 · 六年级 1 班~~block','返回修改~importer|确认导入~pupils~primary'],'importer');
+sheet('addstu','单独添加学生','选择班级，填写姓名后保存。',['选择班级~~select|填写新班级~~input|示例姓名~~input','添加~pupils~primary'],'pupils');
+sheet('editstu','编辑学生','维护个人资料，处理昵称和密码。',['班级~~select|示例同学~~input','重置昵称~pupils|重置密码~reset','保存~pupils~primary'],'pupils');
+sheet('reset','重置学生密码','核对账号后重置。下次登录需要按提示操作。',['取消~editstu|确认重置~pupils~danger'],'editstu');
+sheet('restrict','账号与发言权限','禁用账号和限制发言是两种状态。',['禁用 / 启用~pupils|禁言 / 解除~pupils'],'pupils');
+sheet('actas','以学生身份查看','确认目标后切换到该学生视角，设计室仅用假资料。',['查看学生界面~chat~primary|取消~pupils'],'pupils');
+sheet('rmstu','删除学生','确认学生及关联影响后再操作。',['取消~pupils|确认删除~pupils~danger'],'pupils');
+desk('classes','维护班级。删除前需要确认对关联学生的影响。',['班级名称~~input|新建班级~classes~primary','六年级 1 班~~block|删除班级~rmclass~danger']);
+sheet('rmclass','删除班级','危险操作。确认班级和关联数据范围。',['取消~classes|确认删除~classes~danger'],'classes');
+desk('staff','单独维护教师入口的账号。',['老师姓名~~input|新增教师~staff~primary','示例老师~~block|重置密码~staffreset|删除~rmstaff~danger']);
+sheet('staffreset','重置教师密码','确认教师身份后重置。',['取消~staff|重置~staffresetok'],'staff');
+sheet('staffresetok','重置完成','教师重新登录后按提示修改密码。',['回到账号列表~staff'],'staff');
+sheet('rmstaff','删除教师','确认老师账号后操作。',['取消~staff|确认~staff~danger'],'staff');
+section('后台 · 小组','admin.html · 411–446 / 分组操作');
+desk('groups','先选班级，再开放分组、指定成员或管理小组积分。',['选择班级~~select|开放分组~groups|关闭分组~groups','人数上限~~input|设置~groups|锁定 / 解锁~groups','新建小组~newgroup~primary|分组完成~finish','未分组学生~assign|第一组~groupedit~btn~点击 / 拖动排序','全班小组积分~gpoints']);
+sheet('newgroup','新建小组','输入名称，选择组员。',['小组名~~input|选择成员~~select','保存~groups~primary'],'groups');
+sheet('assign','分配未分组学生','先选学生，再选择目标组。',['示例同学~~select|第一组~~select','加入小组~groups~primary'],'groups');
+sheet('groupedit','管理单个小组','打开组卡片，核对组长、成员和余额。',['小组名~~input|改名~groups','指定组长~groupedit|移出成员~assign','积分~gpoints|解散~dissolve~danger'],'groups');
+sheet('finish','完成分组','确认剩余未分组学生的处理，再结束自主分组。',['自动处理并完成~groups~primary|继续调整~groups'],'groups');
+sheet('dissolve','解散小组','核对组员名单与小组作品影响。',['保留~groups|解散~groups~danger'],'groupedit');
+sheet('gpoints','小组积分','分清新组默认值、单个小组和本班所有小组。',['设置默认~~input|保存默认~groups','目标小组~~select|增加 / 设为~~select|数量~~input','执行~groups~primary'],'groups');
+
+section('后台 · 任务与评价','admin.html · 447–511 / 1500 起');
+desk('tasks','个人任务每人交一份，小组任务共交一份。必做任务会限制编程入口。',['布置新任务~newtask~primary|评分设置~rubric','节能灯 · 进行中~~block|编辑~newtask|推送~send','查看提交~review|结束~endtask|删除~rmtask~danger']);
+sheet('newtask','布置或编辑任务','必做任务在截止时间前限制自由创作。先核对内容与时限。',['任务标题~~input|个人 / 小组~~select|选做 / 必做~~select','任务要求~~input|AI 整理~~btn~~先核对整理结果','截止时间~~input|对接放学系统~dismissal','发布任务~tasks~primary|返回列表~tasks'],'tasks');
+sheet('dismissal','放学系统配置','教师配置服务器、网络与班级，学生设计选班、显示、提示和防误触。请勿填写真实连接信息。',['系统地址（模拟）~~input|网络参数（模拟）~~input','读取班级~~btn~~仅演示|选班~~select','回到任务~newtask'],'newtask');
+sheet('rubric','评分设置','核对评价权重与等级，再保存。',['维度权重~~input|等级划分~~input','保存评分设置~tasks~primary'],'tasks');
+sheet('review','查看提交与评分','按学生或小组核对提交与完成情况，再评阅作品。',['示例小组 · 已提交~~block|查看作品~work|评分~grade','导出成绩~~btn~~模拟导出|发布成绩~release'],'tasks');
+sheet('grade','评价作品','根据评分设置逐项评价。小组任务全组同分。',['分数~~input|评语~~input','保存评价~review~primary'],'review');
+sheet('release','发布评价','核对完成后，学生才可查看结果。',['取消~review|确认发布~review~primary'],'review');
+sheet('endtask','结束任务','结束前核对未交学生与必做限制。',['取消~tasks|确认结束~tasks~danger'],'tasks');
+sheet('rmtask','删除任务','确认目标任务及相关记录。',['取消~tasks|确认删除~tasks~danger'],'tasks');
+section('后台 · 社区与对话','admin.html · 516–554 / 613–686');
+desk('wall','管理社区作品和评论，也能查看学生空间并精选作品。',['作品管理~moderate~primary|查看学生程序~inspect','自由创作分类~cats|敏感词~words']);
+sheet('moderate','作品与评论管理','检查作品、作者和互动内容。',['选择作品~~select|查看详情~detail','精选 / 取消精选~wall|删除作品~remove~danger','查看评论~comment|删除评论~remove~danger'],'wall');
+sheet('remove','确认移除内容','确认选中的是作品还是单条评论。',['取消~moderate|确认删除~moderate~danger'],'moderate');
+sheet('inspect','查看学生空间','先选班级与学生，再查看指定版本。',['班级~~select|学生~~select','看程序~work|设为精选~wall'],'wall');
+sheet('cats','社区分类','调整自由创作类别，影响学生发布时的选择。',['类别列表~~input','保存分类~wall~primary'],'wall');
+sheet('words','敏感词','维护评论等内容的过滤词。',['词表~~input','保存设置~wall~primary'],'wall');
+desk('convos','管理轮数、每天对话次数及申请。填 0 表示不限制。',['轮数上限~~input|每日次数~~input|保存设置~convos~primary','加轮申请~round|刷新申请~convos','查看统计~stats|查看对话~logs']);
+sheet('round','加轮申请','学生在对话里发起申请，老师同意后增加可用轮数。',['示例同学 · 希望继续调试~~block','同意~convos~primary|拒绝~convos'],'convos');
+sheet('stats','对话统计','查看班级和学生使用情况。',['班级~~select|刷新~stats','对话与用量概况~~block'],'convos');
+sheet('logs','查看对话记录','按条件筛选，再展开其中一次对话。',['选择班级~~select|选择学生~~select','光控小夜灯~logdetail'],'convos');
+sheet('logdetail','对话内容','上下滚动查看学生的描述和追问。',['学生 · 我想做一盏自动亮的灯~~bubble','老师 · 什么时候应该关灯？~~block'],'logs');
+desk('visitors','保存开关后，班级选择里出现游客入口。游客可以提交任务、发作品。',['开启 / 关闭~~btn~~修改后需保存|生成口令~~btn~~使用模拟口令','保存设置~visitors~primary|查看访客~guestlist']);
+sheet('guestlist','游客记录','核对状态，再按需要处理体验账号。',['示例访客~~block|续期~visitors|重置~visitors'],'visitors');
+section('后台 · 系统与积分','admin.html · 558–610 / 690–825');
+desk('site','维护平台外观、公告、功能开关与数据备份。',['站点标题~~input|副标题~~input|校徽裁剪~crop','公告~~input|工作台模块开关~modules','保存设置~site~primary|更改管理密码~adminpw','下载与恢复~backup|上传到云端~cloud']);
+sheet('crop','校徽与裁剪','原版可拖动、缩放，触屏可调整裁剪区域。',['选择图片~~btn~~模拟选择图片','拖动调整位置~~btn~按住拖动 / 触摸移动~裁剪预演','缩放~~slider','使用裁剪结果~site|恢复默认~site'],'site');
+sheet('modules','工作台功能开关','控制相关入口的可见性，保存后学生端更新。',['编程社区~~btn|课堂任务~~btn','保存~site~primary'],'site');
+sheet('adminpw','修改管理密码','仅说明改密顺序，不接收真实密码。',['原密码~~input|新密码~~input','确认修改~site~primary'],'site');
+sheet('backup','备份和恢复','先下载备份。恢复会影响线上数据，应核对来源。设计室不读实际备份。',['下载快照~~btn~~模拟下载|选择备份~restoredb'],'site');
+sheet('restoredb','恢复确认','仅演练覆盖前的确认步骤。',['取消~backup|确认恢复~site~danger'],'backup');
+sheet('cloud','全量上传确认','原版向配置的云端同步。此处不发送学校数据。',['取消~site|确认上传~site'],'site');
+desk('models','设置模型与功能消耗，管理个人和小组积分。',['文字模型~modelcfg|图片模型~modelcfg|功能消耗~cost','奖励规则~rewards|批量奖励~reward|发放卡片~cards','个人积分~points|小组积分~gpoints']);
+sheet('modelcfg','模型配置','核对服务商、接口和模型名称。请勿填写真实密钥。',['服务商~~select|模型名称~~input','服务地址（示意）~~input|凭证（示意）~~input','测试连接~~btn~~仅模拟测试|保存配置~models~primary|清空凭证~removeKey~danger'],'models');
+sheet('removeKey','清空凭证','清空后相关能力可能无法使用。',['取消~modelcfg|确认~models~danger'],'modelcfg');
+sheet('cost','功能消耗','设置不同 AI 操作的积分消耗。',['对话~~input|流程~~input|代码~~input','保存~models~primary'],'models');
+sheet('rewards','奖励规则','设置各类奖励数量。',['奖励条件~~select|积分数~~input','保存规则~models~primary'],'models');
+sheet('reward','发放奖励','选择班级或个人，设置数量和原因。',['范围~~select|数量~~input|原因~~input','发送~models~primary'],'models');
+sheet('cards','发放卡片','选择范围、卡片类型和数量。',['对象~~select|卡片~~select|数量~~input','确认发放~models~primary'],'models');
+sheet('points','个人积分','区分新账号默认值和对现有学生的批量操作。',['默认值~~input|保存默认~models','选择范围~~select|增加 / 设为~~select|积分数量~~input','执行~@back~primary'],'@back');
+section('其他 · 独立入口','preview.html · 旧版独立工具');
+sheet('legacy','旧版程序预览','独立页面，不强行插入当前学生主路径。',['开始生成~legacy|编辑流程~oldflow|仿真~sim','复制代码~~btn|手动改代码~oldcode|报错急救~olderr','连接设备~oldboard|提交报错~olderr'],'login');
+sheet('oldflow','旧版流程编辑','编辑或删除步骤，确认后重新生成。',['读取传感器~~input|删除本步~~btn|添加流程~~btn','确认重新生成~legacy~primary|取消~legacy'],'legacy');
+sheet('oldcode','手动修改代码','按行号调整，再次测试。',['程序示意~~input','保存~legacy|返回~legacy'],'legacy');
+sheet('oldboard','旧版设备操作','连接后运行、停止或重启，支持下载和复制报错。',['连接 / 断开~oldboard|刷入~oldboard','运行~oldboard|停止~oldboard|重启~oldboard|清空~clear','下载 .py~~btn|复制报错~olderr'],'legacy');
+sheet('olderr','提交报错','粘贴错误信息，确认提交。',['粘贴示例报错~~input','提交报错~legacy~primary|取消~legacy'],'legacy');
+section('其他 · 独立入口','versions.html');
+sheet('versions','更新记录','以版本和分类组合筛选项目更新。这里与设计室的 D 版本分开。',['全部版本~~select|全部分类~~select','展开记录~~btn~单击 / 滚动~查看版本说明'],'login');
+for(let a of Object.values(pages))for(let e of a.items){e.x=+e.x;if(e.go&&e.go!=='@back'&&!pages[e.go])throw Error(a.id+' → '+e.go)}
+return pages
+}
+if(typeof module!=="undefined"&&module.exports)module.exports=atlas;
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], str=JSON.stringify, clone=structuredClone;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const symbols={preview:'M3 5h18v14H3z M10 9l5 3-5 3z',edit:'M4 20l4-1L21 6l-4-4L4 15z M14 5l4 4',flow:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4M6 16v-4h12v4',notes:'M4 4h16v13H9l-5 4z M8 9h8m-8 4h5',compare:'M3 4h7v16H3z M14 4h7v16h-7z',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M12 20V4M6 10l6-6 6 6',down:'M5 9l7 7 7-7',find:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0M15 15l6 6',close:'M6 6l12 12M6 18L18 6',add:'M12 4v16M4 12h16',minus:'M5 12h14',save:'M5 8V4h14v16H5z M8 4v6h8V4 M9 16h6',menu:'M4 6h16M4 12h16M4 18h16',page:'M5 3h10l4 4v14H5z M14 3v6h5M9 13h6m-6 4h4',sync:'M4 12l5 5L20 6',export:'M4 14v6h16v-6 M12 16V3m-5 5 5-5 5 5',pop:'M13 4h7v7m0-7L10 14M9 5H4v15h15v-5',undo:'M8 5L3 10l5 5M4 10h10a6 6 0 0 1 6 6v3',redo:'M16 5l5 5-5 5M20 10H10a6 6 0 0 0-6 6v3',history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',star:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',folder:'M3 5h7l2 3h9v12H3z',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',cloud:'M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.6 4.6 0 0 1 0 9H6z'};
+function icon(n,z=17){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[n]+'"/></svg>'}
+const brand='<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#4355d9"/><path d="M7 12l11-6 11 6-11 6z" fill="#fff"/><path d="M7 18l11 6 11-6M7 24l11 6 11-6" stroke="#fff" stroke-width="2.3" fill="none" opacity=".78"/></svg>';
+const board='<svg viewBox="0 0 400 255"><rect x="8" y="12" width="384" height="230" rx="29" fill="#213247"/><path d="M28 32h80v27h70M315 22v26h50v134h-30M12 178h90v-26h60" fill="none" stroke="#59a9bb" stroke-width="3"/><rect x="174" width="52" height="25" rx="5" fill="#a4bfd5"/><rect x="111" y="44" width="178" height="108" rx="10" fill="#0a1423" stroke="#90a7bc" stroke-width="3"/><path d="M133 79h23l12 36 18-52 21 61 17-45h28" fill="none" stroke="#67e8cf" stroke-width="5"/><circle cx="46" cy="111" r="20" fill="#617b93"/><circle cx="354" cy="111" r="20" fill="#617b93"/>'+[0,1,2,3,4,5].map(i=>'<rect x="'+(69+46*i)+'" y="192" width="32" height="49" rx="13" fill="#f7ce76"/>').join('')+'</svg>';
+const crest='<svg viewBox="0 0 100 92"><path d="M50 3L89 18v28Q89 70 50 89Q11 70 11 46V18Z" fill="#2863d9"/><path d="M50 10L82 22v24Q82 65 50 81Q18 65 18 46V22Z" stroke="#abcfff" stroke-width="2" fill="none"/><path d="M26 34l24-12 24 12-24 12zM30 43v13l20 11 20-11V43L50 53Z" fill="white"/><circle cx="50" cy="36" r="4" fill="#7ed1f0"/></svg>';
+const ROOT=atlas(), SEED=JSON.parse($('#seed').textContent), source='<!doctype html>'+document.documentElement.outerHTML, online=!SEED&&/^https?:/.test(location.protocol);
+const schema='mpython-studio/1', stamp=()=>new Date().toISOString(), uid=()=>Math.random().toString(36).slice(2,11), fmt=t=>new Date(t).toLocaleString('zh-CN',{hour12:false});
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+let book=SEED?.book||{schema,ask:false,events:[]},rev=0,status='正在读取',error=false,writing=false,dirty=false,conflict=false,storageID='mp-review-v1-'+(SEED?.token||'local'),temporary=false;
+let teacherContext=!!SEED?.teacherContext;
+let page=SEED?.page||'login',mode='preview',role='学生',selected='',zoom=1,fzoom=1,full=false,query='',leftOpen=false,rightOpen=false,stack=[],folded={},cmpA=0,cmpB=-1,highlight=true,cmpZoom=1;
+const current=()=>book.events.length,ver=n=>n?book.events[n-1].version:'D0.0',groups=['学生','教师','后台','游客','其他','自建'];
+function snap(n=current()){let s={};for(let ev of book.events.slice(0,n))for(let c of ev.changes){if(c.after==null)delete s[c.key];else s[c.key]=c.after}return s}
+function build(s){let r={...ROOT};for(const [key,v] of Object.entries(s)){let [id,name]=key.split('/');if(name==='$')r[id]={...r[id],id,ref:'自建设计',kind:'sheet',group:'自建 · 我的页面',desc:'自建页面，可添加按钮、文字和输入框。',items:[],...r[id],...v}}
+ for(const [id,pg] of Object.entries(r)){
+ let it=Object.fromEntries(pg.items.map(e=>[e.id,e]));for(let [key,v] of Object.entries(s))if(key.startsWith(id+'/e:')){let k=key.split(':')[1];it[k]={...it[k],...v,id:k}}
+ if(teacherContext&&pg.group.startsWith('学生')&&pg.kind!=='login'&&id!=='home'){
+ for(let k in it){
+  const v=it[k],patch=s[id+'/e:'+k]||{},change={};
+  if(!('go' in patch)){
+   if(v.go==='home')change.go='thome';
+   if(v.go==='chat')change.go='tchat';
+   if(pg.kind==='chat'&&v.go==='messages')change.go='tmail';
+  }
+  if(!('t' in patch)&&pg.kind==='chat'){
+   if(v.t==='学生空间')change.t='我的工作台';
+   if(v.t==='示例同学')change.t='示例老师'
+  }
+  it[k]={...v,...change}
+ }
+}
+ r[id]={...pg,items:Object.values(it)}}return r}
+let S={},P={},pg,el;
+function model(){
+ if(ROOT[page]?.group.startsWith('教师')||ROOT[page]?.group.startsWith('后台'))teacherContext=true;
+ if(['home','chat','login','guest','gchat','pwd'].includes(page))teacherContext=false;
+ S=snap();P=build(S);if(!P[page])page='login';pg=P[page];el=pg.items.find(i=>i.id===selected)}
+const get=(k,obj=S)=>Object.entries(obj).filter(([key])=>key.startsWith(k)).map(([key,v])=>({...v,key}));
+const notes=(p=page,s=S)=>get(p+'/n:',s),keyof=(id,p=page)=>p+'/e:'+id;
+function name(id,obj=P){return id==='@back'?'返回上一页':obj[id]?.title||'留在本页'}
+function title(e){return e?.t||({logo:'图标',board:'掌控板',panel:'背景卡片'}[e?.k]||'页面')}
+function isStatic(e){return !e.go&&['text','sub','title','block','heading','panel','code','bubble','board','logo'].includes(e.k)}
+const verbs={preview:'预览',edit:'编辑',flow:'流程图',notes:'批注',compare:'对比'};
+function B(act,txt='',ic='',cls='',attrs=''){return '<button type="button" data-a="'+esc(act)+'" class="'+cls+'" '+attrs+' title="'+esc(txt||({undo:'撤销',redo:'重做',minus:'缩小',add:'放大',up:'提交版本',left:'后退',close:'关闭',pop:'独立窗口',fit:'适应画布',page:'页面',menu:'页面目录'}[ic]||act))+'">'+(ic?icon(ic):'')+esc(txt)+'</button>'}
+function field(t,html){return '<label class="field">'+esc(t)+html+'</label>'}
+function input(id,v='',type='text',max=150){return '<input id="'+id+'" type="'+type+'" maxlength="'+max+'" value="'+esc(v)+'">'}
+const opts=(list,v)=>list.map(([k,t])=>'<option value="'+esc(k)+'" '+(String(k)===String(v)?'selected':'')+'>'+esc(t)+'</option>').join('');
+function dest(id,v){let gr=[...new Set(Object.values(P).map(p=>p.group))];return '<select id="'+id+'">'+opts([['','留在本页'],['@back','返回上一页']],v)+gr.map(g=>'<optgroup label="'+esc(g)+'">'+opts(Object.values(P).filter(p=>p.group===g).map(p=>[p.id,p.title]),v)+'</optgroup>').join('')+'</select>'}
+const seg=s=>'<section class="section">'+s+'</section>', row=s=>'<div class="row wrap">'+s+'</div>';
+let timer;function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3300)}
+const modal=$('#modal');let submitFn,skipFn,cancelFn;
+function dialog(t,body,done,label='确定',skip,cancel){
+ if(modal.open)modal.close();submitFn=done;skipFn=skip;cancelFn=cancel;
+ modal.innerHTML='<div class="between"><h2>'+esc(t)+'</h2>'+B('cancel','','close')+'</div>'+body+'<div id="feedback" class="error"></div>'+(done?'<div class="btns">'+B('cancel','取消','', 'outline')+(skip?B('skip','跳过理由','','outline'):'')+B('ok',label,'','primary')+'</div>':'');
+ modal.showModal();modal.querySelector('textarea,input:not([type=checkbox])')?.focus()
+}
+function dismiss(cancel=false){modal.close();if(cancel)cancelFn?.();cancelFn=undefined}
+modal.oncancel=e=>{e.preventDefault();dismiss(true)};
+function historyStack(){
+ let past=[],future=[];
+ book.events.forEach((e,i)=>{if(e.type==='undo'){future.push(past.pop())}else if(e.type==='redo'){past.push(future.pop())}else if(e.changes.length){past.push(i);future=[]}});
+ return [past.filter(x=>x!=null).at(-1),future.filter(x=>x!=null).at(-1)]
+}
+const cats=['操作方便','学生理解','布局与视觉','思考与教学','流程顺序','其他'];
+function commit(summary,patch={},config={}){
+ const changes=Object.entries(patch).map(([key,after])=>({key,before:S[key]??null,after})).filter(c=>str(c.before)!==str(c.after));
+ let type=config.type||'edit';if(!changes.length&&type!=='submit'){toast('没有新的改动');render();return}
+ const finish=(why='',cat='')=>{
+ const [major,minor]=ver(current()).slice(1).split('.').map(Number);
+ let ev={version:type==='submit'?'D'+(major+1)+'.0':'D'+major+'.'+(minor+1),at:stamp(),page:config.page||page,pageTitle:P[config.page||page]?.title||summary,summary,type,changes,why,cat};
+ book.events.push(ev);config.done?.();cmpB=-1;model();render();save();if(type==='submit')toast('已生成 '+ev.version+'，请核对保存状态');else if(why)toast('修改意图已记入「设计习惯」')
+ };
+ if(book.ask&&type!=='submit'){
+ dialog('这次为什么这样改？','<p class="explain">'+esc(pg.title+' · '+summary)+'</p>'+field('修改意图','<textarea id="why" rows="4" maxlength="2000" placeholder="例如，两个同学共用一块板，按钮要更容易看清。"></textarea>')+field('设计习惯分类','<select id="cat">'+opts(cats.map(t=>[t,t]),'')+'</select>'),()=>{let why=$('#why').value.trim(),cat=$('#cat').value;if(!why){$('#feedback').textContent='请填写原因，或选择跳过理由';return}dismiss();finish(why,cat)},'记录并保存',()=>{dismiss();finish()},render)
+ }else finish()
+}
+function patchEl(e,data,summary){const k=keyof(e.id);if(Object.entries(data).every(([k,v])=>e[k]===v)){render();toast('没有新的改动');return}commit(summary,{[k]:{...S[k],...data}})}
+function changeHistory(i,undo){if(i==null)return;let e=book.events[i];commit((undo?'撤销 · ':'重做 · ')+e.summary,Object.fromEntries(e.changes.map(c=>[c.key,c[undo?'before':'after']])),{type:undo?'undo':'redo',page:e.page,done(){if(P[e.page]){page=e.page;role=P[page].group.split(' · ')[0]}selected=''}})}
+function validate(b){
+ if(b?.schema!==schema||!Array.isArray(b.events)||typeof b.ask!=='boolean')throw Error('文件版本不兼容');
+ const safe=/^[a-zA-Z0-9_-]+$/,bad=['__proto__','prototype','constructor','toString'];let known=new Set(Object.keys(ROOT)),values={};
+ for(let ev of b.events){
+ if(!Array.isArray(ev.changes)||!/^D\d+\.\d+$/.test(ev.version)||typeof ev.summary!=='string'||typeof ev.page!=='string'||!safe.test(ev.page)||bad.includes(ev.page))throw Error('版本记录无效');
+ for(let c of ev.changes){
+ if(!/^[a-zA-Z0-9_-]+\/(\$|[en]:[a-zA-Z0-9_-]+)$/.test(c.key)||bad.some(k=>c.key.includes(k))||str(values[c.key]??null)!==str(c.before))throw Error('修改记录不连续');
+ const a=c.after;if(a==null){delete values[c.key];continue}
+ if(typeof a!=='object'||Array.isArray(a))throw Error('记录格式错误');
+ for(let [k,v] of Object.entries(a)){
+ if(/^[xy]_[a-zA-Z0-9_-]+$/.test(k)&&Number.isFinite(v)&&Math.abs(v)<20000)continue;
+ if(!['title','desc','x','y','w','h','t','go','k','how','tip','hidden','done','anchor','text','id','at','category','fx','fy','cx','cy'].includes(k))throw Error('无法识别的属性');
+ if(['x','y','w','h','fx','fy','cx','cy'].includes(k)){if(!Number.isFinite(v)||Math.abs(v)>50000)throw Error('位置无效')}
+ else if(['hidden','done'].includes(k)){if(typeof v!=='boolean')throw Error('状态无效')}
+ else if(typeof v!=='string'||(['k','go','anchor','id'].includes(k)&&v&&v!=='@back'&&!safe.test(v)))throw Error('字段无效')
+ }
+ const id=c.key.split('/')[0];if(c.key.endsWith('/$')&&a.title)known.add(id);
+ if(!known.has(id))throw Error('缺少页面');values[c.key]=a
+ }}
+ return b
+}
+function packageFile(){return {format:schema,teacherContext,base:'正式版 v4.7 · 交互草图 D0.0',exportedAt:stamp(),version:ver(current()),currentPage:page,book,designHabits:book.events.filter(e=>e.why).map(({version,pageTitle,summary,why,cat})=>({version,pageTitle,summary,why,cat})),annotations:allNotes(),pages:P,original:ROOT}}
+function offlineHTML(){return source.replace(/<script id="seed" type="application\/json">[\s\S]*?<\/script>/,()=>'<script id="seed" type="application/json">'+str({book,page,teacherContext,token:uid()}).replace(/</g,'\\u003c')+'<\/script>')}
+function download(text,ext){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:ext==='html'?'text/html;charset=utf-8':'application/json'}));a.download='mpython-design-'+ver(current())+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function stateStatus(t,e=false){status=t;error=e;const b=$('.status');if(b){b.classList.toggle('err',e);b.innerHTML=icon(e?'history':online?'cloud':'save')+esc(t)}}
+function localSet(){try{localStorage.setItem(storageID,str(book));return true}catch{return false}}
+async function save(){
+ if(!online){let ok=localSet();stateStatus(ok?'本机已存':'请导出备份',!ok);return}
+ dirty=true;if(writing||conflict)return;writing=true;stateStatus('正在保存');
+ try{while(dirty){dirty=false;const r=await fetch('/design/api',{method:'POST',headers:{'Content-Type':'application/json','X-Design':'1'},body:str({rev,book})});if(r.status===409){conflict=true;throw Error('版本冲突')}if(!r.ok)throw Error('服务未响应');rev=(await r.json()).rev}
+ stateStatus('云端已存');temporary=false;
+ }catch{temporary=true;dirty=true;try{localStorage.setItem('mp-recovery',str({rev,book}))}catch{}stateStatus(conflict?'版本冲突':'尚未同步',true);toast('未覆盖云端。请先导出修改文件，再重试或重新加载。')}
+ finally{writing=false}
+}
+window.addEventListener('beforeunload',e=>{if(online&&(writing||dirty)){e.preventDefault();e.returnValue=true}});
+async function boot(){
+ try{
+ if(online){let r=await fetch('/design/api',{headers:{'X-Design':'1'},cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(d.book)book=validate(d.book);rev=d.rev;stateStatus('云端已存')}
+ else{let saved;try{saved=localStorage.getItem(storageID)}catch{}if(saved)book=validate(JSON.parse(saved));stateStatus('本机保存')}
+ }catch{conflict=online;stateStatus(online?'云端未读取':'读取异常',true);toast('读取失败，当前可以试用并导出。重新加载后再同步。')}
+ model();role=pg.group.split(' · ')[0];render()
+}
+
+function render(){
+ model();const [undo,redo]=historyStack();$('#desk').className=mode==='compare'?'compare':'';
+ $('#top').innerHTML='<div class="brand row">'+brand+'<span>掌控板<span>/</span>设计室</span></div><nav class="tabs">'+Object.entries(verbs).map(([k,t])=>B('mode:'+k,t,k,mode===k?'active':'')).join('')+'</nav><div class="tools"><button class="status" data-a="sync"></button>'+B('share','导入导出','export','outline').replace('导入导出</button>','<span class="words">导入导出</span></button>')+B('submit','提交版本','','primary')+'</div>';stateStatus(status,error);
+ const l=$('#left'),ls=l.scrollTop;
+ l.innerHTML='<div class="sticky"><div class="between"><h3>页面目录</h3><span class="tag">'+Object.keys(P).length+' 个状态</span>'+B('close','','close','mobile')+'</div><div class="search">'+icon('find')+'<input id="search" placeholder="搜索全部页面和操作" value="'+esc(query)+'"></div><div class="roles">'+groups.slice(0,4).map(t=>B('role:'+t,t,'',role===t&&!query?'active':'')).join('')+'</div></div><div id="tree"></div>';
+ tree();l.scrollTop=ls;
+ $('#strip').innerHTML=B('openL','','menu','mobile')+B('back','','left','outline',stack.length?'':'disabled')+'<span class="mut narrowHide">'+esc(pg.group)+'</span><span class="narrowHide mut">/</span><b class="cut grow">'+esc(pg.title)+'</b>'+B('history',ver(current()),'history','tiny tint')+'<span class="divider narrowHide"></span>'+B('undo','','undo','',undo==null?'disabled':'')+B('redo','','redo','',redo==null?'disabled':'')+B('openR',({edit:'属性',notes:'批注',flow:'连线',compare:'差异'})[mode]||'说明','','mobile tint');
+ stage();inspector();drawers()
+}
+function tree(){
+ let list=Object.values(P),q=query.trim().toLowerCase(),all=list.filter(p=>q?[p.title,p.group,p.desc,...p.items.map(e=>e.t)].join(' ').toLowerCase().includes(q):p.group.startsWith(role)),html='';
+ for(let g of [...new Set(all.map(p=>p.group))]){
+ let arr=all.filter(p=>p.group===g),fold=!q&&folded[g];html+=B('fold:'+g,g,fold?'right':'down','group').replace('</button>','<small>'+arr.length+'</small></button>');
+ if(!fold)html+=arr.map(p=>'<button class="entry '+(p.id===page?'active':'')+'" data-a="page:'+p.id+'">'+icon(p.kind==='home'?'folder':'page',15)+'<span class="grow cut">'+esc(p.title)+'</span>'+(notes(p.id).some(n=>!n.done)?'<span style="color:#da8d14">●</span>':Object.keys(S).some(k=>k.startsWith(p.id+'/'))?'<span class="link">·</span>':'')+'</button>').join('')
+ }
+ $('#tree').innerHTML=(html||'<p class="mut">没有匹配的页面</p>')+'<div class="more">'+row(groups.slice(4).map(t=>B('role:'+t,t,'',role===t?'active tiny':'tiny outline')).join(''))+B('newpage','新建页面','add','entry')+B('tips','优化建议','star','entry')+B('help','使用说明','page','entry')+'</div>'
+}
+function art(p,scale,interactive=false,mark=[],an=[]){
+ if(!p)return '<div class="cmpmsg">这个版本还没有此页</div>';
+ const live=interactive&&mode==='preview',edit=interactive&&mode==='edit';
+ let html='<div class="frame" style="width:'+(1000*scale)+'px;height:'+(640*scale)+'px"><div class="paper '+p.kind+' '+(interactive?mode:'')+'" style="transform:scale('+scale+')">';
+ for(let e of p.items){
+ if(e.hidden||e.k==='branch')continue;const hot=live&&!isStatic(e),chosen=interactive&&selected===e.id&&['edit','notes'].includes(mode);
+ let t=esc(e.t),attr=hot?' data-live="1" tabindex="0" role="button"':'';
+ if(e.k==='input'&&live&&!e.go){t='<input aria-label="'+esc(e.t)+'" autocomplete="off" placeholder="'+esc(e.t)+'" style="height:100%;border:0;padding:0;background:transparent">';attr=''}
+ if(e.k==='select'&&live&&!e.go&&e.id==='class'&&p.id!=='teacher'){t='<select aria-label="班级" id="classsel" style="border:none;background:transparent;padding:0">'+opts([['login','六年级 1 班'],['guest','游客（体验）']],p.id==='guest'?'guest':'login')+'</select>';attr=''}
+ else if(e.k==='select')t+=icon('down',18);
+ if(e.k==='slider')t='<input type="range" aria-label="'+esc(e.t)+'" '+(live?'':'disabled')+'><output>50</output>';
+ if(e.k==='logo')t=crest;if(e.k==='board')t=board;
+ if(e.k==='tile')t='<span style="--tc:'+['#365fd5','#d57725','#099783','#8a58c2'][p.items.indexOf(e)%4]+'">'+icon(({chat:'preview',tchat:'preview',space:'folder',group:'user',community:'star',messages:'notes',look:'edit',inbox:'export',task:'page',pupils:'menu',exe:'save'})[e.go]||'page',22)+'</span>'+t+'<small>'+esc(e.tip)+'</small>';
+ html+='<div data-e="'+esc(e.id)+'" class="el '+esc(e.k)+(chosen?' chosen':'')+(mark.includes(e.id)?' changed':'')+'" style="left:'+Number(e.x)+'px;top:'+Number(e.y)+'px;width:'+Number(e.w)+'px;height:'+Number(e.h)+'px" '+attr+' title="'+esc(e.tip||e.how)+'">'+t+(chosen&&edit?'<span class="handle"></span>':'')+'</div>'
+ }
+ an.forEach((n,i)=>{let e=p.items.find(e=>e.id===n.anchor);if(n.done||e?.hidden)return;html+=B('pin:'+n.key,String(i+1),'','pin','style="left:'+clamp((e?e.x+e.w-16:20+i*36),2,965)+'px;top:'+clamp((e?e.y-12:12),2,600)+'px"')});
+ return html+'</div></div>'
+}
+function scaleBase(){let a=$('#stage');return Math.max(.15,Math.min(1.32,(a.clientWidth-(innerWidth<=760?20:64))/1000,(a.clientHeight-136)/640))}
+function dock(extra='',v=zoom){return '<div class="dock">'+extra+B('minus','','minus')+B('fit',Math.round(v*100)+'%','','tiny')+B('plus','','add')+'</div>'}
+let realScale=1;
+function stage(){
+ const a=$('#stage'),old=a.querySelector('.scroll'),sx=old?.scrollLeft||0,sy=old?.scrollTop||0;let keep=old?.dataset.p===page+mode;
+ if(mode==='compare'){compare();return}
+ if(mode==='flow'){graph();return}
+ realScale=scaleBase()*zoom;
+ let extra=mode==='edit'?B('add','添加元素','add','tint'):mode==='notes'?B('note','写批注','notes','tint'):B('mode:edit','编辑此页','edit');
+ a.innerHTML='<div class="scroll" data-p="'+page+mode+'"><div class="mat"><div class="between artlabel" style="width:'+1000*realScale+'px"><span><i></i>'+esc(pg.title)+'</span><span>'+((Object.keys(S).some(k=>k.startsWith(page+'/')))?'已调整':'原版草图')+' · 1000 × 640</span></div>'+art(pg,realScale,true,[],mode==='preview'?[]:notes())+'</div></div>'+dock(extra+'<span class="divider"></span>',realScale);
+ if(innerWidth<=760&&innerHeight>520){
+ let list=pg.items.filter(e=>!e.hidden&&!isStatic(e)&&e.go&&e.go!==page&&e.id!=='back');
+ if(pg.kind==='login')list.sort((a,b)=>Number(b.id==='enter')-Number(a.id==='enter'));
+ let mobile=mode==='preview'?'<div class="between"><b>点按试走</b>'+B('openR','全部操作','right','tiny')+'</div><div class="phonegrid">'+list.map(e=>B('op:'+e.id,title(e),e.k==='branch'?'flow':'right','outline '+(e.id==='enter'?'tint':''))).join('')+'</div>':mode==='notes'?askBtn()+'<p>点元素写批注，或点下方按钮批注整页。</p>'+B('openR','查看批注和设计习惯','right','outline full'):'<p>按住元素拖动，点一下改文字和去向。</p>'+B('openR','选择元素或精确调整','edit','outline full');
+ a.querySelector('.mat').insertAdjacentHTML('beforeend','<div class="phoneops">'+mobile+'</div>')
+ }
+ if(keep)a.firstChild.scrollTo(sx,sy);
+}
+function connections(p){return p.items.filter(e=>!e.hidden&&e.go)}
+function graph(){
+ const a=$('#stage'),nodes=[],links=[],loc={},prefix=full?'f':'c';
+ const pos=(p,x,y,raw=false)=>{let xx=raw?S[page+'/$']?.['x_'+p.id]??x:p[prefix+'x']??x,yy=raw?S[page+'/$']?.['y_'+p.id]??y:p[prefix+'y']??y;let z={id:p.id,x:xx,y:yy,p};nodes.push(z);loc[p.id]=z;return z};
+ if(full){
+ let arr=Object.values(P),count=0;
+ for(let g of groups){
+ let chosen=arr.filter(p=>p.group.startsWith(g));chosen.forEach((p,i)=>pos(p,28+(i%7)*253,30+(count+Math.floor(i/7))*131));count+=Math.ceil(chosen.length/7)+.6}
+ for(let n of nodes)for(let e of connections(n.p))if(loc[e.go]&&n.id!==e.go)links.push({from:n,to:loc[e.go],e})
+ }else{
+ const out=connections(pg).filter(e=>P[e.go]&&e.go!==page),ids=[...new Set(out.map(e=>e.go))];
+ const inc=Object.values(P).filter(p=>p.id!==page&&connections(p).some(e=>e.go===page)&&!ids.includes(p.id));
+ const h=Math.max(3,Math.min(5,Math.max(ids.length,inc.length)));
+ const root=pos(pg,330,42+(h-1)*57);
+ ids.forEach((id,i)=>{let n=pos(P[id],650,42+i*115,true);let es=out.filter(e=>e.go===id);links.push({from:root,to:n,e:es.find(e=>e.id===selected)||es[0],multi:es.length})});
+ inc.forEach((p,i)=>{const n=pos(p,18,42+i*115,true);links.push({from:n,to:root,e:connections(p).find(e=>e.go===page)})});
+ }
+ let w=Math.max(852,...nodes.map(n=>n.x+214)),h=Math.max(410,...nodes.map(n=>n.y+108));
+ realScale=(full?Math.max(.58,Math.min(.96,(a.clientWidth-28)/Math.min(w,1300))):Math.max(.52,Math.min(1.25,(a.clientWidth-20)/852)))*fzoom;
+ let paths='',tags='';
+ links.sort((a,b)=>Number(a.from.id===page)-Number(b.from.id===page));
+ for(let {from:u,to:v,e,multi} of links){
+ let forward=v.x>u.x,x=u.x+(forward?174:0),y=u.y+37,X=v.x+(forward?0:174),Y=v.y+37,m=(x+X)/2,hot=u.id===page&&e.id===selected,near=u.id===page||v.id===page;
+ paths+='<path d="M'+x+' '+y+'C'+m+' '+y+' '+m+' '+Y+' '+X+' '+Y+'" fill="none" stroke="'+(hot?'#d88c24':near?'#6276dc':'#abb8d7')+'" stroke-width="'+(hot?3:near?2:1)+'" opacity="'+(!full||near?1:.26)+'" marker-end="url(#arr)"/>';
+ if(!full){let rx=u.id===page?X-75:x+68;tags+=B('edge:'+u.id+':'+e.id,e.t+(multi>1?' +'+(multi-1):''),'','edge'+(hot?' hot':''),'style="left:'+rx+'px;top:'+(u.id===page?Y-14:y-14)+'px;transform:translateX(-50%);max-width:130px"')}
+ }
+ let graphHtml='<div class="scroll" data-p="'+page+mode+'"><div class="flowwrap" style="width:'+w*realScale+'px;height:'+h*realScale+'px"><div class="graph" style="width:'+w+'px;height:'+h+'px;transform:scale('+realScale+')"><svg width="'+w+'" height="'+h+'"><defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#7183cc"/></marker></defs>'+paths+'</svg>'+tags+nodes.map(n=>'<button data-node="'+n.id+'" class="node '+(page===n.id?'now':'')+'" style="left:'+n.x+'px;top:'+n.y+'px"><small class="cut">'+esc(n.p.group.split(' · ')[0])+'　'+connections(n.p).length+' 条去向</small><b class="cut">'+esc(n.p.title)+'</b></button>').join('')+'</div></div></div>';
+ let old=a.firstChild,same=old?.dataset?.p===page+mode&&old.dataset.map===String(full),l=old?.scrollLeft,t=old?.scrollTop;
+ a.innerHTML=graphHtml+dock(B('full',full?'看上下游':'全图','flow','tint')+B('connect','连线','add')+B('mode:preview','预览','','outline'),realScale);
+ const sc=a.firstChild;sc.dataset.map=String(full);let focus=loc[page];
+ sc.scrollTo(same?l:Math.max(0,(focus.x+90)*realScale-a.clientWidth/2),same?t:Math.max(0,(focus.y+50)*realScale-a.clientHeight/2))
+}
+function versionOptions(v){return opts([[0,'D0.0 · 原始草图'],...book.events.map((e,i)=>[i+1,e.version+' · '+e.summary])].reverse(),v)}
+function diffPage(a,b){
+ if(!a||!b)return [];let changes=[];
+ let labels={x:'横坐标',y:'纵坐标',w:'宽',h:'高',t:'名称',go:'去向',k:'类型',how:'手势',tip:'说明',hidden:'隐藏',title:'页面名',desc:'用途',fx:'全图横坐标',fy:'全图纵坐标',cx:'节点横坐标',cy:'节点纵坐标'};
+ function diff(o,q,t){for(let key of Object.keys(labels)){if(o[key]!==q[key]){const repr=(v)=>key==='go'?name(v):key==='hidden'?(v?'是':'否'):v??'默认';changes.push(t+' · '+labels[key]+'　'+repr(o[key])+' → '+repr(q[key]))}}}
+ diff(a,b,'页面');for(let o of a.items){let q=b.items.find(e=>o.id===e.id);if(!q)changes.push('移除 '+title(o));else diff(o,q,title(o))}for(let e of b.items)if(!a.items.some(i=>i.id===e.id))changes.push('新增 '+title(e));return changes
+}
+let comparison;
+function compare(){
+ let a=$('#stage'),i=cmpA,j=cmpB<0?current():cmpB,sa=snap(i),sb=snap(j),x=build(sa),y=build(sb),before=x[page],after=y[page],diff=diffPage(before,after);
+ let changed=[...new Set([...Object.keys(sa),...Object.keys(sb)].filter(k=>str(sa[k])!==str(sb[k])).map(k=>k.split('/')[0]))];
+ if(!before||!after)diff.push('所选版本中有一版没有这个页面');
+ if(str(notes(page,sa))!==str(notes(page,sb)))diff.push('页面批注发生变化');
+ comparison={i,j,changed,diff,x,y};const mobile=innerWidth<=760&&innerHeight>520;
+ let size=Math.max(.18,Math.min((a.clientWidth-(mobile?34:60))/(mobile?1000:2000),(a.clientHeight-(mobile?196:180))/(mobile?1280:640)))*cmpZoom;
+ a.innerHTML='<div class="split">'+[before,after].map((p,k)=>{
+ let other=k?before:after,n=k?j:i,mark=highlight&&p?p.items.filter(e=>str(e)!==str(other?.items.find(f=>e.id===f.id))).map(e=>e.id):[];
+ return '<section class="pane"><div class="row"><b class="tag">'+(k?'B':'A')+'</b><select id="cmp'+k+'">'+versionOptions(n)+'</select>'+B('pop:'+n,'','pop','outline',p?'':'disabled')+'</div><div class="scroll">'+art(p,size,false,mark,notes(page,k?sb:sa))+'</div><div class="between"><small>'+esc(p?.title)+' · '+ver(n)+'</small>'+B('restore:'+n,'恢复此版','history','tiny outline')+'</div></section>'
+ }).join('')+'</div>'+dock(B('swap','交换')+B('highlight','标出变化','',highlight?'tint':'')+B('openR','差异 '+diff.length,'','mobile'),size)
+}
+function pop(n){
+ let p=build(snap(n))[page];if(!p)return;
+ let w=window.open('','_blank');if(!w){toast('浏览器阻止了弹窗，请允许打开新窗口');return}
+ w.opener=null;w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(p.title)+' · '+ver(n)+'</title><style>'+$('style').textContent+'body{display:grid;place-items:center;min-height:100dvh}.paper{transform:scale(min(calc((100vw - 24px) / 1000px),calc((100dvh - 72px) / 640px)))!important}</style></head><body><div><p>'+esc(p.title)+' · '+ver(n)+'</p>'+art(p,1,false,[],notes(page,snap(n)))+'</div></body></html>');w.document.close();let fit=()=>{let z=Math.min((w.innerWidth-28)/1000,(w.innerHeight-76)/640);let f=w.document.querySelector('.frame');if(f){f.style.width=1000*z+'px';f.style.height=640*z+'px';f.firstChild.style.setProperty('transform','scale('+z+')','important')}};fit();w.addEventListener('resize',fit)
+}
+
+function allNotes(){return Object.entries(S).filter(([k])=>k.includes('/n:')).map(([key,v])=>({...v,key,page:key.split('/')[0]}))}
+function askBtn(){return '<div class="between"><b style="font-size:13px">每次询问修改意图</b>'+B('ask','','','switch '+(book.ask?'on':''),'role="switch" aria-label="询问修改意图" aria-checked="'+book.ask+'"')+'</div>'}
+function operations(list){return list.map(e=>'<button class="op '+(selected===e.id?'on':'')+'" data-a="op:'+esc(e.id)+'"><div class="between"><b class="cut">'+esc(title(e))+'</b>'+icon(mode==='flow'?'edit':'right',15)+'</div><small>'+esc(e.how)+' → <span class="link">'+esc(name(e.go))+'</span></small>'+(e.tip?'<small>'+esc(e.tip)+'</small>':'')+'</button>').join('')}
+function notesList(arr){return arr.map((n,i)=>{let id=n.key.split('/')[0],p=P[id],a=p?.items.find(e=>e.id===n.anchor);return '<div class="note '+(n.done?'done':'')+'"><b>'+esc(p?.title)+' · '+esc(a?title(a):'整页')+'</b><p>'+esc(n.text)+'</p><small>'+esc(n.category)+' · '+(n.done?'已处理':'待处理')+'</small>'+row(B('locate:'+n.key,'定位','','tiny')+B('revnote:'+n.key,'编辑','','tiny')+B('resolve:'+n.key,n.done?'重开':'处理完成','','tiny')+B('delnote:'+n.key,'删除','','tiny error'))+'</div>'}).join('')}
+function inspector(){
+ let r=$('#right'),scroll=r.scrollTop,prior=r.dataset.p,key=page+mode+selected;r.dataset.p=key;
+ let out='<div class="between mobile full space"><b>'+verbs[mode]+'详情</b>'+B('close','','close')+'</div>',visible=pg.items.filter(e=>!e.hidden&&!isStatic(e)),arr=notes();
+ const intro='<div class="eyebrow">'+esc(teacherContext&&pg.group.startsWith('学生')?'教师 · 共用页面':pg.group)+'</div><h2>'+esc(pg.title)+'</h2><p>'+esc(pg.desc)+'</p>';
+ if(mode==='preview'){
+ out+=seg(intro+row(B('mode:flow','查看流程','flow','tiny tint')+B('mode:notes','批注 '+arr.length,'notes','tiny outline')+B('tips','建议','star','tiny outline')));
+ out+=seg('<div class="between"><h3>操作与去向</h3><span class="tag">'+visible.length+'</span></div>'+operations(visible));
+ out+=seg('<h3>原版依据</h3><p>'+esc(pg.ref)+'</p><small>正式版 v4.7 的结构草图，使用虚构资料。部分弹窗和条件拆开演示，模拟输入不会保存。</small>')
+ }else if(mode==='edit'||mode==='flow'){
+ const flow=mode==='flow';
+ if(flow)out+=seg(intro+row(B('connect','新增连线','add','tiny tint')+B('newpage','新页面','page','tiny outline')+B('rename','页面设置','edit','tiny outline'))+'<p>点节点看下一级，点连线改去向。拖动节点只排布流程图。</p>');
+ else out+=seg(row(B('add','添加元素','add','tiny tint')+B('rename','页面设置','edit','tiny outline')+B('note','批注','notes','tiny outline')));
+ if(el){
+ const info=field('显示文字','<textarea id="label" rows="2" maxlength="320">'+esc(el.t)+'</textarea>')+field('互动方式',input('gesture',el.how).replace('<input','<input list="gestures"')+'<datalist id="gestures"><option>单击 / 轻触</option><option>双击</option><option>长按</option><option>鼠标悬停</option></datalist>')+field('操作后前往',dest('target',el.go))+field('补充说明',input('tip',el.tip))+(flow||el.k==='branch'?'':'<div class="props">'+['x','y','w','h'].map((k,i)=>field(['左边距','上边距','宽度','高度'][i],input('pos'+k,el[k],'number'))).join('')+'</div>');
+ out+=seg('<div class="between"><h3>'+(flow?'编辑连线':'元素属性')+'</h3>'+B('unselect','','close','tiny')+'</div>'+info+'<div class="space">'+B('apply',flow?'应用到预览':'应用修改','sync','primary full')+'</div><div class="row wrap space">'+(flow?B('unlink','解除跳转','','tiny outline'):B('duplicate','复制','','tiny outline'))+B('hide',el.hidden?'恢复显示':flow?'隐藏入口':'隐藏','','tiny outline')+B('note','批注','','tiny')+'</div>')
+ }else if(!flow)out+=seg('<h3>拖动元素调整位置</h3><p>选中元素后，拖动右下角缩放。也能在下方选择背景或已隐藏的元素。</p>');
+ out+=seg(askBtn());
+ if(flow)out+=seg('<h3>本页操作 · '+visible.length+'</h3>'+operations(visible));
+ else out+=seg('<h3>页面元素 · '+pg.items.length+'</h3>'+pg.items.map(e=>'<button class="entry '+(e.id===selected?'active':'')+'" data-a="op:'+esc(e.id)+'">'+icon('page',14)+'<span class="cut grow">'+esc(title(e))+'</span><small>'+(e.hidden?'隐藏':e.k==='branch'?'条件':'')+'</small></button>').join(''))
+ }else if(mode==='notes'){
+ out+=seg(askBtn()+'<p>每次设计变更后询问一次，记录你写下的理由。预览、缩放和切换页面不记录。</p>'+B('habits','设计习惯 · '+book.events.filter(e=>e.why).length,'star','tint full'));
+ out+=seg('<h3>批注位置</h3><p>'+esc(el?title(el):pg.title+' · 整页')+'</p>'+row(B('note','写批注','add','primary')+B('unselect','选整页','','outline')));
+ out+=seg('<div class="between"><h3>本页批注 · '+arr.length+'</h3>'+B('allnotes','全部 '+allNotes().length,'','tiny tint')+'</div>'+notesList(arr)+(!arr.length?'<p>点草图中的元素，就能给它单独留言。</p>':''))
+ }else{
+ let {i,j,diff,changed,x,y}=comparison;
+ out+=seg('<h3>'+ver(i)+'　→　'+ver(j)+'</h3><p>同一页面按相同比例展示。橙色虚线标记发生变化的元素。</p>'+B('history','全部操作','history','outline full'));
+ out+=seg('<h3>变化页面 · '+changed.length+'</h3>'+changed.map(k=>B('page:'+k,(y[k]||x[k])?.title||k,'page','entry '+(k===page?'active':''))).join(''));
+ out+=seg('<h3>本页差异 · '+diff.length+'</h3>'+diff.map(t=>'<div class="record">'+esc(t)+'</div>').join('')+(!diff.length?'<p>此页没有变化。</p>':''));
+ out+=seg('<h3>两版之间的意图</h3>'+book.events.slice(Math.min(i,j),Math.max(i,j)).filter(e=>e.why&&e.page===page).map(describe).join(''))
+ }
+ r.innerHTML=out;r.scrollTop=prior===key?scroll:0
+}
+function describe(e){return '<div class="record"><small>'+esc(e.version)+' · '+esc(e.pageTitle)+' · '+esc(fmt(e.at))+'</small><p>'+esc(e.summary)+'</p>'+(e.why?'<b>'+esc(e.cat)+'</b><p>'+esc(e.why)+'</p>':'')+'</div>'}
+function drawers(){$('#left').classList.toggle('show',leftOpen);$('#right').classList.toggle('show',rightOpen)}
+function panel(which=''){leftOpen=which==='L';rightOpen=which==='R';drawers()}
+function setMode(m){mode=m;panel();if(m==='compare')cmpB=-1;if(m!=='edit'&&m!=='notes')selected='';render()}
+function go(id,back=false){
+ if(id==='login'&&mode==='preview'&&page==='login')stack=[];
+ if(id==='@back'){let last=stack.pop();if(last)return go(last,true);id=pg.group.startsWith('后台')?'pupils':'home';back=true}
+ if(!P[id])return;
+ if(!back&&page!==id)stack.push(page);
+ page=id;selected='';query='';role=P[page].group.split(' · ')[0];folded[P[page].group]=false;panel();render();
+ let link=$('#tree .active');if(link){const box=$('#left'),y=link.getBoundingClientRect().top-box.getBoundingClientRect().top;if(y<154||y>box.clientHeight-45)box.scrollTop+=y-170}
+}
+function select(id,open=true){selected=id;model();inspector();stage();if(open&&innerWidth<=1000)panel('R')}
+function editNote(k){
+ let n=S[k],p=k?k.split('/')[0]:page,anchor=n?.anchor??selected,a=P[p].items.find(e=>e.id===anchor);
+ dialog(n?'编辑批注':'添加批注','<p class="explain">'+esc(P[p].title)+' · '+esc(a?title(a):'整页')+'</p>'+field('批注类别','<select id="ntype">'+opts(['改进建议','需要核实','保留这个设计','问题'].map(t=>[t,t]),n?.category)+'</select>')+field('内容','<textarea maxlength="2500" id="ntext" rows="5" placeholder="写下你想改的地方，或希望保留的原因">'+esc(n?.text)+'</textarea>'),()=>{
+ let text=$('#ntext').value.trim();if(!text)return $('#feedback').textContent='写下批注后再保存';
+ let category=$('#ntype').value;dismiss();commit((n?'修改':'新增')+'批注 · '+text.slice(0,36),{[k||p+'/n:'+uid()]:{anchor,text,category,at:stamp(),done:n?.done||false}},{page:p,done(){page=p;mode='notes';selected=anchor}})
+ },'保存批注')
+}
+function elementDialog(flow=false){
+ const ids=pg.items.filter(e=>e.k!=='branch'&&!e.hidden&&!isStatic(e));
+ dialog(flow?'新增或修改连线':'添加元素',(flow?field('起点 · '+pg.title,'<select id="origin">'+opts([['','新建一个可点击的按钮'],...ids.map(e=>[e.id,title(e)])],'')+'</select>'):field('元素类型','<select id="kind">'+opts([['primary','主按钮'],['btn','普通按钮'],['title','大标题'],['text','说明文字'],['input','输入框'],['panel','背景卡片']],'primary')+'</select>'))+field('显示文字',input('newlabel',''))+field('前往页面',dest('dest',''))+'<p class="mut">新按钮会同时出现在网页和流程图中。可在编辑模式移动位置。</p>',()=>{
+ let e=pg.items.find(e=>e.id===$('#origin')?.value),go=$('#dest').value,t=$('#newlabel').value.trim()||e?.t||name(go),k=$('#kind')?.value||'primary';if(flow&&!go)return $('#feedback').textContent='请选择这条线的目标页面';
+ dismiss();if(e){patchEl(e,{go,t},title(e)+' → '+name(go));return}addItem({t,k,go})
+ },flow?'连接并更新预览':'添加')
+}
+function addItem(v){
+ let id='u'+uid(),i=pg.items.filter(e=>e.id.startsWith('u')).length;
+ let val={id,x:Math.min(790,42+i%4*197),y:Math.max(15,552-Math.floor(i/4)*52),w:182,h:46,how:'单击 / 轻触',tip:'',...v,id};
+ commit('新增元素 · '+title(val),{[keyof(id)]:val},{done(){selected=id;panel()}})
+}
+function apply(){
+ if(!el)return;let v={t:$('#label').value.trim(),how:$('#gesture').value,go:$('#target').value,tip:$('#tip').value};
+ if($('#posx')){let w=clamp(+$('#posw').value,20,1000),h=clamp(+$('#posh').value,16,640);Object.assign(v,{w,h,x:clamp(+$('#posx').value,0,1000-w),y:clamp(+$('#posy').value,0,640-h)})}
+ let summary=title(el)+(el.go!==v.go?' · '+name(el.go)+' → '+name(v.go):el.t!==v.t?' 改为 '+v.t:' · 调整属性');panel();patchEl(el,v,summary)
+}
+function pageDialog(create=false){
+ dialog(create?'新建页面':'页面设置',field('页面名称',input('pname',create?'':pg.title))+field('页面用途','<textarea id="pdesc" rows="3" maxlength="320">'+esc(create?'':pg.desc)+'</textarea>'),()=>{
+ const t=$('#pname').value.trim(),desc=$('#pdesc').value.trim(),id=create?'p'+uid():page;if(!t)return $('#feedback').textContent='请填写页面名称';dismiss();const patch={[id+'/$']:{...S[id+'/$'],title:t,desc}};
+ if(create){patch[id+'/e:header']={k:'heading',t,go:'',x:60,y:48,w:660,h:62,how:'阅读',tip:''};patch[id+'/e:return']={k:'btn',t:'返回',go:'@back',x:827,y:50,w:112,h:48,how:'单击',tip:''}}
+ commit((create?'新增页面 · ':'更新页面 · ')+t,patch,{page:id,done(){if(create){stack.push(page);page=id;role='自建';mode='edit';selected='';panel()}}})
+ },'保存')
+}
+function historyDialog(){
+ dialog('版本与每次操作','<p class="mut">D0.0 保留原版草图。每次修改自动编号，提交时生成下一个整版。</p>'+[...book.events.map((e,i)=>({e,i:i+1})),].reverse().map(({e,i})=>describe(e)+row(B('check:'+i,'与当前对比','compare','tiny')+B('prev:'+i,'看这一步','','tiny')+B('restore:'+i,'恢复','','tiny'))).join('')+'<div class="record">D0.0 · 原版草图</div>'+row(B('check:0','与当前对比','compare','tiny')+B('restore:0','恢复','','tiny')))
+}
+function restore(n){
+ const old=snap(n),patch=Object.fromEntries([...new Set([...Object.keys(S),...Object.keys(old)])].map(k=>[k,old[k]??null]));
+ dialog('恢复到 '+ver(n),' <p>恢复全部页面、连线和批注。历史和设计习惯仍保留，这次恢复也会创建新版本。</p>',()=>{dismiss();commit('恢复到 '+ver(n),patch,{type:'restore',done(){mode='edit';selected='';panel()}})},'恢复并保留历史')
+}
+function tips(){
+ dialog('优化建议 · 未自动应用','<p class="explain">先从原版出发，下面的改法均可撤销。后两项是教学思路，不会改动学生端。</p><div class="tip"><b>登录后先到学生工作台</b><p>让孩子先选继续作品、看任务还是开始新创作。代价是新对话多点一次。</p>'+B('tryhome','试用这条路线','flow','outline')+'</div><div class="tip"><b>把隐藏的对话操作摆出来</b><p>平板不方便悬停，直接显示改名和删除，保留删除确认。</p>'+B('tryshow','试用常显按钮','edit','outline')+'</div><div class="record"><b>在创作前试一次表达能力</b><p>用自己的话说目标 → 分步骤说输入与输出 → 补上条件、长短按、返回、异常处理 → 自己预测结果。通过后自由创作，无需按课时重复闯关。</p>'+B('discuss','给这条建议写批注','notes','tiny')+'</div><div class="record"><b>老师按工作顺序找功能</b><p>备课时找班级、分组和任务；课中看求助、审批和对话；课后看作品、评价和发布。系统配置单独放，保留原菜单。</p>'+B('reviewadmin','看后台原貌','preview','tiny')+'</div>')
+}
+function doAction(action){
+ let [a,b,c]=action.split(':'),k=action.slice(a.length+1);
+ switch(a){
+ case 'cancel':dismiss(true);break;case 'ok':submitFn?.();break;case 'skip':skipFn?.();break;
+ case 'page':if(mode!=='compare')teacherContext=false;go(b);break;case 'back':go('@back');break;case 'mode':setMode(b);break;
+ case 'openL':panel('L');break;case 'openR':panel('R');break;case 'close':panel();break;
+ case 'role':role=b;query='';$('#search').value='';render();$('#left').scrollTop=0;break;
+ case 'fold':folded[k]=!folded[k];tree();break;
+ case 'plus':case 'minus':case 'fit':{let factor=a==='plus'?1.24:.81,calc=v=>a==='fit'?1:clamp(v*factor,.28,5);if(mode==='flow')fzoom=calc(fzoom);else if(mode==='compare')cmpZoom=calc(cmpZoom);else zoom=calc(zoom);stage();break}
+ case 'op':if(mode==='preview'){let e=pg.items.find(e=>e.id===b);if(e)simulate(e)}else select(b);break;
+ case 'edge':if(page!==b)go(b);select(c);break;
+ case 'unselect':select('',false);break;
+ case 'add':elementDialog();break;case 'connect':elementDialog(true);break;
+ case 'full':full=!full;fzoom=1;stage();break;
+ case 'apply':apply();break;case 'unlink':patchEl(el,{go:''},'解除跳转 · '+title(el));break;
+ case 'hide':patchEl(el,{hidden:!el.hidden},(el.hidden?'恢复显示 · ':'隐藏 · ')+title(el));break;
+ case 'duplicate':addItem({...el,x:clamp(el.x+20,0,1000-el.w),y:clamp(el.y+32,0,640-el.h)});break;
+ case 'rename':pageDialog();break;case 'newpage':pageDialog(true);break;
+ case 'undo':changeHistory(historyStack()[0],true);break;case 'redo':changeHistory(historyStack()[1],false);break;
+ case 'ask':book.ask=!book.ask;inspector();stage();save();toast(book.ask?'将询问每次设计改动的原因':'已关闭询问，仍自动保存修改');break;
+ case 'note':editNote();break;case 'revnote':case 'pin':dismiss();editNote(k);break;
+ case 'allnotes':dialog('所有批注',notesList(allNotes())||'<p>目前没有批注</p>');break;
+ case 'locate':dismiss();mode='notes';go(k.split('/')[0]);select(S[k].anchor,false);break;
+ case 'resolve':dismiss();commit(S[k].done?'重新打开批注':'完成批注',{[k]:{...S[k],done:!S[k].done}},{page:k.split('/')[0]});break;
+ case 'delnote':dismiss();commit('移除批注',{[k]:null},{page:k.split('/')[0]});break;
+ case 'habits':{let habits=book.events.filter(e=>e.why);dialog('我的设计习惯','<p class="explain">只汇总你明确写下的意图。会随修改文件导出。</p>'+cats.map(t=>{let a=habits.filter(e=>e.cat===t);return a.length?'<h3 class="space">'+t+' · '+a.length+'</h3>'+a.reverse().map(describe).join(''):''}).join('')+(!habits.length?'<p>打开询问开关，完成一次修改并写下理由即可。</p>':''));break}
+ case 'submit':dialog('提交版本','<p class="explain">'+(online?'保存到本次云端工作区。看到“云端已存”后，回到对话告诉我版本号。':'此版本只保存在当前浏览器。请导出 JSON 文件并发回对话。')+'</p>'+field('这次想让我重点看什么？','<textarea rows="4" maxlength="1000" id="memo" placeholder="例如，学生能不能很快找到上次的作品？"></textarea>'),()=>{let msg=$('#memo').value.trim();dismiss();commit(msg||'提交评审',{}, {type:'submit'})},'提交这一版');break;
+ case 'history':historyDialog();break;
+ case 'check':case 'prev':dismiss();cmpA=a==='prev'?+b-1:+b;cmpB=a==='prev'?+b:-1;mode='compare';panel();if(+b&&P[book.events[b-1].page])go(book.events[b-1].page);else render();break;
+ case 'pop':pop(+b);break;case 'restore':restore(+b);break;case 'swap':[cmpA,cmpB]=[cmpB<0?current():cmpB,cmpA];render();break;case 'highlight':highlight=!highlight;stage();break;
+ case 'sync':case 'share':dialog('保存与交接','<p>'+esc(ver(current())+' · '+status)+'</p><p class="explain">'+(online?'云端仅在当前工作区保留。提交后请在原对话说“请看 '+ver(current())+'”。':'离线文件可独立打开。完成修改后，把 JSON 文件发给我。')+'</p>'+B('json','导出修改文件（JSON）','export','primary full')+B('html','下载可编辑网页版（HTML）','save','outline full space')+B('import','导入修改文件','folder','outline full space')+(online&&error?B('retry',conflict?'重新加载云端':'重试同步','cloud','tint full space'):'')+(online&&hasRecovery()?B('recover','下载未同步的备份','save','outline full space'):'')+'<p class="mut">包含完整草图、改动前后、批注、每次意图和设计习惯。请不要填入真实账号、密码或学生资料。</p>');break;
+ case 'json':download(str(packageFile()),'json');dismiss();break;case 'html':download(offlineHTML(),'html');dismiss();break;
+ case 'recover':download(localStorage.getItem('mp-recovery'),'json');break;
+ case 'retry':dismiss();if(conflict){download(str(packageFile()),'json');dirty=false;location.reload()}else save();break;
+ case 'import':$('#file').click();break;
+ case 'tips':tips();break;
+ case 'tryhome':dismiss();go('login');mode='preview';commit('试用建议 · 登录先到学生工作台',{'login/e:enter':{...S['login/e:enter'],go:'home'}});break;
+ case 'tryshow':{dismiss();go('chat');mode='preview';let patch={};for(let p of Object.values(P))for(let e of p.items)if(e.k==='hover'){let key=keyof(e.id,p.id);patch[key]={...S[key],k:'btn',how:'单击 / 轻触'}}commit('试用建议 · 对话操作常显',patch);break}
+ case 'discuss':dismiss();mode='notes';go('chat');editNote();$('#ntext').value='关于表达能力验证，我希望';break;
+ case 'reviewadmin':dismiss();mode='preview';go('pupils');break;
+ case 'help':dialog('设计室怎么用？','<p>预览里点按钮试走原流程。登录可直接点，不用输真实信息。点“说明”找条件分支。</p><p>编辑里拖动元素，点右下角缩放，属性改完点应用。流程图点节点看下一级，点线上的操作名可改跳转。</p><p>批注里打开询问开关，再做修改。版本号可查看全部操作，点对比选择两版，右上角按钮单独打开。</p><p>这里依据正式版手工绘制。弹层拆成状态页，部分共用功能用同一张草图。真实账号、AI、硬件、审批及后台保存均不执行。</p>'+B('share','交接方式','export','primary full'));break
+ }
+}
+function hasRecovery(){try{return !!localStorage.getItem('mp-recovery')}catch{return false}}
+
+
+function simulate(e){
+ if(e.id==='back'&&e.go==='home'&&stack.length&&!S[keyof(e.id)]?.go){go('@back');return}
+ if(e.go){if(e.go===page){stage();toast(e.tip||'已完成模拟，留在本页')}else go(e.go);return}
+ const a=$('.paper [data-e="'+e.id+'"]');
+ if(e.id.startsWith('chip')){const i=$('[data-e=prompt] input');if(i){i.value='我想做一个'+e.t;i.focus()}return}
+ if(e.k==='input'||e.k==='slider'){panel();a?.querySelector('input')?.focus();return}
+ if(e.id==='class'){panel();$('#classsel')?.focus();return}
+ if(a){a.classList.toggle('on');if(e.id==='play')a.textContent=a.classList.contains('on')?'暂停仿真':'开始仿真'}
+ toast(e.tip||'已模拟「'+title(e)+'」，留在本页')
+}
+let drag=null,suppress=0,holdTimer,lastTap=0,lastId='';
+function hoverEvent(ev){
+ const live=ev.target.closest('.preview .el[data-live]');
+ if(!live||live.contains(ev.relatedTarget))return;
+ const item=pg.items.find(e=>e.id===live.dataset.e);
+ if(item?.how==='鼠标悬停'&&ev.pointerType==='mouse'&&item.go&&item.go!==page)simulate(item)
+}
+document.addEventListener('pointerover',hoverEvent);
+document.addEventListener('pointerout',ev=>{let e=ev.target.closest('.el');if(e&&!e.contains(ev.relatedTarget))clearTimeout(holdTimer)});
+
+document.addEventListener('pointerdown',ev=>{
+ if(ev.button!==0||modal.open)return;
+ const target=ev.target,elem=target.closest('.el'),node=target.closest('.node');
+ if((leftOpen||rightOpen)&&target.closest('#stage')){panel();if(innerWidth<=1000){suppress=Date.now()+300;return}}
+ if(mode==='preview'&&elem&&pg.items.find(e=>e.id===elem.dataset.e)?.how==='长按'){
+ clearTimeout(holdTimer);const id=elem.dataset.e;
+ holdTimer=setTimeout(()=>{if(elem.isConnected){suppress=Date.now()+800;simulate(pg.items.find(e=>e.id===id))}},550)
+ }
+ if(mode==='preview'&&elem&&page==='sim'&&elem.matches('[data-live]'))elem.classList.add('pressed');
+ if(!(node||elem&&mode==='edit')||!target.closest('#stage'))return;
+ let obj=node?P[node.dataset.node]:pg.items.find(i=>i.id===elem.dataset.e),dom=node||elem;
+ let x=parseFloat(dom.style.left),y=parseFloat(dom.style.top);
+ drag={ev:ev.pointerId,node:!!node,dom,obj,x,y,w:obj.w,h:obj.h,px:ev.clientX,py:ev.clientY,resize:target.classList.contains('handle'),moved:false};
+ ev.preventDefault();dom.setPointerCapture(ev.pointerId)
+});
+document.addEventListener('pointermove',ev=>{
+ let d=drag;if(!d||ev.pointerId!==d.ev)return;
+ let dx=Math.round((ev.clientX-d.px)/realScale),dy=Math.round((ev.clientY-d.py)/realScale);
+ if(!d.moved&&Math.hypot(dx,dy)*realScale<4)return;
+ d.moved=true;let style=d.dom.style;
+ if(d.resize){style.width=clamp(d.w+dx,24,1000-d.x)+'px';style.height=clamp(d.h+dy,18,640-d.y)+'px'}
+ else{style.left=clamp(d.x+dx,0,d.node?4500:1000-d.w)+'px';style.top=clamp(d.y+dy,0,d.node?12000:640-d.h)+'px'}
+});
+document.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);if(drag){drag=null;stage()}$$('.pressed').forEach(n=>n.classList.remove('pressed'))});
+document.addEventListener('pointerup',ev=>{clearTimeout(holdTimer);
+ $$('.pressed').forEach(n=>n.classList.remove('pressed'));
+ let d=drag;if(!d||ev.pointerId!==d.ev)return;drag=null;
+ suppress=Date.now()+50;
+ if(!d.moved){
+ if(d.node){if(page===d.obj.id){if(full){full=false;stage()}else panel('R')}else{if(full)full=false;go(d.obj.id)}}
+ else select(d.obj.id);
+ return}
+ let v=d.dom.style,x=parseInt(v.left),y=parseInt(v.top);
+ if(d.node){
+ let prefix=full?'f':'c',k=(full?d.obj.id:page)+'/$',side=!full&&page!==d.obj.id;
+ commit('调整流程图位置 · '+d.obj.title,{[k]:{...S[k],[side?'x_'+d.obj.id:prefix+'x']:x,[side?'y_'+d.obj.id:prefix+'y']:y}},{page:d.obj.id});return}
+ selected=d.obj.id;
+ patchEl(d.obj,d.resize?{w:parseInt(v.width),h:parseInt(v.height)}:{x,y},(d.resize?'缩放 · ':'移动 · ')+title(d.obj))
+});
+document.addEventListener('click',ev=>{
+ let t=ev.target;
+ if(Date.now()<suppress&&t.closest('#stage')&&!t.closest('.dock')&&ev.detail!==0)return;
+ let a=t.closest('[data-a]');if(a){doAction(a.dataset.a);return}
+ if(modal.open)return;
+ const item=t.closest('.el');if(item&&item.closest('#stage')&&mode!=='compare'){
+ let e=pg.items.find(e=>e.id===item.dataset.e);if(!e)return;
+ if(mode==='preview'&&item.hasAttribute('data-live')){
+ if(e.how==='长按'&&ev.detail!==0){toast('请按住半秒');return}
+ if(e.how==='双击'&&ev.detail!==0){
+ let recent=Date.now()-lastTap<510&&lastId===e.id;lastTap=Date.now();lastId=e.id;if(!recent)return;lastId=''
+ }
+ simulate(e)
+ }
+ else if(mode==='notes'){selected=e.id;model();stage();inspector();editNote()}
+ else if(mode==='edit')select(e.id)
+ }
+});
+document.addEventListener('keydown',ev=>{
+ if(modal.open)return;
+ if(ev.key==='Escape'){panel();if(selected)select('',false);return}
+ if(/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)){
+ if(ev.key==='Enter'&&!ev.shiftKey&&ev.target.closest('.preview')){let e=pg.items.find(e=>['enter','send'].includes(e.id)&&!e.hidden);if(e)simulate(e)}
+ return}
+ if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();doAction(ev.shiftKey?'redo':'undo');return}
+ if(ev.key==='Enter'){if(ev.target.matches('.node')){full=false;go(ev.target.dataset.node)}else if(ev.target.matches('[data-live]'))ev.target.click()}
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='search'){query=ev.target.value;tree()}if(ev.target.type==='range')ev.target.nextElementSibling.textContent=ev.target.value});
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='cmp0'){cmpA=+ev.target.value;render()}
+ if(ev.target.id==='cmp1'){cmpB=+ev.target.value;render()}
+ if(ev.target.id==='classsel'){
+ let e=pg.items.find(e=>e.k==='branch'&&e.id===ROOT[page]?.items.find(x=>x.how==='下拉选择')?.id&&!e.hidden);
+ if(e)simulate(e);else stage()
+ }
+ if(ev.target.id==='origin'){let e=pg.items.find(e=>e.id===ev.target.value);$('#newlabel').value=e?.t||'';$('#dest').value=e?.go||''}
+});
+$('#file').addEventListener('change',async ev=>{
+ let f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{
+ if(f.size>32*1024*1024)throw Error('文件超过 32 MB');
+ let pkg=JSON.parse(await f.text()),s=validate(pkg.book);
+ dialog('导入 '+(s.events.at(-1)?.version||'D0.0'),'<p>文件含 '+s.events.length+' 条操作。导入会替换当前历史。继续前会自动下载本页的 JSON 备份。</p>',()=>{
+ download(str(packageFile()),'json');dismiss();book=s;teacherContext=!!pkg.teacherContext;stack=[];selected='';cmpA=0;cmpB=-1;page='login';mode='preview';model();go(P[pkg.currentPage]?pkg.currentPage:'login');save();toast('已导入完整记录')
+ },'备份并导入')
+ }catch(e){dialog('无法导入','<p>请使用设计室导出的 JSON 文件。原内容保留。</p><p class="mut">'+esc(e.message)+'</p>')}
+});
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(pg&&!modal.open)stage()},120)});
+boot();
+
+</script></body></html>
