@@ -16,6 +16,30 @@ dialog{border:none;padding:23px 25px;width:min(460px,94vw);max-height:89dvh;over
 @media(max-width:760px) and (min-height:521px){
 .mat{justify-content:flex-start;padding-top:25px}.phoneops{margin-top:12px;width:calc(100vw - 30px);background:#ffffffde;border:1px solid var(--bd);border-radius:14px;padding:12px;align-self:flex-start;margin-left:6px;position:sticky;left:15px}.phonegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.phonegrid button{font-size:13px;justify-content:flex-start;min-height:42px}.phonegrid svg{color:#7587ca}.phoneops p{font-size:13px;color:#67758b}.edit .el.chosen{overflow:visible}.phoneops .switch{width:45px;height:25px}.phoneops .switch:after{width:19px;height:19px}
 }
+
+#toolrow{display:flex;align-items:center;gap:7px;padding:8px 16px;border-bottom:1px solid var(--bd);background:#fcfdff;flex-wrap:wrap}#toolrow button{min-height:31px}#toolrow button[data-a=plan]{margin-left:auto}.learn{color:#4855bf;white-space:nowrap}.tools .status{white-space:nowrap}.sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog.reading{width:min(680px,96vw)}dialog.layoutDialog{width:min(990px,96vw);padding:20px 24px}
+.layoutDialog>.btns{position:sticky;bottom:-20px;padding:12px 0;background:white;z-index:2;border-top:1px solid var(--bd)}
+.caseRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.layoutCard{flex-direction:column;align-items:stretch;min-width:0;padding:11px;background:#fafbfe;border:1px solid var(--bd);text-align:left}.layoutCard.picked{color:#354bc8;background:var(--tint);border-color:#5864e6;box-shadow:inset 0 0 0 1px #5864e6}
+.sample,.largeSample{display:grid;place-items:center;overflow:hidden;padding:1px;pointer-events:none}.largeSample{background:#f4f6fb;margin-top:10px;padding:12px 0;border-radius:10px}.sample .paper,.largeSample .paper{box-shadow:none}
+.guideItem{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-top:1px solid var(--bd)}
+.guideItem>span{color:#3e54d6;background:#eef1ff;border-radius:50%;padding:4px 10px;font-weight:650}.guideItem p,details p{font-size:14px;color:#516077;line-height:1.75}
+details{border-top:1px solid var(--bd);padding:15px 0}summary{cursor:pointer;font-weight:650;color:#2c4499}
+.flowBar{position:absolute;top:10px;left:12px;right:12px;z-index:6;display:flex;gap:6px;align-items:center;justify-content:space-between;pointer-events:none}.flowBar>*{background:#fff;box-shadow:var(--sh);border-radius:10px;pointer-events:auto;border:1px solid var(--bd)}.flowBar .row{padding:3px;gap:3px}.flowBar button{padding:7px 9px;white-space:nowrap;font-size:13px}.flowBar select{max-width:178px;font-size:13px}
+.tutorialChart{display:flex;flex-direction:column;align-items:safe center;padding:68px 12px 95px;gap:14px}
+.tutorialChart svg{background:#ffffffef;border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh)}
+.tutorialChart .stepShape{cursor:pointer;outline:none}.stepShape rect,.stepShape polygon{stroke:#7291c7;stroke-width:1.5;fill:#f2f6ff}.stepShape.end rect{fill:#e0f6ee;stroke:#28917e}.stepShape.decision polygon{fill:#fff3da;stroke:#dd952b}.stepShape.input polygon{fill:#f4efff;stroke:#9b7fd8}.stepShape text,.edgeText{fill:#213453;font-size:15px;font-weight:600;text-anchor:middle;pointer-events:none}.stepShape .stepSmall{font-size:12px;fill:#617392;font-weight:400}.stepShape:hover :is(rect,polygon),.stepShape:focus :is(rect,polygon){stroke-width:3;stroke:#4156d9}.stepShape.picked :is(rect,polygon){fill:#4255d9;stroke:#3646be}.stepShape.picked text{fill:#fff}.edgeText{fill:#99722a;font-size:14px}.legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;font-size:12px;color:#56637b;background:#ffffffed;border-radius:10px;padding:9px 12px}.legend span:before{content:"";width:7px;height:7px;margin-right:6px;background:#28917e;border-radius:10px;display:inline-block}.legend span:nth-child(2):before{background:#9566d9}.legend span:nth-child(3):before{background:#6892cd}.legend span:nth-child(4):before{background:#d9962d}
+#stage:has(.flowBar) .flowwrap{margin-top:74px}
+.paper .stepShape,.paper .board{user-select:none}.stepTip{padding:10px 13px;border:1px solid var(--bd);background:#fff;box-shadow:var(--sh);border-radius:12px;font-size:13px;width:min(100%,540px);color:#4d607c}
+.stepTip b{color:#364ac2}.handoff{padding:14px;border:1px solid #dce1f0;border-radius:11px;margin-top:12px;background:#fafbff}.handoff p{font-size:13px}.handoff strong{color:#2a4798}.okNotice{background:#e0f7ed;border-radius:10px;padding:13px;color:#207c64}.copybox{font-size:13px;line-height:1.7;max-height:220px}
+@media(max-width:1380px){.tabs button{padding:8px 9px}.tools{gap:4px}.tools button{font-size:13px}}
+@media(max-width:1150px){.tools .words{display:none}.brand>span{font-size:13px}.tabs button{font-size:13px;padding:8px}.tools .learn{font-size:12px;padding:7px}}
+@media(max-width:1000px){.tools .learn{display:none}#toolrow{padding:5px 10px}.tabs button{gap:3px}.status{max-width:95px}.flowBar button{font-size:12px}}
+@media(max-width:760px){#toolrow{justify-content:space-between;gap:1px;padding:5px 7px}#toolrow button{font-size:12px;padding:5px 6px;gap:3px}#toolrow button[data-a=plan]{margin-left:0}#toolrow svg,.flowBar svg{display:none}#strip{height:44px}.tools button{font-size:12px}.tools .status{max-width:84px}.layoutCard small{display:none}.caseRows{gap:6px}.layoutCard{font-size:12px;padding:6px}.layoutDialog .btns{bottom:-12px}dialog.layoutDialog{padding:13px}.layoutCard b{text-align:center}.flowBar{top:6px;left:5px;right:5px;gap:3px}.flowBar .row{gap:0}.flowBar button{padding:8px 6px}.flowBar select{width:128px;max-width:40%;padding:8px 2px;font-size:12px}.tutorialChart{padding:57px 7px 94px;gap:9px}.legend{font-size:11px;gap:4px 8px;padding:8px}.legend span:before{width:5px;height:5px;margin-right:4px}.reading,.layoutDialog{max-height:90dvh}.stepTip{position:sticky;left:4px}.mat{padding-top:12px}.artlabel{font-size:10px}}
+@media(max-width:400px){.tools .status svg{display:none}.tools .status{max-width:67px;padding:4px}.brand span{font-size:12px}.brand span span{margin:0 2px}#toolrow button{font-size:11px}}
+@media(max-height:530px){.flowBar{top:2px}#toolrow{padding:2px 8px}.dock{bottom:4px}}
+
 </style></head>
 <body><div id="app"><div id="top"></div><div id="desk"><aside id="left"></aside><main><div id="strip"></div><div id="stage"></div></main><aside id="right"></aside></div></div>
 <dialog id="modal"></dialog><div id="toast" role="status"></div><input hidden type="file" id="file" accept=".json,application/json">
@@ -360,11 +384,11 @@ const seg=s=>'<section class="section">'+s+'</section>', row=s=>'<div class="row
 let timer;function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3300)}
 const modal=$('#modal');let submitFn,skipFn,cancelFn;
 function dialog(t,body,done,label='确定',skip,cancel){
- if(modal.open)modal.close();submitFn=done;skipFn=skip;cancelFn=cancel;
+ modal.className='';if(modal.open)modal.close();submitFn=done;skipFn=skip;cancelFn=cancel;
  modal.innerHTML='<div class="between"><h2>'+esc(t)+'</h2>'+B('cancel','','close')+'</div>'+body+'<div id="feedback" class="error"></div>'+(done?'<div class="btns">'+B('cancel','取消','', 'outline')+(skip?B('skip','跳过理由','','outline'):'')+B('ok',label,'','primary')+'</div>':'');
  modal.showModal();modal.querySelector('textarea,input:not([type=checkbox])')?.focus()
 }
-function dismiss(cancel=false){modal.close();if(cancel)cancelFn?.();cancelFn=undefined}
+function dismiss(cancel=false){modal.className='';modal.close();modal.replaceChildren();if(cancel)cancelFn?.();cancelFn=undefined}
 modal.oncancel=e=>{e.preventDefault();dismiss(true)};
 function historyStack(){
  let past=[],future=[];
@@ -407,7 +431,7 @@ function validate(b){
  }}
  return b
 }
-function packageFile(){return {format:schema,teacherContext,base:'正式版 v4.7 · 交互草图 D0.0',exportedAt:stamp(),version:ver(current()),currentPage:page,book,designHabits:book.events.filter(e=>e.why).map(({version,pageTitle,summary,why,cat})=>({version,pageTitle,summary,why,cat})),annotations:allNotes(),pages:P,original:ROOT}}
+function packageFile(){return {format:schema,teacherContext,coordinateSpace:{w:1000,h:640},viewport:{w:W,h:H},base:'正式版 v4.7 · 交互草图 D0.0',exportedAt:stamp(),version:ver(current()),currentPage:page,book,designHabits:book.events.filter(e=>e.why).map(({version,pageTitle,summary,why,cat})=>({version,pageTitle,summary,why,cat})),annotations:allNotes(),pages:P,original:ROOT}}
 function offlineHTML(){return source.replace(/<script id="seed" type="application\/json">[\s\S]*?<\/script>/,()=>'<script id="seed" type="application/json">'+str({book,page,teacherContext,token:uid()}).replace(/</g,'\\u003c')+'<\/script>')}
 function download(text,ext){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:ext==='html'?'text/html;charset=utf-8':'application/json'}));a.download='mpython-design-'+ver(current())+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function stateStatus(t,e=false){status=t;error=e;const b=$('.status');if(b){b.classList.toggle('err',e);b.innerHTML=icon(e?'history':online?'cloud':'save')+esc(t)}}
@@ -426,16 +450,18 @@ async function boot(){
  if(online){let r=await fetch('/design/api',{headers:{'X-Design':'1'},cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(d.book)book=validate(d.book);rev=d.rev;stateStatus('云端已存')}
  else{let saved;try{saved=localStorage.getItem(storageID)}catch{}if(saved)book=validate(JSON.parse(saved));stateStatus('本机保存')}
  }catch{conflict=online;stateStatus(online?'云端未读取':'读取异常',true);toast('读取失败，当前可以试用并导出。重新加载后再同步。')}
- model();role=pg.group.split(' · ')[0];render()
+ model();role=pg.group.split(' · ')[0];render();setupStudio()
 }
 
 function render(){
- model();const [undo,redo]=historyStack();$('#desk').className=mode==='compare'?'compare':'';
- $('#top').innerHTML='<div class="brand row">'+brand+'<span>掌控板<span>/</span>设计室</span></div><nav class="tabs">'+Object.entries(verbs).map(([k,t])=>B('mode:'+k,t,k,mode===k?'active':'')).join('')+'</nav><div class="tools"><button class="status" data-a="sync"></button>'+B('share','导入导出','export','outline').replace('导入导出</button>','<span class="words">导入导出</span></button>')+B('submit','提交版本','','primary')+'</div>';stateStatus(status,error);
+ readViewport();model();const [undo,redo]=historyStack();$('#desk').className=mode==='compare'?'compare':'';
+ $('#top').innerHTML='<div class="brand row">'+brand+'<span>掌控板<span>/</span>设计室</span></div><nav class="tabs">'+Object.entries(verbs).map(([k,t])=>B('mode:'+k,t,k,mode===k?'active':'')).join('')+'</nav><div class="tools">'+B('help','新手指南','','learn')+'<button class="status"  data-a="sync"></button>'+B('share','导入导出','export','outline').replace('导入导出</button>','<span class="words">导入导出</span></button>')+B('submit','提交给 GPT','','primary')+'</div>';stateStatus(status,error);
  const l=$('#left'),ls=l.scrollTop;
  l.innerHTML='<div class="sticky"><div class="between"><h3>页面目录</h3><span class="tag">'+Object.keys(P).length+' 个状态</span>'+B('close','','close','mobile')+'</div><div class="search">'+icon('find')+'<input id="search" placeholder="搜索全部页面和操作" value="'+esc(query)+'"></div><div class="roles">'+groups.slice(0,4).map(t=>B('role:'+t,t,'',role===t&&!query?'active':'')).join('')+'</div></div><div id="tree"></div>';
  tree();l.scrollTop=ls;
- $('#strip').innerHTML=B('openL','','menu','mobile')+B('back','','left','outline',stack.length?'':'disabled')+'<span class="mut narrowHide">'+esc(pg.group)+'</span><span class="narrowHide mut">/</span><b class="cut grow">'+esc(pg.title)+'</b>'+B('history',ver(current()),'history','tiny tint')+'<span class="divider narrowHide"></span>'+B('undo','','undo','',undo==null?'disabled':'')+B('redo','','redo','',redo==null?'disabled':'')+B('openR',({edit:'属性',notes:'批注',flow:'连线',compare:'差异'})[mode]||'说明','','mobile tint');
+ $('#strip').innerHTML=B('openL','','menu','mobile')+B('back','','left','outline',stack.length?'':'disabled')+'<span class="mut narrowHide">'+esc(pg.group)+'</span><span class="narrowHide mut">/</span><b class="cut grow">'+esc(pg.title)+'</b>'+B('history',ver(current()),'history','tiny tint')+'<span class="divider narrowHide"></span>'+B('undo','','undo','',undo==null?'disabled':'')+B('redo','','redo','',redo==null?'disabled':'')+B('openR',({edit:'属性',notes:'批注',flow:simpleFlow?'讲解':'连线',compare:'差异'})[mode]||'说明','','mobile tint');
+ let bar=$('#toolrow');if(!bar){bar=document.createElement('div');bar.id='toolrow';$('#strip').after(bar)}
+ bar.innerHTML=B('viewport',W+' × '+H,'fit','tiny outline')+B('layout','自动排版','star','tiny tint')+B('plan','整改建议','page','tiny')+B('help','新手指南','','tiny mobile');
  stage();inspector();drawers()
 }
 function tree(){
@@ -449,7 +475,7 @@ function tree(){
 function art(p,scale,interactive=false,mark=[],an=[]){
  if(!p)return '<div class="cmpmsg">这个版本还没有此页</div>';
  const live=interactive&&mode==='preview',edit=interactive&&mode==='edit';
- let html='<div class="frame" style="width:'+(1000*scale)+'px;height:'+(640*scale)+'px"><div class="paper '+p.kind+' '+(interactive?mode:'')+'" style="transform:scale('+scale+')">';
+ let html='<div class="frame" style="width:'+(W*scale)+'px;height:'+(H*scale)+'px"><div class="paper '+p.kind+' '+(interactive?mode:'')+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+scale+')">';
  for(let e of p.items){
  if(e.hidden||e.k==='branch')continue;const hot=live&&!isStatic(e),chosen=interactive&&selected===e.id&&['edit','notes'].includes(mode);
  let t=esc(e.t),attr=hot?' data-live="1" tabindex="0" role="button"':'';
@@ -459,21 +485,21 @@ function art(p,scale,interactive=false,mark=[],an=[]){
  if(e.k==='slider')t='<input type="range" aria-label="'+esc(e.t)+'" '+(live?'':'disabled')+'><output>50</output>';
  if(e.k==='logo')t=crest;if(e.k==='board')t=board;
  if(e.k==='tile')t='<span style="--tc:'+['#365fd5','#d57725','#099783','#8a58c2'][p.items.indexOf(e)%4]+'">'+icon(({chat:'preview',tchat:'preview',space:'folder',group:'user',community:'star',messages:'notes',look:'edit',inbox:'export',task:'page',pupils:'menu',exe:'save'})[e.go]||'page',22)+'</span>'+t+'<small>'+esc(e.tip)+'</small>';
- html+='<div data-e="'+esc(e.id)+'" class="el '+esc(e.k)+(chosen?' chosen':'')+(mark.includes(e.id)?' changed':'')+'" style="left:'+Number(e.x)+'px;top:'+Number(e.y)+'px;width:'+Number(e.w)+'px;height:'+Number(e.h)+'px" '+attr+' title="'+esc(e.tip||e.how)+'">'+t+(chosen&&edit?'<span class="handle"></span>':'')+'</div>'
+ html+='<div data-e="'+esc(e.id)+'" class="el '+esc(e.k)+(chosen?' chosen':'')+(mark.includes(e.id)?' changed':'')+'" style="zoom:'+unit+';left:'+e.x*rx/unit+'px;top:'+e.y*ry/unit+'px;width:'+e.w*rx/unit+'px;height:'+e.h*ry/unit+'px" '+attr+' title="'+esc(e.tip||e.how)+'">'+t+(chosen&&edit?'<span class="handle"></span>':'')+'</div>'
  }
- an.forEach((n,i)=>{let e=p.items.find(e=>e.id===n.anchor);if(n.done||e?.hidden)return;html+=B('pin:'+n.key,String(i+1),'','pin','style="left:'+clamp((e?e.x+e.w-16:20+i*36),2,965)+'px;top:'+clamp((e?e.y-12:12),2,600)+'px"')});
+ an.forEach((n,i)=>{let e=p.items.find(e=>e.id===n.anchor);if(n.done||e?.hidden)return;html+=B('pin:'+n.key,String(i+1),'','pin','style="zoom:'+unit+';left:'+clamp((e?e.x+e.w-16:20+i*36),2,965)*rx/unit+'px;top:'+clamp((e?e.y-12:12),2,600)*ry/unit+'px"')});
  return html+'</div></div>'
 }
-function scaleBase(){let a=$('#stage');return Math.max(.15,Math.min(1.32,(a.clientWidth-(innerWidth<=760?20:64))/1000,(a.clientHeight-136)/640))}
+function scaleBase(){let a=$('#stage');return Math.max(.035,Math.min(1.4,(a.clientWidth-(innerWidth<=760?20:64))/W,(a.clientHeight-136)/H))}
 function dock(extra='',v=zoom){return '<div class="dock">'+extra+B('minus','','minus')+B('fit',Math.round(v*100)+'%','','tiny')+B('plus','','add')+'</div>'}
 let realScale=1;
 function stage(){
  const a=$('#stage'),old=a.querySelector('.scroll'),sx=old?.scrollLeft||0,sy=old?.scrollTop||0;let keep=old?.dataset.p===page+mode;
  if(mode==='compare'){compare();return}
- if(mode==='flow'){graph();return}
+ if(mode==='flow'){showGraph();return}
  realScale=scaleBase()*zoom;
  let extra=mode==='edit'?B('add','添加元素','add','tint'):mode==='notes'?B('note','写批注','notes','tint'):B('mode:edit','编辑此页','edit');
- a.innerHTML='<div class="scroll" data-p="'+page+mode+'"><div class="mat"><div class="between artlabel" style="width:'+1000*realScale+'px"><span><i></i>'+esc(pg.title)+'</span><span>'+((Object.keys(S).some(k=>k.startsWith(page+'/')))?'已调整':'原版草图')+' · 1000 × 640</span></div>'+art(pg,realScale,true,[],mode==='preview'?[]:notes())+'</div></div>'+dock(extra+'<span class="divider"></span>',realScale);
+ a.innerHTML='<div class="scroll" data-p="'+page+mode+'"><div class="mat"><div class="between artlabel" style="width:'+W*realScale+'px"><span><i></i>'+esc(pg.title)+'</span><span>'+((Object.keys(S).some(k=>k.startsWith(page+'/')))?'已调整':'原版草图')+' · '+W+' × '+H+'</span></div>'+art(pg,realScale,true,[],mode==='preview'?[]:notes())+'</div></div>'+dock(extra+'<span class="divider"></span>',realScale);
  if(innerWidth<=760&&innerHeight>520){
  let list=pg.items.filter(e=>!e.hidden&&!isStatic(e)&&e.go&&e.go!==page&&e.id!=='back');
  if(pg.kind==='login')list.sort((a,b)=>Number(b.id==='enter')-Number(a.id==='enter'));
@@ -509,7 +535,7 @@ function graph(){
  if(!full){let rx=u.id===page?X-75:x+68;tags+=B('edge:'+u.id+':'+e.id,e.t+(multi>1?' +'+(multi-1):''),'','edge'+(hot?' hot':''),'style="left:'+rx+'px;top:'+(u.id===page?Y-14:y-14)+'px;transform:translateX(-50%);max-width:130px"')}
  }
  let graphHtml='<div class="scroll" data-p="'+page+mode+'"><div class="flowwrap" style="width:'+w*realScale+'px;height:'+h*realScale+'px"><div class="graph" style="width:'+w+'px;height:'+h+'px;transform:scale('+realScale+')"><svg width="'+w+'" height="'+h+'"><defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#7183cc"/></marker></defs>'+paths+'</svg>'+tags+nodes.map(n=>'<button data-node="'+n.id+'" class="node '+(page===n.id?'now':'')+'" style="left:'+n.x+'px;top:'+n.y+'px"><small class="cut">'+esc(n.p.group.split(' · ')[0])+'　'+connections(n.p).length+' 条去向</small><b class="cut">'+esc(n.p.title)+'</b></button>').join('')+'</div></div></div>';
- let old=a.firstChild,same=old?.dataset?.p===page+mode&&old.dataset.map===String(full),l=old?.scrollLeft,t=old?.scrollTop;
+ let old=a.querySelector('.scroll'),same=old?.dataset?.p===page+mode&&old.dataset.map===String(full),l=old?.scrollLeft,t=old?.scrollTop;
  a.innerHTML=graphHtml+dock(B('full',full?'看上下游':'全图','flow','tint')+B('connect','连线','add')+B('mode:preview','预览','','outline'),realScale);
  const sc=a.firstChild;sc.dataset.map=String(full);let focus=loc[page];
  sc.scrollTo(same?l:Math.max(0,(focus.x+90)*realScale-a.clientWidth/2),same?t:Math.max(0,(focus.y+50)*realScale-a.clientHeight/2))
@@ -528,7 +554,7 @@ function compare(){
  if(!before||!after)diff.push('所选版本中有一版没有这个页面');
  if(str(notes(page,sa))!==str(notes(page,sb)))diff.push('页面批注发生变化');
  comparison={i,j,changed,diff,x,y};const mobile=innerWidth<=760&&innerHeight>520;
- let size=Math.max(.18,Math.min((a.clientWidth-(mobile?34:60))/(mobile?1000:2000),(a.clientHeight-(mobile?196:180))/(mobile?1280:640)))*cmpZoom;
+ let size=Math.max(.04,Math.min((a.clientWidth-(mobile?34:60))/(mobile?W:2*W),(a.clientHeight-(mobile?232:180))/(mobile?2*H:H)))*cmpZoom;
  a.innerHTML='<div class="split">'+[before,after].map((p,k)=>{
  let other=k?before:after,n=k?j:i,mark=highlight&&p?p.items.filter(e=>str(e)!==str(other?.items.find(f=>e.id===f.id))).map(e=>e.id):[];
  return '<section class="pane"><div class="row"><b class="tag">'+(k?'B':'A')+'</b><select id="cmp'+k+'">'+versionOptions(n)+'</select>'+B('pop:'+n,'','pop','outline',p?'':'disabled')+'</div><div class="scroll">'+art(p,size,false,mark,notes(page,k?sb:sa))+'</div><div class="between"><small>'+esc(p?.title)+' · '+ver(n)+'</small>'+B('restore:'+n,'恢复此版','history','tiny outline')+'</div></section>'
@@ -537,7 +563,7 @@ function compare(){
 function pop(n){
  let p=build(snap(n))[page];if(!p)return;
  let w=window.open('','_blank');if(!w){toast('浏览器阻止了弹窗，请允许打开新窗口');return}
- w.opener=null;w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(p.title)+' · '+ver(n)+'</title><style>'+$('style').textContent+'body{display:grid;place-items:center;min-height:100dvh}.paper{transform:scale(min(calc((100vw - 24px) / 1000px),calc((100dvh - 72px) / 640px)))!important}</style></head><body><div><p>'+esc(p.title)+' · '+ver(n)+'</p>'+art(p,1,false,[],notes(page,snap(n)))+'</div></body></html>');w.document.close();let fit=()=>{let z=Math.min((w.innerWidth-28)/1000,(w.innerHeight-76)/640);let f=w.document.querySelector('.frame');if(f){f.style.width=1000*z+'px';f.style.height=640*z+'px';f.firstChild.style.setProperty('transform','scale('+z+')','important')}};fit();w.addEventListener('resize',fit)
+ w.opener=null;w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(p.title)+' · '+ver(n)+'</title><style>'+$('style').textContent+'body{display:grid;place-items:center;min-height:100dvh}</style></head><body><div><p>'+esc(p.title)+' · '+ver(n)+'</p>'+art(p,1,false,[],notes(page,snap(n)))+'</div></body></html>');w.document.close();let fit=()=>{let z=Math.min((w.innerWidth-28)/W,(w.innerHeight-76)/H);let f=w.document.querySelector('.frame');if(f){f.style.width=W*z+'px';f.style.height=H*z+'px';f.firstChild.style.setProperty('transform','scale('+z+')','important')}};fit();w.addEventListener('resize',fit)
 }
 
 function allNotes(){return Object.entries(S).filter(([k])=>k.includes('/n:')).map(([key,v])=>({...v,key,page:key.split('/')[0]}))}
@@ -548,7 +574,7 @@ function inspector(){
  let r=$('#right'),scroll=r.scrollTop,prior=r.dataset.p,key=page+mode+selected;r.dataset.p=key;
  let out='<div class="between mobile full space"><b>'+verbs[mode]+'详情</b>'+B('close','','close')+'</div>',visible=pg.items.filter(e=>!e.hidden&&!isStatic(e)),arr=notes();
  const intro='<div class="eyebrow">'+esc(teacherContext&&pg.group.startsWith('学生')?'教师 · 共用页面':pg.group)+'</div><h2>'+esc(pg.title)+'</h2><p>'+esc(pg.desc)+'</p>';
- if(mode==='preview'){
+ if(mode==='flow'&&simpleFlow){out+=flowGuide()}else if(mode==='preview'){
  out+=seg(intro+row(B('mode:flow','查看流程','flow','tiny tint')+B('mode:notes','批注 '+arr.length,'notes','tiny outline')+B('tips','建议','star','tiny outline')));
  out+=seg('<div class="between"><h3>操作与去向</h3><span class="tag">'+visible.length+'</span></div>'+operations(visible));
  out+=seg('<h3>原版依据</h3><p>'+esc(pg.ref)+'</p><small>正式版 v4.7 的结构草图，使用虚构资料。部分弹窗和条件拆开演示，模拟输入不会保存。</small>')
@@ -557,7 +583,7 @@ function inspector(){
  if(flow)out+=seg(intro+row(B('connect','新增连线','add','tiny tint')+B('newpage','新页面','page','tiny outline')+B('rename','页面设置','edit','tiny outline'))+'<p>点节点看下一级，点连线改去向。拖动节点只排布流程图。</p>');
  else out+=seg(row(B('add','添加元素','add','tiny tint')+B('rename','页面设置','edit','tiny outline')+B('note','批注','notes','tiny outline')));
  if(el){
- const info=field('显示文字','<textarea id="label" rows="2" maxlength="320">'+esc(el.t)+'</textarea>')+field('互动方式',input('gesture',el.how).replace('<input','<input list="gestures"')+'<datalist id="gestures"><option>单击 / 轻触</option><option>双击</option><option>长按</option><option>鼠标悬停</option></datalist>')+field('操作后前往',dest('target',el.go))+field('补充说明',input('tip',el.tip))+(flow||el.k==='branch'?'':'<div class="props">'+['x','y','w','h'].map((k,i)=>field(['左边距','上边距','宽度','高度'][i],input('pos'+k,el[k],'number'))).join('')+'</div>');
+ const info=field('显示文字','<textarea id="label" rows="2" maxlength="320">'+esc(el.t)+'</textarea>')+field('互动方式',input('gesture',el.how).replace('<input','<input list="gestures"')+'<datalist id="gestures"><option>单击 / 轻触</option><option>双击</option><option>长按</option><option>鼠标悬停</option></datalist>')+field('操作后前往',dest('target',el.go))+field('补充说明',input('tip',el.tip))+(flow||el.k==='branch'?'':'<div class="props">'+['x','y','w','h'].map((k,i)=>field(['左边距','上边距','宽度','高度'][i],input('pos'+k,Math.round(el[k]*(i%2?ry:rx)),'number'))).join('')+'</div>');
  out+=seg('<div class="between"><h3>'+(flow?'编辑连线':'元素属性')+'</h3>'+B('unselect','','close','tiny')+'</div>'+info+'<div class="space">'+B('apply',flow?'应用到预览':'应用修改','sync','primary full')+'</div><div class="row wrap space">'+(flow?B('unlink','解除跳转','','tiny outline'):B('duplicate','复制','','tiny outline'))+B('hide',el.hidden?'恢复显示':flow?'隐藏入口':'隐藏','','tiny outline')+B('note','批注','','tiny')+'</div>')
  }else if(!flow)out+=seg('<h3>拖动元素调整位置</h3><p>选中元素后，拖动右下角缩放。也能在下方选择背景或已隐藏的元素。</p>');
  out+=seg(askBtn());
@@ -579,11 +605,12 @@ function inspector(){
 function describe(e){return '<div class="record"><small>'+esc(e.version)+' · '+esc(e.pageTitle)+' · '+esc(fmt(e.at))+'</small><p>'+esc(e.summary)+'</p>'+(e.why?'<b>'+esc(e.cat)+'</b><p>'+esc(e.why)+'</p>':'')+'</div>'}
 function drawers(){$('#left').classList.toggle('show',leftOpen);$('#right').classList.toggle('show',rightOpen)}
 function panel(which=''){leftOpen=which==='L';rightOpen=which==='R';drawers()}
-function setMode(m){mode=m;panel();if(m==='compare')cmpB=-1;if(m!=='edit'&&m!=='notes')selected='';render()}
+function setMode(m){if(m==='flow'&&mode!=='flow')pickFlow();mode=m;panel();if(m==='compare')cmpB=-1;if(m!=='edit'&&m!=='notes')selected='';render()}
 function go(id,back=false){
  if(id==='login'&&mode==='preview'&&page==='login')stack=[];
  if(id==='@back'){let last=stack.pop();if(last)return go(last,true);id=pg.group.startsWith('后台')?'pupils':'home';back=true}
  if(!P[id])return;
+ if(mode==='flow'&&simpleFlow)pickFlow(id);
  if(!back&&page!==id)stack.push(page);
  page=id;selected='';query='';role=P[page].group.split(' · ')[0];folded[P[page].group]=false;panel();render();
  let link=$('#tree .active');if(link){const box=$('#left'),y=link.getBoundingClientRect().top-box.getBoundingClientRect().top;if(y<154||y>box.clientHeight-45)box.scrollTop+=y-170}
@@ -610,7 +637,9 @@ function addItem(v){
 }
 function apply(){
  if(!el)return;let v={t:$('#label').value.trim(),how:$('#gesture').value,go:$('#target').value,tip:$('#tip').value};
- if($('#posx')){let w=clamp(+$('#posw').value,20,1000),h=clamp(+$('#posh').value,16,640);Object.assign(v,{w,h,x:clamp(+$('#posx').value,0,1000-w),y:clamp(+$('#posy').value,0,640-h)})}
+ if($('#posx')){
+ const px=(k,ratio)=>{let q=+$('#pos'+k).value;return q===Math.round(el[k]*ratio)?el[k]:+(q/ratio).toFixed(3)};
+ let w=clamp(px('w',rx),20,1000),h=clamp(px('h',ry),16,640);Object.assign(v,{w,h,x:clamp(px('x',rx),0,1000-w),y:clamp(px('y',ry),0,640-h)})}
  let summary=title(el)+(el.go!==v.go?' · '+name(el.go)+' → '+name(v.go):el.t!==v.t?' 改为 '+v.t:' · 调整属性');panel();patchEl(el,v,summary)
 }
 function pageDialog(create=false){
@@ -632,6 +661,7 @@ function tips(){
 }
 function doAction(action){
  let [a,b,c]=action.split(':'),k=action.slice(a.length+1);
+ if(studioAction(a,b,c))return;
  switch(a){
  case 'cancel':dismiss(true);break;case 'ok':submitFn?.();break;case 'skip':skipFn?.();break;
  case 'page':if(mode!=='compare')teacherContext=false;go(b);break;case 'back':go('@back');break;case 'mode':setMode(b);break;
@@ -656,21 +686,21 @@ function doAction(action){
  case 'resolve':dismiss();commit(S[k].done?'重新打开批注':'完成批注',{[k]:{...S[k],done:!S[k].done}},{page:k.split('/')[0]});break;
  case 'delnote':dismiss();commit('移除批注',{[k]:null},{page:k.split('/')[0]});break;
  case 'habits':{let habits=book.events.filter(e=>e.why);dialog('我的设计习惯','<p class="explain">只汇总你明确写下的意图。会随修改文件导出。</p>'+cats.map(t=>{let a=habits.filter(e=>e.cat===t);return a.length?'<h3 class="space">'+t+' · '+a.length+'</h3>'+a.reverse().map(describe).join(''):''}).join('')+(!habits.length?'<p>打开询问开关，完成一次修改并写下理由即可。</p>':''));break}
- case 'submit':dialog('提交版本','<p class="explain">'+(online?'保存到本次云端工作区。看到“云端已存”后，回到对话告诉我版本号。':'此版本只保存在当前浏览器。请导出 JSON 文件并发回对话。')+'</p>'+field('这次想让我重点看什么？','<textarea rows="4" maxlength="1000" id="memo" placeholder="例如，学生能不能很快找到上次的作品？"></textarea>'),()=>{let msg=$('#memo').value.trim();dismiss();commit(msg||'提交评审',{}, {type:'submit'})},'提交这一版');break;
+ case 'version':dialog('保存版本','<p class="explain">'+(online?'保存到本次云端工作区。看到“云端已存”后，回到对话告诉我版本号。':'本次操作仅保留版本记录。如需交给 GPT，请使用右上角的提交按钮。')+'</p>'+field('这次想让我重点看什么？','<textarea rows="4" maxlength="1000" id="memo" placeholder="例如，学生能不能很快找到上次的作品？"></textarea>'),()=>{let msg=$('#memo').value.trim();dismiss();commit(msg||'提交评审',{}, {type:'submit'})},'保存版本');break;
  case 'history':historyDialog();break;
  case 'check':case 'prev':dismiss();cmpA=a==='prev'?+b-1:+b;cmpB=a==='prev'?+b:-1;mode='compare';panel();if(+b&&P[book.events[b-1].page])go(book.events[b-1].page);else render();break;
  case 'pop':pop(+b);break;case 'restore':restore(+b);break;case 'swap':[cmpA,cmpB]=[cmpB<0?current():cmpB,cmpA];render();break;case 'highlight':highlight=!highlight;stage();break;
- case 'sync':case 'share':dialog('保存与交接','<p>'+esc(ver(current())+' · '+status)+'</p><p class="explain">'+(online?'云端仅在当前工作区保留。提交后请在原对话说“请看 '+ver(current())+'”。':'离线文件可独立打开。完成修改后，把 JSON 文件发给我。')+'</p>'+B('json','导出修改文件（JSON）','export','primary full')+B('html','下载可编辑网页版（HTML）','save','outline full space')+B('import','导入修改文件','folder','outline full space')+(online&&error?B('retry',conflict?'重新加载云端':'重试同步','cloud','tint full space'):'')+(online&&hasRecovery()?B('recover','下载未同步的备份','save','outline full space'):'')+'<p class="mut">包含完整草图、改动前后、批注、每次意图和设计习惯。请不要填入真实账号、密码或学生资料。</p>');break;
+ case 'sync':case 'share':dialog('保存与交接','<p>'+esc(ver(current())+' · '+status)+'</p><p class="explain">'+(online?'云端仅在当前工作区保留。提交后请在原对话说“请看 '+ver(current())+'”。':'离线文件可独立打开。完成修改后，把 JSON 文件发给我。')+'</p>'+B('version','只保存版本','history','outline full')+B('json','导出修改文件（JSON）','export','primary full')+B('html','下载可编辑网页版（HTML）','save','outline full space')+B('import','导入修改文件','folder','outline full space')+(online&&error?B('retry',conflict?'重新加载云端':'重试同步','cloud','tint full space'):'')+(online&&hasRecovery()?B('recover','下载未同步的备份','save','outline full space'):'')+'<p class="mut">包含完整草图、改动前后、批注、每次意图和设计习惯。请不要填入真实账号、密码或学生资料。</p>');break;
  case 'json':download(str(packageFile()),'json');dismiss();break;case 'html':download(offlineHTML(),'html');dismiss();break;
  case 'recover':download(localStorage.getItem('mp-recovery'),'json');break;
  case 'retry':dismiss();if(conflict){download(str(packageFile()),'json');dirty=false;location.reload()}else save();break;
  case 'import':$('#file').click();break;
  case 'tips':tips();break;
- case 'tryhome':dismiss();go('login');mode='preview';commit('试用建议 · 登录先到学生工作台',{'login/e:enter':{...S['login/e:enter'],go:'home'}});break;
+ case 'tryhome':dismiss();mode='preview';go('login');commit('试用建议 · 登录先到学生工作台',{'login/e:enter':{...S['login/e:enter'],go:'home'}});break;
  case 'tryshow':{dismiss();go('chat');mode='preview';let patch={};for(let p of Object.values(P))for(let e of p.items)if(e.k==='hover'){let key=keyof(e.id,p.id);patch[key]={...S[key],k:'btn',how:'单击 / 轻触'}}commit('试用建议 · 对话操作常显',patch);break}
  case 'discuss':dismiss();mode='notes';go('chat');editNote();$('#ntext').value='关于表达能力验证，我希望';break;
  case 'reviewadmin':dismiss();mode='preview';go('pupils');break;
- case 'help':dialog('设计室怎么用？','<p>预览里点按钮试走原流程。登录可直接点，不用输真实信息。点“说明”找条件分支。</p><p>编辑里拖动元素，点右下角缩放，属性改完点应用。流程图点节点看下一级，点线上的操作名可改跳转。</p><p>批注里打开询问开关，再做修改。版本号可查看全部操作，点对比选择两版，右上角按钮单独打开。</p><p>这里依据正式版手工绘制。弹层拆成状态页，部分共用功能用同一张草图。真实账号、AI、硬件、审批及后台保存均不执行。</p>'+B('share','交接方式','export','primary full'));break
+ case 'instructions':dialog('设计室怎么用？','<p>预览里点按钮试走原流程。登录可直接点，不用输真实信息。点“说明”找条件分支。</p><p>编辑里拖动元素，点右下角缩放，属性改完点应用。流程图点节点看下一级，点线上的操作名可改跳转。</p><p>批注里打开询问开关，再做修改。版本号可查看全部操作，点对比选择两版，右上角按钮单独打开。</p><p>这里依据正式版手工绘制。弹层拆成状态页，部分共用功能用同一张草图。真实账号、AI、硬件、审批及后台保存均不执行。</p>'+B('share','交接方式','export','primary full'));break
  }
 }
 function hasRecovery(){try{return !!localStorage.getItem('mp-recovery')}catch{return false}}
@@ -707,17 +737,17 @@ document.addEventListener('pointerdown',ev=>{
  if(mode==='preview'&&elem&&page==='sim'&&elem.matches('[data-live]'))elem.classList.add('pressed');
  if(!(node||elem&&mode==='edit')||!target.closest('#stage'))return;
  let obj=node?P[node.dataset.node]:pg.items.find(i=>i.id===elem.dataset.e),dom=node||elem;
- let x=parseFloat(dom.style.left),y=parseFloat(dom.style.top);
+ let x=node?parseFloat(dom.style.left):obj.x,y=node?parseFloat(dom.style.top):obj.y;
  drag={ev:ev.pointerId,node:!!node,dom,obj,x,y,w:obj.w,h:obj.h,px:ev.clientX,py:ev.clientY,resize:target.classList.contains('handle'),moved:false};
  ev.preventDefault();dom.setPointerCapture(ev.pointerId)
 });
 document.addEventListener('pointermove',ev=>{
  let d=drag;if(!d||ev.pointerId!==d.ev)return;
- let dx=Math.round((ev.clientX-d.px)/realScale),dy=Math.round((ev.clientY-d.py)/realScale);
- if(!d.moved&&Math.hypot(dx,dy)*realScale<4)return;
+ let dx=Math.round((ev.clientX-d.px)/realScale/(d.node?1:rx)),dy=Math.round((ev.clientY-d.py)/realScale/(d.node?1:ry));
+ if(!d.moved&&Math.hypot(ev.clientX-d.px,ev.clientY-d.py)<4)return;
  d.moved=true;let style=d.dom.style;
- if(d.resize){style.width=clamp(d.w+dx,24,1000-d.x)+'px';style.height=clamp(d.h+dy,18,640-d.y)+'px'}
- else{style.left=clamp(d.x+dx,0,d.node?4500:1000-d.w)+'px';style.top=clamp(d.y+dy,0,d.node?12000:640-d.h)+'px'}
+ if(d.resize){d.width=clamp(d.w+dx,24,1000-d.x);d.height=clamp(d.h+dy,18,640-d.y);style.width=d.width*rx/unit+'px';style.height=d.height*ry/unit+'px'}
+ else{d.left=clamp(d.x+dx,0,d.node?4500:1000-d.w);d.top=clamp(d.y+dy,0,d.node?12000:640-d.h);style.left=d.left*(d.node?1:rx/unit)+'px';style.top=d.top*(d.node?1:ry/unit)+'px'}
 });
 document.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);if(drag){drag=null;stage()}$$('.pressed').forEach(n=>n.classList.remove('pressed'))});
 document.addEventListener('pointerup',ev=>{clearTimeout(holdTimer);
@@ -728,12 +758,12 @@ document.addEventListener('pointerup',ev=>{clearTimeout(holdTimer);
  if(d.node){if(page===d.obj.id){if(full){full=false;stage()}else panel('R')}else{if(full)full=false;go(d.obj.id)}}
  else select(d.obj.id);
  return}
- let v=d.dom.style,x=parseInt(v.left),y=parseInt(v.top);
+ let x=d.left,y=d.top;
  if(d.node){
  let prefix=full?'f':'c',k=(full?d.obj.id:page)+'/$',side=!full&&page!==d.obj.id;
  commit('调整流程图位置 · '+d.obj.title,{[k]:{...S[k],[side?'x_'+d.obj.id:prefix+'x']:x,[side?'y_'+d.obj.id:prefix+'y']:y}},{page:d.obj.id});return}
  selected=d.obj.id;
- patchEl(d.obj,d.resize?{w:parseInt(v.width),h:parseInt(v.height)}:{x,y},(d.resize?'缩放 · ':'移动 · ')+title(d.obj))
+ patchEl(d.obj,d.resize?{w:d.width,h:d.height}:{x,y},(d.resize?'缩放 · ':'移动 · ')+title(d.obj))
 });
 document.addEventListener('click',ev=>{
  let t=ev.target;
@@ -764,6 +794,7 @@ document.addEventListener('keydown',ev=>{
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='search'){query=ev.target.value;tree()}if(ev.target.type==='range')ev.target.nextElementSibling.textContent=ev.target.value});
 document.addEventListener('change',ev=>{
+ if(ev.target.id==='flowChoice'){flowKey=ev.target.value;simpleFlow=true;flowPick=0;render();return}
  if(ev.target.id==='cmp0'){cmpA=+ev.target.value;render()}
  if(ev.target.id==='cmp1'){cmpB=+ev.target.value;render()}
  if(ev.target.id==='classsel'){
@@ -783,6 +814,414 @@ $('#file').addEventListener('change',async ev=>{
  }catch(e){dialog('无法导入','<p>请使用设计室导出的 JSON 文件。原内容保留。</p><p class="mut">'+esc(e.message)+'</p>')}
 });
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(pg&&!modal.open)stage()},120)});
+// Keep historical coordinates normalized to the original design board.
+let W=1920,H=1080,rx=1.92,ry=1.6875,unit=1.6875;
+const dimensions=[[1920,1080],[1600,900],[1366,768],[1280,720],[1024,768],[1000,640],[2560,1440]];
+function validView(w,h){return Number.isInteger(w)&&Number.isInteger(h)&&w>=800&&w<=4096&&h>=480&&h<=2560&&w/h>=1.25&&w/h<=2.4}
+function readViewport(){
+ let {w,h}=book.viewport||{};
+ if(!validView(w,h)){w=1920;h=1080}
+ W=w;H=h;rx=W/1000;ry=H/640;unit=Math.min(rx,ry)
+}
+function viewportDialog(){
+ dialog('画布分辨率','<p class="explain">按教室电脑的屏幕选择。底部百分比只负责把画布放大或缩小。</p><div class="sizes">'+dimensions.map(([w,h])=>B('sz:'+w+':'+h,w+' × '+h,'',w===W&&h===H?'active':'outline')).join('')+'</div><div class="props">'+field('宽度（像素）',input('newW',W,'number'))+field('高度（像素）',input('newH',H,'number'))+'</div><p class="mut">用于所有页面与两版对比。切换后保持原有布局比例，画布可选横屏 5∶4 至 12∶5。</p>',()=>{
+ let w=+$('#newW').value,h=+$('#newH').value;if(!validView(w,h))return $('#feedback').textContent='宽度 800–4096，高度 480–2560，宽高比 1.25 至 2.4。';
+ book.viewport={w,h};zoom=cmpZoom=1;dismiss();render();save()
+ },'使用此分辨率')
+}
+const layoutNames={
+ login:[['左右分栏','校名在左，登录表单在右'],['左侧操作','把输入框集中在左手边'],['居中表单','让孩子从上到下依次填写']],
+ home:[['常用优先','编程、个人作品、小组作品优先'],['均匀网格','所有入口同样醒目'],['突出编程','把编程入口放在最左边']],
+ chat:[['先看对话','把输入和追问放到左侧'],['对话居中','左侧历史，右侧运行'],['先看运行','把流程和仿真放到左侧']],
+ admin:[['按工作顺序','集中备课、课中处理、评价与设置'],['右侧导航','菜单靠右，内容在左'],['原始分区','恢复左侧菜单和原始对齐']],
+ sheet:[['单列步骤','按操作顺序纵向排列'],['双列操作','两项一行，缩短寻找距离'],['保留分组','沿用原来的分组，统一对齐边距']],
+ sim:[['左侧设备','设备在左，传感器在右'],['左侧传感器','先调环境，再观察设备'],['紧凑居中','让小组成员集中观察']]
+};
+function layoutFor(p,num){
+ const base=ROOT[p.id],kind=p.kind,outputs={},baseline=new Map((base?.items||[]).map(e=>[e.id,e]));
+ const visible=p.items.filter(e=>!e.hidden&&e.k!=='branch'),fixed=visible.filter(e=>baseline.has(e.id)),extras=visible.filter(e=>!baseline.has(e.id));
+ function put(e,x,y,w=e.w,h=e.h){
+ if(!e)return;
+ w=clamp(Math.round(w),18,1000);h=clamp(Math.round(h),16,640);
+ outputs[e.id]={x:clamp(Math.round(x),0,1000-w),y:clamp(Math.round(y),0,640-h),w,h}
+ }
+ const orig=e=>baseline.get(e.id)||e;
+ for(let e of fixed){let o=orig(e);put(e,o.x,o.y,o.w,o.h)}
+ function grid(arr,columns,x,y,w,h,gap=12){
+ if(!arr.length)return;
+ let rows=Math.ceil(arr.length/columns),cw=(w+gap)/columns,ch=(h+gap)/rows;
+ arr.forEach((e,i)=>put(e,x+(i%columns)*cw,y+Math.floor(i/columns)*ch,cw-gap,ch-gap))
+ }
+ if(kind==='login'&&num!==2){
+ let card=baseline.get('e4'),offset=(640-card.h)/2-card.y;
+ fixed.forEach(e=>{
+ let o=orig(e),cx=num?738:262;
+ if(e.k==='logo')put(e,cx-84,157,168,150);
+ else if(e.k==='title')put(e,cx-215,326,430,55);
+ else if(e.k==='sub')put(e,cx-200,387,400,37);
+ else if(e.id!=='back')put(e,o.x+(num?-204:204),o.y+offset,o.w,o.h);
+ })
+ }else if(kind==='home'){
+ const tiles=visible.filter(e=>e.k==='tile');let top=156;
+ if(num===0){
+ grid(tiles.slice(0,3),3,40,top,920,162,16);
+ grid(tiles.slice(3),4,40,336,920,273,16)
+ }else if(num===1){grid(tiles,tiles.length>9?4:3,40,top,920,452,14)}
+ else{put(tiles[0],40,top,235,450);grid(tiles.slice(1),3,292,top,670,450,12)}
+ }else if(kind==='chat'){
+ const wide=p.id==='wide';
+ for(let e of fixed){let o=orig(e);if(o.y<70)continue;
+ const side=o.x<196?0:o.x<650?1:2;
+ const shift=wide?(num===1?[0,0]:[797,-191]):[[797,-191,-191],[0,0,0],[797,155,-645]][num];
+ put(e,o.x+shift[side],o.y,o.w,o.h)
+ }
+ }else if(kind==='admin'){
+ const order=['classes','pupils','groups','tasks','mail','convos','wall','staff','visitors','site','models'];
+ for(let e of fixed){let o=orig(e);if(num===1)put(e,o.x+(o.x<220?767:-216),o.y,o.w,o.h);
+ if(num===0&&e.id.startsWith('nav')){let i=order.indexOf(o.go);if(i>=0)put(e,o.x,83+47*i,o.w,o.h)}}
+ }else if(kind==='sim'){
+ for(let e of fixed){let o=orig(e);if(o.y<140||o.y>=500)continue;
+ if(num===1)put(e,o.x+(o.x<550?384:-492),o.y,o.w,o.h);
+ if(num===2)put(e,500+(o.x-500)*.89,315+(o.y-315)*.89,o.w*.89,o.h*.89)}
+ }else if(kind==='sheet'){
+ let content=visible.filter(e=>!['panel','heading','title','logo'].includes(e.k)&&!['close','return'].includes(e.id)&&(!base||orig(e).y>=180||!baseline.has(e.id)));
+ if(!base){
+ let head=visible.filter(e=>e.k==='heading'||e.k==='title');head.forEach((e,i)=>put(e,58,30+i*55,715,48));
+ }
+ let top=base?183:110,x=base?140:50,width=1000-x*2;
+ if(num<2||!base){
+ let cols=Math.max(num+1,Math.ceil(content.length/9)),rows=Math.ceil(content.length/cols);
+ grid(content,cols,x,top,width,Math.min(580-top,rows*70-10),10)
+ }else{
+ let rows=[...new Set(content.map(e=>orig(e).y))].sort((a,b)=>a-b);
+ let d=Math.min(72,395/Math.max(1,rows.length));
+ rows.forEach((y,i)=>{let arr=content.filter(e=>orig(e).y===y);grid(arr,arr.length,x,top+i*d,width,d-9)})
+ }
+ }
+ const spare=extras.filter(e=>!outputs[e.id]&&e.k!=='panel');
+ if(spare.length){
+ let rows=Math.ceil(spare.length/5),bar=rows*49+8;
+ if(bar>220)throw Error('额外元素较多，请拆分页面后再排版。');
+ const ratio=(640-bar)/640;
+ for(let r of Object.values(outputs)){r.y=Math.round(r.y*ratio);r.h=Math.round(r.h*ratio)}
+ grid(spare,Math.min(5,spare.length),28,640-bar+3,944,bar-12,9)
+ }
+ let patch={},preview={...p,items:p.items.map(e=>{let out=outputs[e.id];if(!out)return e;
+ if(['x','y','w','h'].some(k=>e[k]!==out[k])){let key=keyof(e.id,p.id);patch[key]={...S[key],...out}}
+ return {...e,...out}})};
+ return {patch,preview}
+}
+let candidates=[],layoutChoice=0;
+function layoutDialog(choice=0){
+ layoutChoice=choice;
+ try{candidates=[0,1,2].map(n=>layoutFor(pg,n))}catch(e){toast(e.message);return}
+ const list=layoutNames[pg.kind]||layoutNames.sheet;
+ let body='<p class="explain">'+esc(pg.title)+' · 用本页内容试排。只改位置和尺寸，保留文字、跳转和批注。</p><div class="caseRows">'+list.map(([t,d],i)=>'<button data-a="sample:'+i+'" class="layoutCard '+(choice===i?'picked':'')+'"><div class="sample">'+art(candidates[i].preview,.13)+'</div><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div><div class="between space"><b>'+list[choice][0]+'</b><small>调整 '+Object.keys(candidates[choice].patch).length+' 个元素</small></div><div class="largeSample">'+art(candidates[choice].preview,.3)+'</div>';
+ dialog('自动排版 · 选择案例',body,()=>{
+ const patch=candidates[choice].patch;dismiss();panel();
+ commit('自动排版 · '+list[choice][0],patch,{done(){mode='edit';selected=''}})
+ },'应用到本页');
+ modal.className='layoutDialog';$('#modal [data-a="ok"]').disabled=!Object.keys(candidates[choice].patch).length;
+ resizeSamples()
+}
+function resizeSamples(){
+ for(let q of $$('.sample,.largeSample')){let z=Math.min((q.clientWidth-4)/W,(q.classList.contains('largeSample')?innerHeight*.36:142)/H);let f=q.firstChild;f.style.width=W*z+'px';f.style.height=H*z+'px';f.firstChild.style.transform='scale('+z+')'}
+}
+window.addEventListener('resize',resizeSamples);
+
+// A small task diagram first, with the original relationship editor available separately.
+let simpleFlow=true,flowKey='student',flowPick=0,diagram=[],exampleAction='';
+function pickFlow(id=page){
+ simpleFlow=true;flowPick=0;exampleAction='';
+ flowKey=['login','err','chat','home','space','work','pwd'].includes(id)?'student':
+ ['teacher','terr','tchat','thome','admin','pupils','tasks'].includes(id)?'teacher':
+ ['save','publish','update'].includes(id)?'share':'here';
+}
+const flowLabels={student:'学生找回作品',teacher:'教师进入任务管理',share:'保存还是发布',here:'本页的一次操作'};
+function flowBar(){
+ return '<div class="flowBar"><div class="row">'+B('readflow','看懂步骤','flow',simpleFlow?'tint':'')+B('relations','编辑连线','edit',!simpleFlow&&!full?'tint':'')+B('network','全图','fit',!simpleFlow&&full?'tint':'')+'</div>'+(simpleFlow?'<select aria-label="选择流程范例" id="flowChoice">'+opts(Object.entries(flowLabels),flowKey)+'</select>':'')+'</div>'
+}
+function showGraph(){
+ const a=$('#stage');
+ if(!simpleFlow){graph();a.insertAdjacentHTML('afterbegin',flowBar());return}
+ let path='',objects='',height=630,ex=flowKey,teacher=ex==='teacher',old=a.querySelector('.tutorialChart');
+ const top=old?.dataset.key===flowKey?old.scrollTop:0;
+ diagram=[];
+ const symbol=(shape,x,y,w,h,t,description,id,key,cap='')=>{
+ const i=diagram.length;diagram.push({t,description,id,key,shape});
+ const at=(dx,dy)=>[x+dx,y+dy].join(',');
+ const shapeSVG=shape==='decision'?'<polygon points="'+[at(-w/2,0),at(0,-h/2),at(w/2,0),at(0,h/2)].join(' ')+'"/>':
+ shape==='input'?'<polygon points="'+[at(16-w/2,-h/2),at(w/2,-h/2),at(w/2-16,h/2),at(-w/2,h/2)].join(' ')+'"/>':
+ '<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(shape==='end'?h/2:2)+'"/>';
+ const short=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+ objects+='<g tabindex="0" role="button" aria-label="'+esc(t)+'" data-a="readnode:'+i+'" class="stepShape '+shape+(i===flowPick?' picked':'')+'"><title>'+esc(t)+'</title>'+shapeSVG+'<text x="'+x+'" y="'+(y+(cap?-3:5))+'">'+esc(short(t,Math.floor(w/16)))+'</text>'+(cap?'<text class="stepSmall" x="'+x+'" y="'+(y+16)+'">'+esc(short(cap,Math.floor(w/13)))+'</text>':'')+'</g>'
+ };
+ const arrow=(d,txt='',x=0,y=0)=>{path+='<path d="'+d+'" stroke="#63789a" stroke-width="1.8" marker-end="url(#stepArrow)" fill="none"/>'+(txt?'<text class="edgeText" x="'+x+'" y="'+y+'">'+txt+'</text>':'')};
+ const resolve=(id,k)=>{let e=P[id]?.items.find(n=>n.id===k);return {to:e?.hidden?'':e?.go||'',t:title(e),dest:e?.hidden?'已隐藏':name(e?.go)}};
+ const line=(x,y,z,txt='')=>arrow('M'+x+' '+y+'V'+(z-3),txt,x+21,(y+z)/2+5);
+ if(ex==='student'||ex==='teacher'){
+ const id=teacher?'teacher':'login',left=175;
+ let first=resolve(id,'enter'),failKey=teacher?'e14':'e17',fail=resolve(id,failKey),retry=resolve(fail.to,'e3');
+ symbol('end',left,32,158,42,teacher?'教师开始':'学生开始','从上面的圆角框出发，顺着箭头往下读。这个例子只看已经改过初始密码的账号。',id);
+ line(left,53,84);
+ symbol('input',left,110,260,52,teacher?'选择账号、填密码':'选班级、填姓名和密码','平行四边形表示输入。演练时直接点登录，不必填写真实资料。',id);
+ line(left,136,172);
+ symbol('decision',left,218,238,92,'登录成功吗？','遇到菱形先回答问题。成功沿“是”向下走，失败沿“否”向右走。',id,'enter');
+ arrow('M294 218H368','否',330,204);
+ symbol('process',460,218,178,56,fail.dest,'登录未通过时查看错误提示，改正后再试。点下面的“修改去向”可以改失败时的分支。',id,failKey);
+ if(retry.to===id)arrow('M460 190V110H309','重新填写',383,97);
+ else{line(460,246,281);symbol('end',460,303,158,44,fail.dest,'本分支到达这里。',fail.to||id)}
+ let nextY=324;
+ line(left,264,nextY-27,'是');
+ let src=id,key='enter',step=first,visited=new Set();
+ for(let i=0;i<5;i++){
+ const target=step.to;
+ symbol('process',left,nextY,260,54,step.dest,'在“'+name(src)+'”操作“'+step.t+'”后，进入“'+step.dest+'”。可以点下面的按钮修改这条路线。',src,key,'点「'+step.t+'」');
+ visited.add(src);let k=({chat:'e3',home:'e8',space:'e4',tchat:'e3',thome:'e13',pupils:'navtasks'})[target];
+ if(!k||visited.has(target))break;
+ src=target;key=k;step=resolve(src,k);line(left,nextY+27,nextY+58);nextY+=85
+ }
+ line(left,nextY+27,nextY+58);height=nextY+122;
+ const reached=step.to===(teacher?'tasks':'work');
+ symbol('end',left,nextY+79,205,42,reached?(teacher?'到达任务管理':'打开原有作品'):'这条示例到此为止',reached?'任务完成。现在试着在预览里独立走一遍。':'路线已经改变。可到编辑连线继续查看新去向。',P[step.to]?step.to:src)
+ }else if(ex==='share'){
+ let next=resolve('save','e12');
+ height=521;
+ symbol('end',290,34,166,42,'已有作品','先完成作品信息。此例假设已选择改编权限，且首次发布。','save');
+ line(290,55,87);
+ symbol('input',290,114,302,54,'填写标题、介绍和改编权限','作品信息与是否公开是两步。','save');
+ line(290,141,171);
+ symbol('process',290,198,258,54,next.dest,'选择“下一步”进入发布判断。','save','e12',next.t);
+ if(next.to==='publish'){
+ line(290,225,251);
+ symbol('decision',290,295,216,88,'要公开吗？','选择“否”也能保存。选择“是”后其他同学可以看到作品。','publish');
+ for(let yes of [false,true]){
+ let x=yes?440:140,k=yes?'e5':'e4',s=resolve('publish',k);
+ arrow('M'+(yes?398:182)+' 295H'+x+'V360',yes?'是':'否',x,280);
+ symbol('process',x,390,230,54,s.t,'执行选择后回到“'+s.dest+'”。两条路都能保存作品。','publish',k);
+ line(x,417,448);symbol('end',x,469,200,42,s.dest,'此处结束本次保存操作。',P[s.to]?s.to:'publish')
+ }
+ }else{line(290,225,260);symbol('end',290,282,210,44,'结束本次操作','下一步的去向已改变。','save');height=340}
+ }else{
+ let options=pg.items.filter(e=>!e.hidden&&!isStatic(e)),e=options.find(e=>e.id===exampleAction)||options.find(e=>e.go&&e.id!=='close')||options[0];
+ height=408;symbol('end',290,40,250,44,pg.title,pg.desc,page);line(290,62,108);
+ symbol('process',290,138,322,60,e?title(e):'查看页面',e?.tip||pg.desc,page,e?.id,e?.how);
+ line(290,168,216);
+ symbol('process',290,244,322,56,name(e?.go),e?.tip||'点击查看原版操作。',page,e?.id);
+ line(290,272,322);symbol('end',290,344,156,44,'操作完成','可以继续选择其他操作。',P[e?.go]?e.go:page);
+ }
+ if(flowPick>=diagram.length)flowPick=0;
+ let width=Math.min(790,Math.max(innerWidth<760?320:460,Math.min(a.clientWidth-32,(a.clientHeight-163)*580/height)))*fzoom;
+ a.innerHTML=flowBar()+'<div class="tutorialChart scroll" data-key="'+ex+'"><div class="legend"><span>圆角　起止</span><span>平行四边形　输入</span><span>矩形　操作</span><span>菱形　判断</span></div><svg viewBox="0 0 580 '+height+'" style="width:'+width+'px" aria-label="'+flowLabels[ex]+'的流程图"><defs><marker id="stepArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#63789a"/></marker></defs>'+path+objects+'</svg></div>'+dock(B('nextStep',diagram[flowPick]?.shape==='end'&&flowPick?'再走一次':diagram[flowPick]?.shape==='decision'?'选择答案':'下一步','right','tint')+B('openR','讲解','','mobile'),fzoom);
+ a.querySelector('.tutorialChart').scrollTop=top;
+}
+function flowGuide(){
+ let n=diagram[flowPick],p=P[n?.id],e=p?.items.find(i=>i.id===n.key);
+ if(!p)return '';
+ let main=seg('<div class="eyebrow">'+esc(flowLabels[flowKey])+' · '+(flowPick+1)+' / '+diagram.length+'</div><h2>'+esc(n.t)+'</h2><p>'+esc(n.description)+'</p>'+row(B('previewStep','看这一页','preview','tiny outline')+(e?B('editStep','修改去向','edit','tiny tint'):'')));
+ if(flowKey==='here')main=seg(field('选择本页操作','<select id="exampleAction">'+opts(pg.items.filter(e=>!e.hidden&&!isStatic(e)).map(e=>[e.id,title(e)]),diagram[1].key)+'</select>'))+main;
+ return main+seg('<h3>怎样读这张图</h3><p>先沿箭头走。遇到菱形，只走符合答案的那条线。点任意图形可以看解释。底部按钮逐个讲解图形。</p><p>采用 <a href="https://www.iso.org/standard/11955.html" target="_blank" rel="noopener">ISO 5807</a> 常用流程图符号。示例简化了首次改密等分支，完整跳转见“编辑连线”。</p>'+B('relations','编辑当前页的连线','flow','outline full'))+seg(B('help','新手指南','page','full tint'))
+}
+document.addEventListener('change',e=>{if(e.target.id==='exampleAction'){exampleAction=e.target.value;flowPick=1;render()}});
+document.addEventListener('keydown',e=>{if(e.target.matches('.stepShape')&&['Enter',' '].includes(e.key)){e.preventDefault();doAction(e.target.dataset.a)}});
+
+
+const advice=[
+  {
+    "page": "login",
+    "title": "登录后，先找旧作品还是先开新对话？",
+    "current": "学生登录后直接进入创意对话。要继续上次的作品，需要先找到“学生空间”，再点“个人空间”。",
+    "try": "保留原版做对照。点“试用工作台入口”，把登录成功后的去向改成学生工作台。进入工作台后，点“自动排版 → 常用优先”，暂时保留全部卡片。",
+    "check": "让一名学生继续上次的小夜灯，另一名学生开始全新创作。记录第一次点哪里、是否求助、能否回到工作台。如果旧作品好找了，新创作却难找了，就在入口加批注。",
+    "example": "我希望孩子一眼能看见“继续上次的作品”和“开始新创作”。"
+  },
+  {
+    "page": "home",
+    "title": "让孩子分清我的作品、小组作品和社区",
+    "current": "学生工作台保留了作品、任务、消息、分组、借板等入口。“学生空间”和“个人空间”两个名称相近，孩子可能分不清。",
+    "try": "在预览里先试“均匀网格”，再试“常用优先”。进入编辑，点“个人空间”改成“我的作品”，将“小组空间”改成“小组作品”。保留借用、外观和社区入口。",
+    "check": "让两名学生共用一块掌控板，各自指出个人作品、小组共享作品和提交作业的位置。请他们说出分享到小组与发布到社区的区别。",
+    "example": "我只想把常用入口放大，低频入口保留在下面。"
+  },
+  {
+    "page": "chat",
+    "title": "验证孩子能否描述算法，再决定 AI 提供多少帮助",
+    "current": "对话页可以发送创意、求助、生成流程和代码。看见成品不能证明孩子能解释它。",
+    "try": "第一轮只写批注，不启用自动评分。用“小夜灯”试一次口头说明。先用自己的话讲目标，再分步骤讲输入、判断和输出，然后补充短按、长按、返回与异常，最后先预测再验证。达到要求后进入自由创作，换项目时无需重复整套关卡。",
+    "check": "让学生回答“光线刚好等于阈值怎么办”“长按返回时会不会顺便触发短按”。让两名组员交换讲述和验证角色，分别记录能独立解释、需提示、尚未验证。",
+    "example": "描述不清时 AI 每次只追问一个问题。学生说出自己的规则后才给下一步建议。"
+  },
+  {
+    "page": "publish",
+    "title": "让学生知道作品最终给谁看",
+    "current": "原版先保存作品信息，再选择是否公开。保存、分享到小组、交作业和发布是不同动作。",
+    "try": "在“是否发布到编程社区”页面，把“不发布，只保存”改成“只存到我的作品”，把“发布到社区”改成“公开给社区”。为改编权限、取消、重复发布和提交任务分别留批注，不合并这些动作。",
+    "check": "让学生完成一次只保存、一次交作业。每一步都请他先说出谁能看到，再操作。检查取消公开后能否回到作品。",
+    "example": "我希望默认先保存到个人空间，公开前再确认一次可见范围。"
+  },
+  {
+    "page": "pupils",
+    "title": "让老师根据课堂任务找后台功能",
+    "current": "后台默认打开学生管理，班级、分组、消息、对话和任务分散在不同菜单。",
+    "try": "打开教师工作台 → 管理后台，试“自动排版 → 按工作顺序”。备课看班级、学生、分组和任务，课中看消息、加轮和借板，课后看提交、评价和发布。保留系统、模型及积分配置。第一轮只试本页顺序。",
+    "check": "模拟上课前发布一项双人任务，课中审批一次加轮，课后找到未交作品。记录每一步在找哪个菜单，以及是否需要返回。",
+    "example": "任务页应能直接看到谁没交、谁需要帮助，系统配置放到最后。"
+  }
+]
+;
+const guideSteps=[
+ ['先试一次学生操作','在“预览”里直接点登录，不用填真实资料。原版会到创意对话，再点“学生空间 → 个人空间”。手机可以用画布下方的大按钮。','学生登录','login'],
+ ['写下你不满意的地方','点“批注”，再点一个按钮。在弹窗里写“我希望……”即可。打开“每次询问修改意图”后，修改时还能记录为什么这么改。','打开批注','notes'],
+ ['先看案例，再调整位置','进入学生工作台，点“自动排版”。比较三个案例，选一个点“应用到本页”。点元素改字，拖动右下角改大小。改错了可以撤销。','试工作台排版','sample'],
+ ['读图，再改按钮去向','点“流程图 → 看懂步骤”。从圆角框往下读，遇到菱形选是或否。要改变登录后的页面，点成功后的矩形 → 修改去向 → 操作后前往 → 学生工作台 → 应用到预览。','试读登录流程','flow'],
+ ['比较前后两版','点“对比”，A 选 D0.0 原版，B 选当前版。橙色虚线标出改过的元素。点斜箭头可独立打开。手机竖屏上下排列，电脑左右并排。','进入对比','compare'],
+ ['把这一轮交给我','点“提交给 GPT”，写下想重点讨论的问题。确认收到回执后，回原对话告诉我版本号。若没有回执，可复制摘要或导出 JSON 发给我。','查看提交选项','submit']
+];
+function guide(){
+ dialog('第一次使用设计室','<p class="explain">建议先体验一条路线，再改一个地方。所有修改仅影响设计稿。 <a href="https://huliang-create.github.io/ChatGpt-Create/design/guide.html" target="_blank" rel="noopener">打开图文教程</a></p>'+guideSteps.map(([t,d,label,v],i)=>'<div class="guideItem"><span>'+(i+1)+'</span><div><h3>'+t+'</h3><p>'+d+'</p>'+B('lesson:'+v,label,'right','tiny tint')+'</div></div>').join('')+B('plan','查看第一轮整改建议','page','full outline space'));
+ modal.className='reading'
+}
+function plan(){
+ dialog('第一轮整改建议','<p>这轮先看第 1、2 项。其余建议可以只写批注，保留到下一轮。</p>'+advice.map((q,i)=>'<details '+(i===0?'open':'')+'><summary>'+(i+1)+'　'+q.title+'</summary>'+[['现在',q.current],['怎么改',q.try],['怎么验',q.check],['批注示例',q.example]].map(([t,d])=>'<p><b>'+t+'</b>　'+d+'</p>').join('')+row(B('review:'+q.page,'查看这一页','preview','tiny outline')+(i===0?B('tryhome','试用工作台入口','flow','tiny tint'):'')+B('comment:'+i,'用示例写批注','notes','tiny outline'))+'</details>').join('')+B('adviceFile','下载建议文字稿','save','outline full space'));
+ modal.className='reading'
+}
+function adviceDoc(){
+ return ['掌控板设计室 · 第一轮整改建议','建议先完成第 1、2 项。其余只写批注。草图里的登录、审批、AI 和硬件操作均为模拟。','原版路线　学生登录 → 创意对话 → 学生空间 → 个人空间 → 选作品','试验路线　学生登录 → 学生工作台 → 我的作品 → 选作品',...advice.map((q,i)=>[(i+1)+'　'+q.title,'现在　'+q.current,'试改　'+q.try,'验证　'+q.check,'批注示例　'+q.example].join('\n\n')),'教师记录表','任务____　第一下点了哪里____　是否求助____　两人能否分别解释____　想保留的改动____　还要讨论的问题____','交稿前　对比 D0.0 和本次版本，确认没有丢掉入口。点提交给 GPT 后查看回执，回到对话说出版本号，或导出 JSON 交接。不要填写真实学生姓名和密码。'].join('\n\n')
+}
+function readStep(i,tap=false){
+ flowPick=i;stage();inspector();
+ const n=$('.stepShape.picked');if(n&&!tap)n.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(tap&&innerWidth<=1000)panel('R')
+}
+function nextStep(){
+ const item=diagram[flowPick];
+ if(item.shape==='decision'){
+ let pub=flowKey==='share';
+ dialog(item.t,'<p>'+item.description+'</p>'+row(B('readanswer:'+(flowPick+(pub?3:2)),'是，'+(pub?'发布到社区':'继续登录'),'right','primary')+B('readanswer:'+(flowPick+1),'否，'+(pub?'只保存':'重新填写'),'right','outline')));return
+ }
+ if(['student','teacher'].includes(flowKey)&&flowPick===3&&diagram[4]?.shape!=='end')return readStep(1);
+ readStep(item.shape==='end'&&flowPick>0?0:(flowPick+1)%diagram.length)
+}
+function studioAction(a,b,c){
+ switch(a){
+ case 'viewport':viewportDialog();break;
+ case 'sz':$('#newW').value=b;$('#newH').value=c;$$('.sizes button').forEach(e=>e.classList.toggle('active',e.dataset.a==='sz:'+b+':'+c));break;
+ case 'layout':layoutDialog();break;
+ case 'sample':layoutDialog(+b);break;
+ case 'readflow':pickFlow();panel();render();break;
+ case 'relations':case 'network':simpleFlow=false;full=a==='network';fzoom=1;panel();render();break;
+ case 'readnode':readStep(+b,true);break;
+ case 'readanswer':dismiss();readStep(+b);break;
+ case 'nextStep':nextStep();break;
+ case 'previewStep':{let item=diagram[flowPick];mode='preview';go(item.id);break}
+ case 'editStep':{let item=diagram[flowPick];simpleFlow=false;full=false;go(item.id);select(item.key);break}
+ case 'plan':plan();break;
+ case 'help':guide();break;
+ case 'lesson':dismiss();panel();
+ if(b==='sample'){mode='edit';go('home');layoutDialog()}
+ else if(b==='login'){mode='preview';go('login')}
+ else if(b==='flow'){mode='preview';go('login');setMode('flow')}
+ else if(b==='submit')submitDialog();
+ else setMode(b);break;
+ case 'review':dismiss();mode='preview';go(b);break;
+ case 'comment':{let q=advice[b];dismiss();mode='notes';go(q.page);editNote();$('#ntext').value=q.example;break}
+ case 'adviceFile':{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff',adviceDoc()],{type:'text/plain;charset=utf-8'}));link.download='掌控板-第一轮整改建议.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);break}
+ default:return handoffAction(a,b)
+ }
+ return true
+}
+
+
+const pairKey='mp-design-inbox-v1';
+const trustedDigest='20b66e3f6b57bf6298c4c6adacbcf9ef871a3349cb11d9fada4e71744f64f9a8';
+let inboxOrigin='',pendingPacket=null,letterWindow=null,deliveryTimeout,lastReceipt=null;
+async function setReceiver(raw){
+ const id=raw.trim().match(/(?:^|#pair=|https:\/\/)([a-f0-9]{32})(?:--3000--preview\.chatgpt\.site(?:\/.*)?|$)/)?.[1];
+ if(!id||!crypto.subtle)return false;
+ const origin='https://'+id+'--3000--preview.chatgpt.site';
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(origin));
+ if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==trustedDigest)return false;
+ inboxOrigin=origin;try{localStorage.setItem(pairKey,id)}catch{}
+ return true
+}
+async function setupStudio(){
+ if(online){inboxOrigin=location.origin;return}
+ let saved='';try{saved=localStorage.getItem(pairKey)||''}catch{}
+ const pair=location.hash.slice(1).match(/^pair=([a-f0-9]{32})$/)?.[1];
+ if(pair){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(pair||saved){
+ if(await setReceiver(pair||saved)){if(pair)toast('已连接私人接收页，草稿仍保存在本机')}
+ else if(pair)toast('未能验证接收页，草稿保留在本机')
+ }
+}
+function textSummary(pkg){
+ const ev=pkg.book.events;
+ const prev=ev.slice(0,-1).findLastIndex(e=>e.type==='submit');
+ const summary=['掌控板设计评审 '+pkg.version,'当前页面　'+pkg.pages[pkg.currentPage]?.title,'画布　'+pkg.viewport.w+' × '+pkg.viewport.h,'本轮记录'];
+ for(const e of ev.slice(prev+1)){
+ summary.push(e.version+'  '+e.pageTitle+' · '+e.summary+(e.why?'　理由　'+e.why:''));
+ for(const c of e.changes){
+ const [p,k]=c.key.split('/');if(!k.startsWith('e:'))continue;
+ const base=pkg.original[p]?.items.find(x=>x.id===k.slice(2))||{};
+ const a={...base,...c.before},b={...base,...c.after};
+ const desc=[['t','文字'],['go','去向'],['hidden','隐藏'],['how','手势']].filter(([key])=>a[key]!==b[key]).map(([key,label])=>{const val=v=>key==='go'?pkg.pages[v]?.title||v||'留在本页':v??'无';return label+' '+val(a[key])+' → '+val(b[key])});
+ if(desc.length)summary.push('  '+desc.join('，'))
+ }
+ }
+ if(pkg.annotations.some(n=>!n.done))summary.push('待处理批注',...pkg.annotations.filter(n=>!n.done).map(n=>pkg.pages[n.page]?.title+'　'+n.text));
+ return summary.join('\n')
+}
+function submitDialog(){
+ const editable=book.events.filter(e=>e.changes.length).length,unresolved=allNotes().filter(n=>!n.done).length;
+ dialog('提交给 GPT','<p class="explain">会生成一个新版本，包含全部设计历史、批注、修改意图和画布设置。请勿填写学生姓名、密码或密钥。</p><div class="handoff"><strong>'+ver(current())+'　'+editable+' 次修改　'+unresolved+' 条待处理批注</strong><p>'+(inboxOrigin?'接收位置　这次对话的私有工作区。'+(online?'':'将打开接收页，请在新页面确认。'):'本浏览器还没有连接私人接收页。先用对话里的专用链接打开，或生成本机交接稿。')+'</p></div>'+field('这次希望我重点看什么？','<textarea id="memo" maxlength="1600" rows="3" placeholder="例如，孩子能不能独立找到上次的作品？"></textarea>')+(!inboxOrigin?'<details><summary>连接已有接收页</summary>'+field('粘贴对话里的专用链接',input('receiver','', 'text',500))+B('pair','验证连接','','outline space')+'</details>':'')+row(B('version','仅保存版本','history','tiny outline')+(pendingPacket?B('previous','查看上次交接','','tiny outline'):'')),()=>{
+ let msg=$('#memo').value.trim();dismiss();commit(msg||'请检查本轮改动与未处理批注',{}, {type:'submit'});
+ pendingPacket=clone(packageFile());lastReceipt=null;
+ if(inboxOrigin)sendPacket();else delivery('已生成交接稿，尚未发送。')
+ },inboxOrigin?'生成并提交':'生成交接稿')
+}
+function delivery(message,ok=false){
+ clearTimeout(deliveryTimeout);
+ const title=ok?'已送达私人工作区':'交接稿 '+pendingPacket.version;
+ dialog(title,'<p class="'+(ok?'okNotice':'explain')+'">'+esc(message)+'</p>'+(ok?'<p>回到原对话说“请看 '+esc(pendingPacket.version)+'，回执 '+esc(lastReceipt)+'”。需要你发消息后我才会开始分析。</p>':'<p class="mut">没有回执时，不确定是否已送达。可在接收页粘贴交接数据，或直接把摘要或 JSON 发回对话。</p>')+row((!ok&&inboxOrigin?B('resend','再试一次','up','primary'):'')+B('summary','复制摘要','notes','outline')+B('packet','下载 JSON','export','outline')+(!ok&&inboxOrigin&&!online?B('copydata','复制交接数据','save','outline'):''))+'<div id="copyinfo"></div>')
+}
+function sendPacket(){
+ if(!pendingPacket||!inboxOrigin)return;
+ const pkt=pendingPacket;lastReceipt=null;
+ if(online){
+ delivery('正在保存到工作区…');
+ fetch('/design/inbox',{method:'POST',headers:{'Content-Type':'application/json','X-Design':'1'},body:str(pkt)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!d.receipt)throw Error();if(pkt===pendingPacket){lastReceipt=d.receipt;delivery('保存成功 · 回执 '+d.receipt,true)}}).catch(()=>delivery('暂时无法连接工作区，已保留本机交接选项。'));return
+ }
+ letterWindow=window.open(inboxOrigin+'/design/receive','_blank');
+ if(!letterWindow){delivery('未打开接收页，请允许弹窗或下载 JSON。');return}
+ delivery('请在新打开的私人接收页确认提交。若需要登录，请使用本次对话的账号。');
+ deliveryTimeout=setTimeout(()=>{if(!lastReceipt&&pendingPacket===pkt&&modal.open&&$('#copyinfo'))delivery('尚未收到回执。若新窗口已登录，可以再试一次。')},90000)
+}
+window.addEventListener('message',ev=>{
+ if(!letterWindow||ev.source!==letterWindow||ev.origin!==inboxOrigin||!pendingPacket||!ev.data)return;
+ if(ev.data.type==='reviewReady')letterWindow.postMessage({type:'reviewPacket',packet:pendingPacket},inboxOrigin);
+ if(ev.data.type==='reviewSaved'&&ev.data.version===pendingPacket.version&&/^R-[a-z0-9-]{6,40}$/i.test(ev.data.receipt)){
+ lastReceipt=ev.data.receipt;letterWindow=null;delivery('已收到 '+pendingPacket.version+' · 回执 '+lastReceipt,true)
+ }
+});
+async function copySummary(full){
+ let msg=full?str(pendingPacket):textSummary(pendingPacket);
+ try{await navigator.clipboard.writeText(msg);$('#copyinfo').innerHTML='<p class="okNotice">'+(full?'交接数据已复制，请粘贴到私人接收页。':'摘要已复制，可粘贴到本次对话。')+'</p>'}
+ catch{if(!$('#copyinfo'))return;$('#copyinfo').innerHTML='<p>请长按全选并复制。</p><textarea class="copybox" rows="5" readonly>'+esc(msg)+'</textarea>';$('#copyinfo textarea').select()}
+}
+function handoffAction(a){
+ switch(a){
+ case 'submit':submitDialog();break;
+ case 'summary':case 'copydata':copySummary(a==='copydata');break;
+ case 'packet':download(str(pendingPacket),'json');break;
+ case 'resend':sendPacket();break;
+ case 'previous':delivery(lastReceipt?'已送达 · '+lastReceipt:'上次保存的交接稿',!!lastReceipt);break;
+ case 'pair':{const memo=$('#memo').value;setReceiver($('#receiver').value).then(ok=>{if(!$('#memo'))return;if(ok){submitDialog();$('#memo').value=memo}else $('#feedback').textContent='接收页未通过验证，请核对专用链接。'});break}
+ default:return false
+ }
+ return true
+}
+
+
 boot();
 
 </script></body></html>
