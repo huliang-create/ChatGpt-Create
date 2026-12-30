@@ -201,11 +201,11 @@
 
   .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: #24334d; color: #fff; padding: 10px 22px; border-radius: 999px; font-size: 14px; z-index: 99; display: none; }
 </style>
-</head>
-<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">🧪 测试页面 · 验收通过后同步到正式页</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
+<style>body{background:#ecf2fa}#v-home .card{border-radius:20px;box-shadow:0 7px 24px #0d35500a;min-height:0}#v-home .card:first-child{background:#172c50;color:white}#v-home .card:first-child *{color:white}#v-home .ico{display:none}#v-home .card:before{content:"";display:block;background:#69e7c1;border-radius:6px;width:32px;height:6px;margin-bottom:14px}#v-home .card:nth-child(even):before{background:#ffbe75}#v-home .card:nth-child(3n):before{background:#96afff}#v-home p{display:none}#v-home .badge{margin-top:8px}</style></head>
+<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#25435e;color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">测试版</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
 
 <header>
-  <div class="h-left">
+  <div class="h-left"><a href="studio.html" style="color:#057561;font-weight:700;text-decoration:none">← 工坊</a>
     <img id="siteLogo" src="assets/classroom.svg" alt="" onerror="this.style.display='none'">
     <div>
       <h1 id="siteName">掌控板编程天地</h1>
@@ -229,9 +229,9 @@
   <!-- ===== 首页卡片 ===== -->
   <div class="view on" id="v-home">
     <div class="grid">
-      <div class="card" onclick="location.href='/test/chat.html'">
+      <div class="card" onclick="location.href='/test/studio.html'">
         <div class="ico">💻</div><h3>编程工作台</h3>
-        <p>说出你的想法，AI 帮你写掌控板程序，还能直接刷到板子上运行</p>
+        <p>表达闯关、自由创作和板上实验</p>
         <span class="badge">去编程 →</span>
       </div>
       <div class="card" onclick="go('space')">
@@ -264,7 +264,7 @@
         <p>想跟老师说的话、想借掌控板回家练习，都在这里发给老师</p>
         <span class="badge">去留言 →</span>
       </div>
-      <a class="card" style="text-decoration:none;color:inherit" href="lab.html"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#117769" stroke-width="2"><circle cx="20" cy="18" r="11"/><path d="M15 29v5h10v-5M20 29V18m-5-4 5 4 5-4"/></svg><h3>算法闯关</h3><p>给自动小夜灯写一条规则</p><span class="badge">开始实验</span></a><div class="card" id="cardTask" onclick="go('tasks')">
+      <div class="card" id="cardTask" onclick="go('tasks')">
         <div class="ico">📋</div><h3>课堂任务</h3>
         <p>老师布置的任务，完成后提交你的程序</p>
         <span class="badge" id="taskBadge">去看看 →</span>
@@ -273,11 +273,6 @@
         <div class="ico">🧑‍🏫</div><h3>管理后台</h3>
         <p>班级、教师账号、学生名单、任务、社区评论都在这里管</p>
         <span class="badge">去后台 →</span>
-      </div>
-      <div class="card" onclick="location.href='/掌控板编程客户端_v4.4.exe'">
-        <div class="ico">💻</div><h3>下载桌面客户端</h3>
-        <p>小小的一个 exe（32KB），双击就能像软件一样打开平台，免开浏览器</p>
-        <span class="badge">立即下载 →</span>
       </div>
       <div class="card" onclick="go('me')">
         <div class="ico">👤</div><h3>个人中心</h3>
@@ -436,16 +431,16 @@
 <script>
 var $ = function (id) { return document.getElementById(id); };
 var TOKEN = '';
-try { TOKEN = localStorage.getItem('stuToken') || ''; } catch (e) {}
+try { TOKEN = localStorage.getItem('v5test.stuToken') || ''; } catch (e) {}
 try {
   var _im = /[?&]imp=([^&#]+)/.exec(location.search);
   if (_im) {
     TOKEN = decodeURIComponent(_im[1]);
-    try { localStorage.setItem('stuToken', TOKEN); localStorage.removeItem('stuInfo'); } catch (e) {}
+    try { localStorage.setItem('v5test.stuToken', TOKEN); localStorage.removeItem('v5test.stuInfo'); } catch (e) {}
     try { history.replaceState(null, '', location.pathname + '?debug=0'.replace('?debug=0', '')); } catch (e) {}
   }
 } catch (e) {}
-if (!TOKEN) location.href = '/';
+if (!TOKEN) location.href = '/test/';
 
 var ME = null, SITE2 = {};
 var ACH_ALL = ['🏅第一个程序', '💪版本达人', '🤝团队合作', '🌟作品上墙', '❤️人气作品', '⭐优秀作业'];
@@ -464,7 +459,7 @@ function api(path, opts) {
 }
 function toast(t) { $('toast').textContent = t; $('toast').style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function () { $('toast').style.display = 'none'; }, 2200); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function logout() { try { localStorage.removeItem('stuToken'); localStorage.removeItem('stuInfo'); } catch (e) {} location.href = '/'; }
+function logout() { try { localStorage.removeItem('v5test.stuToken'); localStorage.removeItem('v5test.stuInfo'); } catch (e) {} location.href = '/test/'; }
 function fmtTime(t) { var d = new Date(t); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
 /* ========== 视图切换 ========== */

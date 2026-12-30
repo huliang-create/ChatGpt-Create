@@ -341,19 +341,19 @@ main.has-notice{height:calc(100vh - 56px - 34px)}
   #toast{top:56px;left:12px;right:12px;transform:none;text-align:center;font-size:13px;border-radius:12px}
 }
 </style>
-</head>
-<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">🧪 测试页面 · 验收通过后同步到正式页</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
+<style>#cover{background:radial-gradient(ellipse at 40% 0%,#d2f6ed,#eaf0ff 85%)}#cover .cv-logo{display:none}#cover .cv-inputbox{border-radius:22px}#sidebar .btn-new,.btn-send{background:#087562}#sidebar{background:#f8faff}.hd-name{color:#192c51}.hd-space{color:#086556}</style></head>
+<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#25435e;color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">测试版</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
 
 <header>
   <div class="hd-left">
     <button id="mMenu" title="对话记录">☰</button>
     <img class="hd-logo" id="hdLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234d6bfe'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E🤖%3C/text%3E%3C/svg%3E" alt="">
     <span class="hd-name" id="hdName">掌控AI编程平台</span>
-    <span class="hd-ver">v4.7</span>
+    <span class="hd-ver">v5 测试</span>
   </div>
   <div class="hd-right">
     <button class="hd-space" id="hdMsgBtn" type="button" style="border:none;cursor:pointer;font-family:inherit;position:relative">💬 消息<span id="hdMsgN" style="display:none;margin-left:4px;background:#e03131;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;font-weight:800"></span></button>
-    <a class="hd-space" id="hdSpace" href="/test/workbench.html">🧑‍💻 学生空间</a>
+    <a class="hd-space" id="hdSpace" href="studio.html#make">返回工坊</a>
     <span class="hd-credits" id="hdCredits">👑 --</span>
     <div class="hd-user" id="hdUser" title="个人中心"><span id="hdAvatar">🙂</span><span id="hdNick">--</span></div>
     <button class="hd-quit" id="btnQuit">退出</button>
@@ -476,7 +476,7 @@ main.has-notice{height:calc(100vh - 56px - 34px)}
           <button class="big-next" id="btnCodeToRun">▶ 去运行仿真 →</button>
         </div>
       </div>
-      <div class="pane" id="pane-run">
+      <div class="pane" id="pane-run"><p id="myPrediction" style="font-size:14px;color:#136550;overflow-wrap:anywhere"></p>
         <div class="run-head">
           <span class="run-title">🎮 运行仿真</span>
           <span>
@@ -574,8 +574,8 @@ main.has-notice{height:calc(100vh - 56px - 34px)}
 /* ================= 基础 ================= */
 var API = '';
 var TOKEN = '';
-try { TOKEN = localStorage.getItem('stuToken') || ''; } catch (e) {}
-if (!TOKEN) location.href = '/';
+try { TOKEN = localStorage.getItem('v5test.stuToken') || ''; } catch (e) {}
+if (!TOKEN) location.href = '/test/';
 
 var ME = null;
 var SITE = {};
@@ -602,8 +602,13 @@ function autoGrow(ta){ ta.style.height='auto'; ta.style.height=Math.min(ta.scrol
 /* ================= 初始化 ================= */
 function boot(){
   api('/api/auth/me').then(function(j){
-    if (!j || !j.ok) { try{localStorage.removeItem('stuToken');}catch(e){} location.href='/'; return; }
+    if (!j || !j.ok) { try{localStorage.removeItem('v5test.stuToken');}catch(e){} location.href='/test/'; return; }
     ME = j.student || j;
+    if(new URLSearchParams(location.search).get('studio')){
+      const k='studioIdea.'+ME.id;
+      const idea=sessionStorage.getItem(k);
+      if(idea){$('cvTa').value=idea; autoGrow($('cvTa'));sessionStorage.removeItem(k)}
+    }
     var isT = !!ME.isTeacher;
     $('hdNick').textContent = (ME.name || '同学');
     $('hdAvatar').textContent = ME.avatar || (isT ? '🧑‍🏫' : '🙂');
@@ -778,7 +783,7 @@ function showPaneLoading(boxId, text){
 
 /* ================= 会话切换 ================= */
 function goCover(){
-  state.chatId = null; state.title=''; state.messages=[]; state.flow=''; state.code=''; state.hints = 0;
+  $('myPrediction').textContent=''; state.chatId = null; state.title=''; state.messages=[]; state.flow=''; state.code=''; state.hints = 0;
   $('cover').style.display='flex'; $('chatView').style.display='none';
   renderChatList(); renderFlow(); renderCode(); updateRunPane(); paintRoundInfo();
 }
@@ -790,7 +795,7 @@ function openChat(id){
     if (!j || !j.ok) { toast(j && j.error || '打开失败'); return; }
     state.chatId = id; state.title = j.title || '';
     state.messages = j.messages || [];
-    state.flow = j.flow || ''; state.code = j.code || ''; state.hints = Number(j.hints) || 0;
+    state.flow = j.flow || ''; state.code = j.code || ''; $('myPrediction').textContent=j.prediction?'我的验证：'+j.prediction:''; state.hints = Number(j.hints) || 0;
     $('cover').style.display='none'; $('chatView').style.display='flex'; paintRoundInfo();
     renderMsgs(); renderChatList(); renderFlow(); renderCode(); updateRunPane();
     loadMe();
@@ -1084,6 +1089,9 @@ $('codeTa').addEventListener('input', function(){ state.code = this.value; pushS
 function genCode(){
   if (!state.chatId) { toast('先在中间聊聊你的创意吧'); return; }
   if (state.sending) { toast('AI 正在回复中'); return; }
+  if (!String(state.flow||'').trim()) { toast('先整理流程，检查每一步，再生成代码。'); return; }
+  var prediction=prompt('你会怎么验证这段程序？写下一个操作和你预计看到的结果。');
+  if (!prediction || !prediction.trim()) return;
   var cc = prices().codeCost;
   needConfirm('本次操作将消耗 ' + cc + ' 积分（生成代码），确认生成吗？', function(){
     if (state.chatId) pushState(true);
@@ -1091,13 +1099,13 @@ function genCode(){
     $('codeBoxWrap').style.display = 'none'; $('codeEmpty').style.display = 'flex';
     $('btnGenCode').style.display = 'none'; $('codeActs').style.display = 'none'; $('codeNullTip').style.display = 'none';
     showPaneLoading('codeEmpty', '正在编写代码，约需半分钟…');
-    api('/api/stu/chat/gencode', { method:'POST', body:{ chatId: state.chatId } }).then(function(j){
+    api('/api/stu/chat/gencode', { method:'POST', body:{ chatId: state.chatId, flow:state.flow, prediction:prediction.trim().slice(0,240) } }).then(function(j){
       if (!j || !j.ok) { renderCode(); toast(j && j.error || '生成失败，稍后再试'); return; }
       state.code = j.code || '';
       renderCode();
       if (!String(state.code).trim()) $('codeNullTip').style.display = 'block';
       updBal(j.balance);
-      toast('代码生成好啦，点「去运行仿真」看看效果');
+      toast('代码已生成，请核对刚才的预测。'); $('myPrediction').textContent='我的验证：'+prediction;
       openPanelM('code');
     }).catch(function(){ renderCode(); toast('网络出了点问题'); });
   });
@@ -1389,8 +1397,8 @@ function closeDrawer(){ $('drawer').classList.remove('open'); $('mask').classLis
 $('hdUser').addEventListener('click', function(){ location.href = '/test/workbench.html'; });
 $('btnQuit').addEventListener('click', function(){
   if (!confirm('退出登录吗？')) return;
-  try { localStorage.removeItem('stuToken'); } catch(e){}
-  location.href = '/';
+  try { localStorage.removeItem('v5test.stuToken'); } catch(e){}
+  location.href = '/test/';
 });
 
 /* 首次登录改密码弹窗 */
@@ -1603,7 +1611,7 @@ function openTeacherInbox(tab){
   box.querySelectorAll('button[data-tt]').forEach(function(b){ b.addEventListener('click', function(){ openTeacherInbox(b.getAttribute('data-tt')); }); });
   if (TCH_TAB === 'inbox') tchLoadInbox(); else tchLoadSent();
 }
-function tchHd(extra){ var h = { 'x-stu-token': TOKEN }; var t=''; try { t = localStorage.getItem('adminToken')||''; } catch(e){} if (t) h['x-admin-token']=t; if (extra) Object.assign(h, extra); return h; }
+function tchHd(extra){ var h = { 'x-stu-token': TOKEN }; var t=''; try { t = localStorage.getItem('v5test.adminToken')||''; } catch(e){} if (t) h['x-admin-token']=t; if (extra) Object.assign(h, extra); return h; }
 function tchLoadInbox(){
   var body = document.getElementById('tchBody'); if (!body) return;
   fetch('/api/admin/inbox', { headers: tchHd() }).then(function(r){ return r.json(); }).then(function(j){

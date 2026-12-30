@@ -73,6 +73,7 @@ const PF = {
   get config(){ return _tf('config.json'); },
   get programs(){ return _tf('programs.json'); },
   get credits(){ return _tf('credits.json'); },
+  get mastery(){ return _tf('mastery.json'); },
   get ledger(){ return _tf('ledger.json'); },
   get students(){ return _tf('students.json'); },
   get groups(){ return _tf('groups.json'); },
@@ -362,6 +363,9 @@ function keySource() {
 function adminPassword() { return ENV_ADMIN_PWD || CONFIG.adminPassword; }
 
 /* ---------------- 登录令牌（内存，重启失效） ---------------- */
+const TEST_ADMINS=new Map(), TEST_STUDENTS=new Map();
+function adminTokens(){return _isTest()?TEST_ADMINS:TOKENS}
+function studentTokens(){return _isTest()?TEST_STUDENTS:STU_TOKENS}
 const TOKENS = new Map(); // token -> expireTs
 const TOKEN_TTL = 24 * 3600 * 1000;
 /* 令牌落盘（sessions.json），服务重启/重新部署后不用重新输密码 */
@@ -370,20 +374,21 @@ function loadSess() {
   try {
     const f = _sessFile(); if (!f) return;
     const o = jLoad(f, {});
-    Object.keys(o || {}).forEach(function (k) { if (o[k] > Date.now()) TOKENS.set(k, o[k]); });
+    Object.keys(o || {}).forEach(function (k) { if (o[k] > Date.now()) adminTokens().set(k, o[k]); });
   } catch (e) {}
 }
 function saveSess() {
+  if(_isTest())return;
   try {
     const f = _sessFile(); if (!f) return;
     const o = {};
-    TOKENS.forEach(function (v, k) { if (v > Date.now()) o[k] = v; });
+    adminTokens().forEach(function (v, k) { if (v > Date.now()) o[k] = v; });
     jSave(f, o);
   } catch (e) {}
 }
 function issueToken() {
   const t = crypto.randomBytes(24).toString('hex');
-  TOKENS.set(t, Date.now() + TOKEN_TTL);
+  adminTokens().set(t, Date.now() + TOKEN_TTL);
   saveSess();
   return t;
 }
@@ -391,13 +396,13 @@ function issueToken() {
 function adminOk(req) {
   const t = String(req.headers['x-admin-token'] || '').trim();
   if (t) {
-    const exp = TOKENS.get(t);
+    const exp = adminTokens().get(t);
     if (exp && exp >= Date.now()) return true;
-    if (exp) TOKENS.delete(t);
+    if (exp) adminTokens().delete(t);
   }
   try {
     const sk = String(req.headers['x-stu-token'] || '').trim();
-    const sid = sk ? STU_TOKENS.get(sk) : null;
+    const sid = sk ? studentTokens().get(sk) : null;
     if (sid) {
       const st = loadStudents()[sid];
       if (st && st.teacher && !st.disabled) return true;
@@ -407,7 +412,7 @@ function adminOk(req) {
 }
 setInterval(() => {
   const now = Date.now();
-  for (const [t, exp] of TOKENS) if (exp < now) TOKENS.delete(t);
+  for(const table of [TOKENS,TEST_ADMINS]) for(const [t,exp] of table) if(exp<now)table.delete(t);
 }, 600000).unref();
 
 const MIME = {
@@ -966,17 +971,18 @@ function loadStuSess() {
   try {
     const f = _stuSessFile(); if (!f) return;
     const o = jLoad(f, {}) || {};
-    Object.keys(o || {}).forEach(function (k) { if (o[k]) STU_TOKENS.set(k, o[k]); });
+    Object.keys(o || {}).forEach(function (k) { if (o[k]) studentTokens().set(k, o[k]); });
   } catch (e) {}
 }
 function saveStuSess() {
+  if(_isTest())return;
   try {
     const f = _stuSessFile(); if (!f) return;
-    const o = {}; STU_TOKENS.forEach(function (v, k) { o[k] = v; });
+    const o = {}; studentTokens().forEach(function (v, k) { o[k] = v; });
     jSave(f, o);
   } catch (e) {}
 }
-function issueStuToken(sid) { const t = crypto.randomBytes(24).toString('hex'); STU_TOKENS.set(t, sid); saveStuSess(); return t; }
+function issueStuToken(sid) { const t = crypto.randomBytes(24).toString('hex'); studentTokens().set(t, sid); saveStuSess(); return t; }
 function chatDailyLimit() { const v = Number(CONFIG.chatDailyLimit); return (isFinite(v) && v > 0) ? Math.floor(v) : 0; }
 /* 每个学生总共能和 AI 聊几轮（0 = 不限制）；老师批准后另加 bonusRounds */
 function chatRoundLimit() { const v = Number(CONFIG.chatRoundLimit); return (isFinite(v) && v >= 0) ? Math.floor(v) : 50; }
@@ -1429,7 +1435,7 @@ function extractCode(reply) {
   return m ? m[1].trim() : '';
 }
 
-function stuAuth(req) { const t = req.headers['x-stu-token']; return (t && STU_TOKENS.has(t)) ? STU_TOKENS.get(t) : null; }
+function stuAuth(req) { const t = req.headers['x-stu-token']; return (t && studentTokens().has(t)) ? studentTokens().get(t) : null; }
 
 function pubStu(st) {
   return { id: st.id, cls: st.cls, name: st.name, nick: st.nick || st.name,
@@ -1513,6 +1519,63 @@ function serveStatic(req, res, pathname, testMode) {
 }
 
 /* ---------------- 服务 ---------------- */
+/* 仅测试站。能力记录不写学生名单，教师授权与练习完成分开。 */
+async function skillRequest(req,res,admin) {
+  const fail=(status,error)=>sendJSON(res,status,{ok:false,error});
+  if(admin&&!adminOk(req))return fail(401,'请先登录教师后台。');
+  const sid=stuAuth(req);
+  if(!admin&&!sid)return fail(401,'请先登录。');
+  const post=req.method==='POST';
+  if(!post&&req.method!=='GET')return fail(405,'请求方式不支持。');
+  let data={};
+  if(post){
+    try{data=JSON.parse(await readBody(req,8192));}
+    catch(e){return fail(400,'请检查提交内容。');}
+    if(!data||typeof data!=='object')return fail(400,'缺少记录。');
+  }
+  const skills=require('./testweb/skills.js');
+  const store=jLoad(PF.mastery,{}), students=loadStudents();
+  if(admin&&!post){
+    const rows=Object.values(students).filter(s=>!s.teacher&&!s.guest&&!s.disabled)
+      .map(s=>({id:s.id,name:s.name,cls:s.cls,record:store[s.id]||{}}));
+    return sendJSON(res,200,{ok:true,rows});
+  }
+  const id=admin?String(data.id):sid;
+  if(!Object.prototype.hasOwnProperty.call(students,id)||students[id].disabled)return fail(403,'请联系老师检查账号。');
+  const st=students[id], record=store[id]||{};
+  let attempt;
+  if(post){
+    if(admin){
+      if(!['approve','open','revise','close','accept'].includes(data.action))return fail(400,'请选择操作。');
+      if((data.version||0)!==(record.version||0))return fail(409,'记录刚刚有变化，请刷新后再确认。');
+      if(data.action==='approve'&&(record.next!==6||!record.proof||record.revise!=null))return fail(400,'请先核对六个环节。');
+      if(data.action==='revise'||data.action==='accept'){
+        if(!Number.isInteger(data.i)||!record.history?.[data.i]?.length)return fail(400,'这个环节还没有提交。');
+        if(data.action==='accept'){
+          if(data.i===(record.next||0))record.next=data.i+1;
+          if(data.i===record.revise)delete record.revise;
+          record.accepted=Object.assign({},record.accepted,{[data.i]:true});
+        } else {record.revise=data.i;record.access='close';}
+      } else record.access=data.action;
+      record.note=String(data.note||'').trim().slice(0,160);
+      record.reviewAt=Date.now();
+    }else if(data.action==='proof'){
+      try{skills.proof(record,data);}catch(e){return fail(400,e.message);}
+    }else if(data.action==='submit'){
+      try{attempt=skills.submit(record,data);}catch(e){return fail(400,e.message);}
+    }else if(data.action==='hint'&&Number.isInteger(data.i)&&skills.stages[data.i]&&data.i<=(record.next||0)){
+      record.hints=Object.assign({},record.hints,{[data.i]:true});
+    }else if(data.action==='review'&&record.history?.[data.i]?.length&&Number.isInteger(data.i)){
+      record.request=data.i;
+    }else return fail(400,'请检查操作。');
+    if(admin)delete record.request;
+    record.version=(record.version||0)+1;
+    store[id]=record;
+    if(!jSave(PF.mastery,store))return fail(500,'保存失败，请稍后重试。');
+  }
+  return sendJSON(res,200,{ok:true,record,attempt,student:pubStu(st),hasAI:!!effectiveKey()});
+}
+
 const serve = async (req, res) => {
   const u = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const pathname = decodeURIComponent(u.pathname);
@@ -1527,6 +1590,19 @@ const serve = async (req, res) => {
     });
     res.end();
     return;
+  }
+
+  if (_isTest()) {
+    if (pathname === '/api/stu/mastery' || pathname === '/api/admin/mastery') {
+      return skillRequest(req,res,pathname === '/api/admin/mastery');
+    }
+    // 练习、规则编程、手写、保存和求助始终可用。只有代写代码需要教师授权。
+    if (req.method === 'POST' && ['/api/generate','/api/stu/chat/gencode','/api/stu/chat/adjust','/api/stu/chat/fix'].includes(pathname)) {
+      const sid=stuAuth(req), st=sid&&loadStudents()[sid];
+      if(!st||st.disabled)return sendJSON(res,401,{ok:false,error:'请先登录。'});
+      if(!st.teacher&&!['approve','open'].includes(jLoad(PF.mastery,{})[sid]?.access))
+        return sendJSON(res,403,{ok:false,error:'请让老师确认 AI 写代码的权限。你可以继续讨论思路、手写或用本地规则创作。'});
+    }
   }
 
   /* ===== 前台：健康检查 ===== */
@@ -2012,7 +2088,7 @@ const serve = async (req, res) => {
     if (!st) return sendJSON(res, 404, { ok: false, error: '没找到这个学生' });
     st.disabled = !!body.disabled;
     saveStudents(students);
-    if (st.disabled) { STU_TOKENS.forEach((v, k) => { if (v === st.id) STU_TOKENS.delete(k); }); saveStuSess(); }
+    if (st.disabled) { studentTokens().forEach((v, k) => { if (v === st.id) studentTokens().delete(k); }); saveStuSess(); }
     return sendJSON(res, 200, { ok: true, sid: st.id, disabled: !!st.disabled });
   }
 
@@ -2550,7 +2626,7 @@ const serve = async (req, res) => {
     const chat = loadChat(String(u.searchParams.get('chatId') || ''));
     if (!chat || chat.sid !== sid) return sendJSON(res, 404, { ok: false, error: '没有这个对话' });
     let _tk = null; if (chat.taskId) { try { _tk = loadTasks().find(x => x.id === chat.taskId) || null; } catch (e) {} }
-    return sendJSON(res, 200, { ok: true, title: chat.title, messages: chat.messages, flow: chat.flow || '', code: chat.code || '',
+    return sendJSON(res, 200, { ok: true, prediction: chat.prediction || "", title: chat.title, messages: chat.messages, flow: chat.flow || '', code: chat.code || '',
       hints: Number(chat.hints) || 0,
       taskType: _tk ? (_tk.type === 'group' ? 'group' : 'personal') : '', taskTitle: _tk ? _tk.title : '' });
   }
@@ -2705,6 +2781,13 @@ const serve = async (req, res) => {
     const apiKey = effectiveKey(); if (!apiKey) return sendJSON(res, 400, { ok: false, error: 'AI 还没配置好，请告诉老师' });
     const students = loadStudents(); const st = students[sid];
     if (!st) return sendJSON(res, 404, { ok: false, error: '账号不存在' });
+    if (_isTest()) {
+      const prediction=String(body.prediction||'').trim().slice(0,240);
+      const flow=String(body.flow||'').trim().slice(0,4000);
+      if(!prediction||!flow)return sendJSON(res,400,{ok:false,error:'先确认流程和验证方法。'});
+      chat.prediction=prediction;
+      chat.flow=flow;
+    }
     const _codeCost = costOf('codeCost');
     if (!chargeCheck(st, _codeCost, res)) return;
     const userText = '【学生的创意对话记录】\n' + convoText(chat.messages, 5000)
@@ -4121,7 +4204,7 @@ const serve = async (req, res) => {
     if (np.length < 6) return sendJSON(res, 400, { ok: false, error: '新密码至少 6 位' });
     CONFIG.adminPassword = np;
     if (!saveConfig()) return sendJSON(res, 500, { ok: false, error: '保存失败' });
-    TOKENS.clear();
+    adminTokens().clear();
     return sendJSON(res, 200, { ok: true, message: '密码已修改，请重新登录' });
   }
 
@@ -4182,6 +4265,7 @@ try { saveClasses(loadClasses()); } catch (e) {}
 // 教师由管理员在后台添加。
 try { loadSess(); } catch (e) {}
 try { loadStuSess(); } catch (e) {}
+// 新测试会话只留在独立的内存表，服务重启后重新登录，不导入旧版混合会话。
 try { migrateGuests(); } catch (e) {}
 try { if (repairCommunityIds()) console.log('[community] 已修复重复作品 id'); } catch (e) {}
 server.listen(PORT, () => {

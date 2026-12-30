@@ -174,25 +174,65 @@
 .plan button,.plan a{padding:11px 14px;font-size:14px;display:inline-block;text-decoration:none;margin:4px 3px 4px 0}
 .plan button{color:#145f59;background:#edf6f4;border-radius:8px}
 .plan button:hover{background:#d4eee7}
-#lessonList{display:grid;gap:4px;margin-top:14px}
-#lessonList button{margin:0;display:flex;text-align:left;align-items:center;background:#fff;color:#223950;gap:14px;padding:12px}
-#lessonList span{color:#6c8297;font:14px monospace}
-#lessonList button[aria-pressed=true]{background:#123c42;color:white}
-#lessonList button[aria-pressed=true] span{color:#8de5cc}
-#lessonList button:hover{outline:1px solid #0b8778}
-#planning{display:grid;grid-template-columns:minmax(215px,34%) 1fr;gap:18px;align-items:start}
-#lessonBody{position:sticky;top:88px}
-#lessonBody article{display:grid;grid-template-columns:78px 1fr;border-top:1px solid #e3ebee;padding:16px 0;line-height:1.7;font-size:15px}
-#lessonBody strong{color:#097165}
 @media(max-width:860px){#sidenav{width:100%;flex-wrap:nowrap;overflow:auto}#sidenav section{display:flex}#sidenav small{display:none}#sidenav button{white-space:nowrap;width:auto}#viewPanel .wrap{padding:10px;gap:12px}}
-@media(max-width:680px){#planning{display:flex;flex-direction:column}#planning .plan{width:100%}#lessonList{max-height:165px;overflow:auto}#lessonBody{position:static}}
+#viewPanel{background:linear-gradient(135deg,#e3f4f1,#eff2fc);color:#172647}
+#viewPanel .topbar{background:#132749;color:#fff}
+#viewPanel .topbar .t1{color:white}
+#viewPanel .topbar #sysVer{color:#6ff4ca!important}
+#viewPanel .panel{border:0;border-radius:21px;box-shadow:0 6px 26px #13385808;padding:20px}
+#sidenav{border:0;border-radius:20px}
+#sidenav button.on{color:#0a6156;background:#d7f8ed}
+#tab-course .brief{display:flex;gap:34px;align-items:center;background:radial-gradient(circle at 88% 100%,#315b8a,transparent 51%),#172a52;color:white;padding:24px 34px;border-radius:22px;margin-bottom:20px}
+#distribution{width:119px;height:119px}
+#tab-course h2{font-size:23px}
+#statsText{display:flex;gap:24px;margin-top:12px}
+#statsText button{background:none;color:#fff;display:flex;align-items:center;gap:10px;font-weight:500;padding:0}
+#statsText b{font-size:28px;color:#ffc475}
+#statsText button:nth-child(2) b{color:#90b6ff}
+#statsText button:nth-child(3) b{color:#72f4c6}
+#tab-course details{margin:13px 0;color:#536984;line-height:1.7;font-size:14px}
+#tab-course summary{cursor:pointer;color:#146a5a}
+#tab-course .row select{width:auto;max-width:46%}
+.skillRow{background:white;display:grid;align-items:center;grid-template-columns:1.4fr repeat(6,1fr) 1.2fr 1.4fr;gap:7px;min-width:680px;width:100%;border-radius:0;border-bottom:1px solid #e6edf4;text-align:center;font-size:14px;padding:12px 0;color:#526785}
+.skillRow small{display:block;font-weight:400}
+.skillRow span{padding:5px 0;border-radius:8px}
+.skillRow .ok,.skillRow .manual{background:#dbf8ed;color:#11644e}
+.skillRow .hinted{background:#ebe8ff;color:#5547ab}
+.skillRow .ask,.skillRow .attempt{background:#ffeed9;color:#a45710}
+#evidence{margin:auto;color:#142b44;width:min(94%,640px);border:0;border-radius:22px;padding:24px}
+#evidence::backdrop{background:#14284799}
+#evidence p,#evidence select,#evidence textarea{margin:10px 0;line-height:1.65}
+#evidence article{white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf4f8;border-radius:14px;padding:14px;margin-top:10px}
+#evidence small{color:#586b87}
+#evidence .permit,#reloadSkills{color:white;background:#087464}
+#reviewError{color:#a14219}
+#viewInit,#viewLogin{background:radial-gradient(circle at 70% 20%,#2f587e,transparent 60%),#112447}
+#viewLogin .btn-main,#viewInit .btn-main{background:#097866}
+@media(max-width:720px){
+ #viewPanel .topbar{padding:10px;flex-wrap:nowrap;gap:6px}
+ #viewPanel .topbar .t2,#viewPanel .brandText{display:none} #viewPanel .topbar a{white-space:nowrap}
+ #sidenav{align-items:center;max-height:66px}
+ #sidenav a{white-space:nowrap;margin:0!important}
+ #sidenav section{align-items:center}#viewPanel .topbar .t1{font-size:15px}
+ #tab-course .brief{padding:16px;gap:14px}#distribution{width:74px;height:74px}
+ #tab-course h2{font-size:17px}#statsText{gap:12px}#statsText b{font-size:18px;display:block}
+ #statsText button{display:block;font-size:12px}
+ #viewPanel .panel{padding:12px}#tab-course .row h3{width:100%}
+ #tab-course .row select{padding:7px;font-size:14px}
+ .skillRow{min-width:0;grid-template-columns:repeat(6,1fr);gap:3px;font-size:12px}
+ .skillRow> :first-child{grid-column:span 2;text-align:left}
+ .skillRow> :nth-last-child(-n+2){grid-column:span 2;grid-row:1}
+ .skillRow> :nth-last-child(2){grid-column:3/5}
+ .skillRow> :last-child{grid-column:5/7}
+ .skillRow small{display:inline;margin-left:4px}
+}
 </style></head>
-<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">🧪 测试页面 · 验收通过后同步到正式页</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
+<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#25435e;color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">测试版</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
 
 <!-- 首次设置密码 -->
 <div class="center-wrap" id="viewInit">
   <div class="card">
-    <h1>🔐 首次使用：设置管理密码</h1>
+    <h1>首次使用：设置管理密码</h1>
     <p class="sub">这个后台只给老师用。设置密码后，只有知道密码的人才能进来。</p>
     <label>新密码 <small style="color:#9ca3af;font-weight:400">（至少 6 位）</small></label>
     <input type="password" id="initPwd" placeholder="设置一个只有你知道的密码">
@@ -207,83 +247,47 @@
 <!-- 登录 -->
 <div class="center-wrap hidden" id="viewLogin">
   <div class="card">
-    <h1>🔑 管理系统登录</h1>
+    <h1>管理系统登录</h1>
     <p class="sub">掌控板编程天地 · 老师管理系统</p>
     <label>管理密码</label>
     <input type="password" id="loginPwd" placeholder="输入管理密码">
     <button class="btn-main" id="btnLogin">登录</button>
     <div class="msg" id="loginMsg"></div>
-    <div style="text-align:center;margin-top:12px"><a href="/test/workbench.html" style="font-size:13px;color:#6b7280;text-decoration:none">← 返回工作台</a></div>
+    <div style="text-align:center;margin-top:12px"><a href="/test/studio.html?preview=1" style="font-size:13px;color:#6b7280;text-decoration:none">← 学生体验</a></div>
   </div>
 </div>
 
 <!-- 管理系统 -->
 <div id="viewPanel" class="hidden">
   <div class="topbar">
-    <div><span class="t1">掌控板编程天地　/　教师工作台</span><span class="t2"><b id="sysVer" style="color:#4d6bfe">v4.8-test.1</b></span></div>
-    <a class="btn-gray mini" href="/test/workbench.html" style="padding:8px 14px;text-decoration:none;margin-right:8px">← 返回工作台</a> <button class="btn-gray mini" onclick="logout()" style="padding:8px 14px">退出</button>
+    <div><span class="t1"><span class="brandText">掌控工坊　/　</span>教师工作台</span><span class="t2"><b id="sysVer" style="color:#4d6bfe">v5 测试</b></span></div>
+    <a class="btn-gray mini" href="/test/studio.html?preview=1" style="padding:8px 14px;text-decoration:none;margin-right:8px">← 学生体验</a> <button class="btn-gray mini" onclick="logout()" style="padding:8px 14px">退出</button>
   </div>
   <div class="wrap">
     <div class="sidenav" id="sidenav">
-<section><small>教学</small><button data-tab="course" class="on">学期备课</button><button data-tab="tasks">课堂任务</button><button data-tab="groups">分组管理</button><button data-tab="inbox">消息与申请<span id="navInboxN" style="display:none;margin-left:6px;background:#ef4444;color:#fff;border-radius:999px;padding:0 7px;font-size:11px">0</span></button><button data-tab="community">作品社区</button><button data-tab="chats">对话记录</button></section><section><small>班级与账号</small><button data-tab="classes">班级管理</button><button data-tab="students">学生管理</button><button data-tab="teachers">教师账号</button><button data-tab="guests">访客账号</button></section><section><small>设置</small><button data-tab="model">模型与积分</button><button data-tab="site">系统与备份</button></section>      <a href="/test/versions.html" target="_blank" style="display:block;color:#6b7280;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;margin-top:8px;border-top:1px dashed #e5e7eb">版本博物馆 ↗</a>
-      <a href="/掌控板编程客户端_v4.4.exe" download style="display:block;color:#e07f10;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;font-weight:600">下载桌面客户端</a>
-      <a href="/test/admin.html" target="_blank" style="display:block;color:#7c3aed;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;font-weight:600">测试页面（后台专用）↗</a>
+<section><small>教学</small><button data-tab="course" class="on">能力评阅</button><button data-tab="tasks">课堂任务</button><button data-tab="groups">分组管理</button><button data-tab="inbox">消息与申请<span id="navInboxN" style="display:none;margin-left:6px;background:#ef4444;color:#fff;border-radius:999px;padding:0 7px;font-size:11px">0</span></button><button data-tab="community">作品社区</button><button data-tab="chats">对话记录</button></section><section><small>班级与账号</small><button data-tab="classes">班级管理</button><button data-tab="students">学生管理</button><button data-tab="teachers">教师账号</button><button data-tab="guests">访客账号</button></section><section><small>设置</small><button data-tab="model">模型与积分</button><button data-tab="site">系统与备份</button></section>      <a href="/test/versions.html" target="_blank" style="display:block;color:#6b7280;padding:11px 14px;border-radius:10px;font-size:14px;text-decoration:none;margin-top:8px;border-top:1px dashed #e5e7eb">版本博物馆 ↗</a>
     </div>
     <div class="content"><div class="tabpage on" id="tab-course">
-<div id="planning">
-<div class="plan"><small>六年级　/　17 课时</small><h2>过程与控制</h2><div id="lessonList"></div></div>
-<div class="plan" id="lessonBody">
-<small id="lessonNo"></small><h2 id="lessonName"></h2>
-<svg width="100%" height="76" viewBox="0 0 408 76" role="img" aria-label="输入、计算、输出"><rect width="408" height="76" rx="10" fill="#eef6f5"/><path d="M103 38h48l-6 -5m6 5-6 5M257 38h48l-6 -5m6 5-6 5" stroke="#147768" fill="none" stroke-width="2"/><g fill="#14675a" text-anchor="middle" font-size="16"><text x="59" y="44">输入</text><text x="204" y="44">计算</text><text x="350" y="44">输出</text></g></svg>
-<p>40 分钟　·　每组 1–2 人　·　每组一块掌控板</p>
-<div aria-live="polite" id="lessonSteps"></div>
-<a href="lab.html" target="_blank" id="tryLab">预览学生实验 ↗</a>
-<button type="button" data-go="groups">查看分组</button><button type="button" data-go="tasks">管理任务</button><button type="button" data-go="community">查看作品</button>
-</div></div></div>
-<script>
-(function(){
-var lessons=[
-['说清小夜灯的规则','灯什么时候该亮？','各自用一句话描述输入、判断和两种结果。','比较两人的说法，测试比界线小、相等和大的读数。','换成声音提醒器，各自说出规则。'],
-['用流程图检查算法','两条判断路线最终去哪儿？','画出小夜灯的判断分支和返回箭头。','一人沿图模拟，一人读出亮暗交替的数据。','指出漏掉循环会发生什么。'],
-['按键与计数','按住按键就算很多次吗？','分别预测按下、保持、松开的结果。','轮流测试短按和长按，记录计数变化。','解释一次按下如何只记一次。'],
-['拆解智能教室','教室里有哪些独立工作的小系统？','画出照明和提醒模块的边界。','互换图纸，指出各模块的输入、计算和输出。','说明替换一个模块会影响什么。'],
-['观察传感器','按键和光线的读数有什么不同？','预测遮住传感器后读数的变化。','记录明处、暗处与按键的多次读数。','举例区分开关量和连续量。'],
-['找到合适的阈值','换到窗边，原来的规则还管用吗？','选择两种环境，估计分界值。','分别测量，调整参数并检验边界情况。','用数据解释阈值的选择。'],
-['组合条件','怎样只在天暗而且允许时亮灯？','列出两个条件的四种组合。','交换操控，逐项测试并换用“或”比较。','解释哪两种情况结果改变了。'],
-['看懂关键代码','怎样让灯亮得更久？','圈出 mPython 示例中控制时间的语句。','各改一个参数，比较预测和实测。','说清修改的是条件还是输出。'],
-['寻找反馈','灯亮了会改变下一次读数吗？','画出光线从灯到传感器的路径。','比较遮挡和不遮挡时的测量，必要时用模拟数据。','说明系统有没有形成反馈。'],
-['让亮度稳定','灯为什么在临界处闪烁？','预测一组上下波动的读数。','比较一个阈值与两个阈值时的开关次数。','用记录说明哪种方案更稳定。'],
-['测试与排错','AI 写的程序一定对吗？','先写出三个能检验程序的输入。','找出判断方向错误的地方，修复后复测。','展示一个能证明原程序有错的例子。'],
-['比较算法效率','三个按键依次检查，顺序有影响吗？','列出最常按的键，预测比较次数。','对同一串按键比较两种分支顺序的判断总次数。','说明换一组输入后结论是否改变。'],
-['放学系统设计','怎样避免重复发送？','各画一次正常和重复操作的流程。','用本地显示模拟状态变化，交换方案评议。','说明谁有权复位。'],
-['放学系统原型','系统需要记住什么？','确定按键、状态和屏幕提示。','只用虚拟班级本地模拟，测试重复按键与复位。','解释一段关键判断。'],
-['异常与安全','如果断网或误按怎么办？','列出一个风险和保护办法。','模拟未确认和发送失败，不接入真实系统。','说明为什么不能直接显示发送成功。'],
-['自主创作','校园里还有什么问题值得解决？','独立提出需求，再选定小组方案。','分工制作原型，交换测试并做一次修改。','提交修改前后的证据。'],
-['展示与迁移','换一个场景还能用吗？','每人准备一条设计理由。','小组互测，换一个输入设备重新描述规则。','个人讲解，教师依据两个场景确认能力。']
-];
-var list=document.getElementById('lessonList');
-lessons.forEach(function(row,i){
-var b=document.createElement('button'),n=String(i+1).padStart(2,'0');
-b.innerHTML='<span>'+n+'</span>'+row[0];
-b.onclick=function(){
-Array.from(list.children).forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
-document.getElementById('lessonNo').textContent='第 '+n+' 课　/　'+(i<3?'算法回顾':i<8?'系统与模块':i<12?'验证与优化':'综合实践');
-document.getElementById('lessonName').textContent=row[0];
-document.getElementById('lessonSteps').innerHTML=['5 分钟','8 分钟','20 分钟','7 分钟'].map(function(t,j){return '<article><strong>'+t+'</strong>'+row[j+1]+(j===2?' 10 分钟后交换操作。':'')+'</article>'}).join('');
-document.getElementById('tryLab').style.display=i?'none':'inline-block';
-};
-list.appendChild(b);
-});
-list.firstChild.click();
-document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){document.querySelector('#sidenav [data-tab="'+b.dataset.go+'"]').click();window.scrollTo(0,0)}});
-})();
-</script>
-
-
+  <div class="brief"><canvas id="distribution" width="260" height="260" aria-label="班级进度分布"></canvas>
+    <div><h2>谁能把想法讲清楚？</h2><div id="statsText"></div></div></div>
+  <div class="panel">
+    <div class="row"><h3 style="margin:0 auto 0 0">能力评阅</h3><select id="skillClass" aria-label="班级"><option value="">所有班级</option></select>
+      <select id="skillFilter" aria-label="进度"><option value="">全部进度</option><option>待查看</option><option>练习中</option><option>已确认</option><option>待设计</option><option>待修改</option><option>未开始</option></select>
+      <button id="reloadSkills">刷新</button></div>
+    <details><summary>怎样确认 AI 编程能力？</summary>
+    先对照学生原话、提示和预测，再让学生换一种场景独立讲解，特别检查返回、长短按和 AI 错误。每步保留首次和最近四次提交。遇到系统不认识的正确说法可人工认可。确认掌握才计入统计；单独开放只允许 AI 生成、调整和修复代码。</details>
+    <div style="overflow:auto">
+      <div class="skillRow"><span>学生</span><span>动作</span><span>步骤</span><span>条件</span><span>返回</span><span>手势</span><span>审查 AI</span><span>评阅</span><span>AI 代写</span></div>
+      <div id="skillRows" aria-live="polite"></div>
+    </div>
+  </div>
+  <dialog id="evidence"></dialog>
+</div>
+<script src="skills.js"></script><script src="coach.js"></script>
       <!-- ================= 信息中心 ================= -->
       <div class="tabpage" id="tab-inbox">
         <div class="panel">
-          <h3>📨 信息中心 <span id="ibCounts" style="font-size:12.5px;color:#6b7280;font-weight:400"></span></h3>
+          <h3>信息中心 <span id="ibCounts" style="font-size:12.5px;color:#6b7280;font-weight:400"></span></h3>
           <div class="hint" style="line-height:1.8">学生发送的内容里检测到敏感词时会记在这里（<b>不再拦截学生发言</b>）；学生的「有话对老师说」留言、借用掌控板申请也都送到这里。</div>
           <div class="row" style="margin-top:12px">
             <select id="ibType" style="width:170px" onchange="loadInboxAdm()">
@@ -309,7 +313,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div id="ibList" style="margin-top:12px"></div>
         </div>
         <div class="panel">
-          <h3>✉️ 给学生发消息（班级 / 小组 / 个人 · 强提醒 / 普通提醒）</h3>
+          <h3>给学生发消息（班级 / 小组 / 个人 · 强提醒 / 普通提醒）</h3>
           <div class="row" style="gap:8px;flex-wrap:wrap">
             <select id="msgScope" style="width:150px" onchange="msgTargetFill()"><option value="class">🏫 全班（班级消息）</option><option value="group">🧑‍🤝‍🧑 小组消息</option><option value="person">🙋 个人消息</option></select>
             <input type="text" id="msgSearch" placeholder="🔍 搜班级 / 姓名 / 小组名" style="width:190px" oninput="msgTargetFill()">
@@ -343,7 +347,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="msgSendMsg"></div>
         </div>
         <div class="panel">
-          <h3>📤 我发出去的消息</h3>
+          <h3>我发出去的消息</h3>
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
             <select id="sentScope" style="width:150px" onchange="msgLoadSent()"><option value="">全部</option><option value="class">🏫 班级消息</option><option value="group">🧑‍🤝‍🧑 小组消息</option><option value="person">🙋 个人消息</option></select>
             <button class="btn-gray mini" onclick="msgLoadSent()">🔄 刷新</button>
@@ -352,7 +356,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div id="sentList"><div style="color:#9ca3af;font-size:13px">加载中…</div></div>
         </div>
         <div class="panel">
-          <h3>🧰 借掌控板名额</h3>
+          <h3>借掌控板名额</h3>
           <div class="row">
             <span style="font-size:13px;font-weight:600">最多同意几个人：</span>
             <input type="number" id="ibQuota" min="0" max="500" style="width:110px" value="0">
@@ -367,7 +371,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 学生管理 ================= -->
       <div class="tabpage" id="tab-students">
         <div class="panel">
-          <h3>📥 名单导入（AI 识别，不用一个个敲）</h3>
+          <h3>名单导入（AI 识别，不用一个个敲）</h3>
           <p style="font-size:13px;color:#6b7280;line-height:1.7">把 Excel / 表格里的名单<b>直接复制粘贴</b>到下面（带表头、学号、乱七八糟的列都行），点「AI 整理名单」，确认无误后一键入库。重复的学生自动跳过，旧积分按姓名自动迁移。</p>
           <textarea id="importText" rows="5" placeholder="在这里粘贴名单，例如：&#10;序号  班级    姓名&#10;1    六(1)班  张三&#10;2    六(1)班  李四&#10;……"></textarea>
           <div class="row" style="margin-top:10px">
@@ -385,7 +389,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         </div>
 
         <div class="panel">
-          <h3>➕ 添加单个学生</h3>
+          <h3>添加单个学生</h3>
           <div class="row">
             <select id="addCls" style="width:150px"><option value="">选已有班级</option></select>
             <input type="text" id="addClsNew" placeholder="或输入新班级" style="width:130px" maxlength="10">
@@ -397,7 +401,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         </div>
 
         <div class="panel">
-          <h3>👨‍🎓 学生名单</h3>
+          <h3>学生名单</h3>
           <div class="row" style="margin-bottom:10px">
             <select id="fltCls" style="width:130px"><option value="">全部班级</option></select>
             <input type="text" id="fltName" placeholder="搜姓名" style="width:150px">
@@ -415,7 +419,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 班级管理 ================= -->
       <div class="tabpage" id="tab-classes">
         <div class="panel">
-          <h3>➕ 新增班级</h3>
+          <h3>新增班级</h3>
           <div class="row">
             <input type="text" id="newClsName" placeholder="班级名，比如：六甲（不用带「班」字）" style="width:260px" maxlength="10">
             <button class="btn-g" id="btnAddClass" style="padding:9px 18px">添加班级</button>
@@ -424,7 +428,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="clsAddMsg"></div>
         </div>
         <div class="panel">
-          <h3>🏫 现有班级</h3>
+          <h3>现有班级</h3>
           <div class="hint">删除班级会<b>把这个班的学生一起删掉</b>（含他们的积分、作品和作品里的评论），删了不能恢复，请先确认名单已备份。</div>
           <div id="clsList" style="margin-top:12px"></div>
           <div class="msg" id="clsMsg"></div>
@@ -434,7 +438,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 教师账号 ================= -->
       <div class="tabpage" id="tab-teachers">
         <div class="panel">
-          <h3>➕ 增加教师账号</h3>
+          <h3>增加教师账号</h3>
           <div class="row">
             <input type="text" id="newTeaName" placeholder="老师姓名（登录时下拉里的名字）" style="width:240px" maxlength="12">
             <button class="btn-g" id="btnAddTea" style="padding:9px 18px">添加老师</button>
@@ -443,7 +447,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="teaAddMsg"></div>
         </div>
         <div class="panel">
-          <h3>🧑‍🏫 老师列表</h3>
+          <h3>老师列表</h3>
           <div id="teaList" style="margin-top:8px"></div>
           <div class="msg" id="teaMsg"></div>
         </div>
@@ -468,7 +472,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       .grow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eee}
       </style>
       <div class="panel">
-        <h3>👥 课堂分组 <span id="grpSummary" style="font-size:13px;color:#6b7280;font-weight:400"></span></h3>
+        <h3>课堂分组 <span id="grpSummary" style="font-size:13px;color:#6b7280;font-weight:400"></span></h3>
         <div class="row">
           <select id="grpCls" style="width:130px"><option value="">先选班级</option></select>
           <button class="btn-b mini" id="btnGrpOpen" style="padding:8px 14px">开启分组</button>
@@ -497,12 +501,12 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         <div class="msg" id="grpMsg"></div>
       </div>
       <div class="panel">
-        <h3>😶 还没分组的同学 <span id="ungSummary" style="font-size:13px;color:#6b7280;font-weight:400"></span></h3>
+        <h3>还没分组的同学 <span id="ungSummary" style="font-size:13px;color:#6b7280;font-weight:400"></span></h3>
         <div class="chips" id="ungList" style="margin-top:4px"></div>
         <div class="hint" style="margin-top:6px">点学生名字 → 选一个小组加进去，或者新建小组。已分好的小组在下面，点卡片可编辑详情。</div>
       </div>
       <div class="panel">
-        <h3>👥 已分好的小组</h3>
+        <h3>已分好的小组</h3>
         <div id="grpList" class="ggrid"></div>
       </div>
       <div id="gMask" class="gmask" onclick="if(event.target===this)closeG()"><div class="gbox" id="gBox"></div></div>
@@ -511,7 +515,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 任务管理 ================= -->
       <div class="tabpage" id="tab-tasks">
         <div class="panel">
-          <h3>➕ 布置新任务</h3>
+          <h3>布置新任务</h3>
           <label>任务标题</label>
           <input type="text" id="taskTitle" maxlength="40" placeholder="比如：第二课 · 让 RGB 灯听你指挥">
           <label>任务类型</label>
@@ -555,7 +559,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="taskMsg"></div>
         </div>
         <div class="panel">
-          <h3>🏅 任务评分标准（满分 100，自动判 S / A / B / C，可改）</h3>
+          <h3>任务评分标准（满分 100，自动判 S / A / B / C，可改）</h3>
           <div class="row" style="gap:10px;flex-wrap:wrap">
             <div style="flex:1;min-width:130px"><label>完整度</label><input type="number" id="gComplete" min="0" max="100" step="1"></div>
             <div style="flex:1;min-width:130px"><label>流程完善</label><input type="number" id="gFlow" min="0" max="100" step="1"></div>
@@ -577,7 +581,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 社区管理 ================= -->
       <div class="tabpage" id="tab-community">
         <div class="panel">
-          <h3>🏘️ 编程社区</h3>
+          <h3>编程社区</h3>
           <div class="hint">学生保存作品时<b>直接发布</b>到社区，不需要老师审核（AI 自动做内容安全检测）。作品只有三个大类：<b>✨自由创作</b>、<b>🧑‍🤝‍🧑小组任务</b>、<b>🪪游客作品</b>；下面维护的是「自由创作」里的小分类，学生保存时自己选，小组任务强制归到小组任务不让学生选。</div>
           <div style="margin-top:10px;padding:12px;border:1px dashed #c7d2fe;border-radius:10px;background:#f8faff;font-size:13px;line-height:1.8">
             <b>🏅 作品评级标准（点作品下方 S / A / B / C 即可评级，评完可随时点别的字母改，点「清除」取消）</b><br>
@@ -592,13 +596,13 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="commMsg"></div>
         </div>
         <div class="panel">
-          <h3>🎨 自由创作的分类（一行一个，学生保存作品时选）</h3>
+          <h3>自由创作的分类（一行一个，学生保存作品时选）</h3>
           <textarea id="freeCatsTa" rows="5" style="width:100%;max-width:420px" placeholder="灯光灯效&#10;声音音乐&#10;趣味互动"></textarea>
           <div class="row" style="margin-top:10px"><button class="btn-b mini" id="btnFreeCatsSave" style="padding:8px 16px">💾 保存分类</button></div>
           <div class="msg" id="freeCatsMsg"></div>
         </div>
         <div class="panel">
-          <h3>🛡️ 内容安全检测（AI 自动识别 + 词表快筛）</h3>
+          <h3>内容安全检测（AI 自动识别 + 词表快筛）</h3>
           <div class="hint">学生/游客填的作品名、作品介绍、昵称、和 AI 的对话，都会先过快筛词表，没命中再交给文字模型做 AI 语义判断（脏话辱骂、色情低俗、暴力、赌博、广告引流、索要隐私等）。AI 判断只返回「OK / BAD:类型」，不跟学生聊天。</div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-weight:400">
             <input type="checkbox" id="sensitiveAIToggle" style="width:auto;margin:0"> 开启 AI 语义检测（推荐；关闭后只靠下面的词表）
@@ -622,7 +626,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 界面自定义 ================= -->
       <div class="tabpage" id="tab-site">
         <div class="panel">
-          <h3>🎨 学生端界面（站名 / 副标题 / 校徽 / 公告 / 板块开关）</h3>
+          <h3>学生端界面（站名 / 副标题 / 校徽 / 公告 / 板块开关）</h3>
           <label>平台名称（登录页和工作台的站名大字）</label>
           <input type="text" id="siteWelcome" maxlength="40" placeholder="掌控板编程天地">
           <label>副标题（站名下面那一行小字）</label>
@@ -642,13 +646,13 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         </div>
 
         <div class="panel">
-          <h3>📨 敏感词记录 & 学生消息</h3>
+          <h3>敏感词记录 & 学生消息</h3>
           <div class="hint" style="line-height:1.8">学生发言里检测到敏感词时<b>不会再拦学生</b>，而是自动记一条记录，送到「📨 信息中心」；学生的「有话对老师说」留言、借掌控板申请也在那里看、在那里同意/不同意。</div>
           <div class="row" style="margin-top:10px"><button class="btn-b mini" onclick="document.querySelector('#sidenav button[data-tab=inbox]').click()">去信息中心看看 →</button></div>
         </div>
 
         <div class="panel">
-          <h3>🔒 修改管理密码</h3>
+          <h3>修改管理密码</h3>
           <label>新密码（至少 6 位）</label>
           <input type="password" id="newPwd" placeholder="输入新密码">
           <div class="row" style="margin-top:12px"><button class="btn-sec" id="btnPwd">修改密码</button></div>
@@ -656,7 +660,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         </div>
 
         <div class="panel">
-          <h3>💾 数据备份</h3>
+          <h3>数据备份</h3>
           <div class="hint" style="margin-bottom:10px">部署前请核对最新备份。备份含敏感信息，请勿上传至代码仓库。这里可以再手动下载一份全量备份（学生/作品/对话/配置）存到本地，万一云端出问题，用「恢复备份」一键还原。</div>
           <div class="row">
             <button class="btn-sec" id="btnSnapshot">⬇️ 下载备份</button>
@@ -667,7 +671,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         </div>
 
         <div class="panel">
-          <h3>☁️ 云端数据同步</h3>
+          <h3>云端数据同步</h3>
           <div class="hint" style="margin-bottom:10px">每次积分、作品、对话发生变动，都会自动上传到云端；重新部署或服务器重启后自动从云端恢复，不会再回到旧数据。</div>
           <div id="cloudBox" class="hint" style="margin-bottom:10px">读取中…</div>
           <div class="row"><button class="btn-sec" id="btnCloudPush">☁️ 立即全量上传</button></div>
@@ -678,7 +682,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 对话记录 ================= -->
       <div class="tabpage" id="tab-chats">
         <div class="panel">
-          <h3>📊 对话轮数设置</h3>
+          <h3>对话轮数设置</h3>
           <div class="row" style="gap:10px;flex-wrap:wrap">
             <div style="flex:1;min-width:180px"><label>每个学生的对话轮数上限（0 = 不限制）</label><input type="number" id="inpRoundLimit" min="0" max="1000" step="1" placeholder="50"></div>
             <div style="flex:1;min-width:180px"><label>每天对话次数上限（0 = 不限制）</label><input type="number" id="inpChatLimit" min="0" max="10000" step="1" placeholder="0"></div>
@@ -688,18 +692,18 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="taskCfgMsg"></div>
         </div>
         <div class="panel">
-          <h3>🙋 对话轮数申请（学生轮数用完后的申请）</h3>
+          <h3>对话轮数申请（学生轮数用完后的申请）</h3>
           <div class="row"><button class="btn-sec mini" id="btnRoundRefresh">🔄 刷新申请列表</button></div>
           <div id="roundReqList" style="margin-top:10px"><div class="hint">点上面刷新看看</div></div>
           <div class="msg" id="roundMsg"></div>
         </div>
         <div class="panel">
-          <h3>📊 本月对话消耗</h3>
+          <h3>本月对话消耗</h3>
           <div class="chips" id="chatStatChips" style="margin-bottom:6px"><span class="hint">读取中…</span></div>
           <div class="hint">统计的是「对话主页」的聊天轮数（一轮 = 学生问 + AI 答）。生成流程、生成代码不重复计数。</div>
         </div>
         <div class="panel">
-          <h3>💬 学生对话记录</h3>
+          <h3>学生对话记录</h3>
           <div class="row" style="margin-bottom:10px">
             <select id="chatClsFilter" style="width:150px"><option value="">全部班级</option></select>
             <input type="text" id="chatKw" placeholder="搜索学生姓名 / 对话标题" style="flex:1">
@@ -714,7 +718,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
       <!-- ================= 游客通道 ================= -->
       <div class="tabpage" id="tab-guests">
         <div class="panel">
-          <h3>🚪 游客通道</h3>
+          <h3>游客通道</h3>
           <div class="hint" style="margin-bottom:14px">打开后，登录页的班级下拉里多一项「🪪 游客（体验）」，学生填姓名 + 口令就能进；游客也能做任务、发作品，作品归到社区「🪪 游客作品」。关掉后游客入口消失。<b>不用再单独创建游客账号</b>，打开开关就能用。</div>
           <div class="guestsw" id="guestSwWrap">
             <label class="bigswitch">
@@ -735,7 +739,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
 
       <div class="tabpage" id="tab-model">
         <div class="panel">
-          <h3>🤖 模型配置（文字模型 / 图片模型）</h3>
+          <h3>模型配置（文字模型 / 图片模型）</h3>
           <div class="hint" style="margin-bottom:8px">先在下面的下拉里选要配哪一种模型，两种模型用同一套表单：选服务商 → 接口地址和模型自动带出来 → 填 Key → 点「测试」→ 点「保存」。</div>
           <label>要配置哪个模型</label>
           <select id="selModelKind">
@@ -814,7 +818,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
         </div>
 
         <div class="panel">
-          <h3>🎁 社区激励积分（点赞 1 / 收藏 2 / 优秀作品 10，可改）</h3>
+          <h3>社区激励积分（点赞 1 / 收藏 2 / 优秀作品 10，可改）</h3>
           <div class="row" style="gap:10px;flex-wrap:wrap">
             <div style="flex:1;min-width:130px"><label>被点赞一次 +积分</label><input type="number" id="rwLike" min="0" max="1000" step="0.5"></div>
             <div style="flex:1;min-width:130px"><label>被收藏一次 +积分</label><input type="number" id="rwFav" min="0" max="1000" step="0.5"></div>
@@ -824,7 +828,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="rewardMsg"></div>
         </div>
         <div class="panel">
-          <h3>🎁 奖励积分（班级 / 小组 / 个人，可任意多选）</h3>
+          <h3>奖励积分（班级 / 小组 / 个人，可任意多选）</h3>
           <div class="hint">选中的班级、小组、学生都会加积分，并自动给学生发消息通知。同一名学生只加一次，不会重复。</div>
           <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap">
             <div style="flex:0 0 140px"><label>奖励积分</label><input type="number" id="rwAmount" min="0" step="1" placeholder="比如 2" style="width:100%"></div>
@@ -847,7 +851,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           <div class="msg" id="rwMsg"></div>
         </div>
         <div class="panel">
-          <h3>🎟️ 发放权限卡（AI 头像卡 / AI 作品封面卡 / AI 工作台花纹卡）</h3>
+          <h3>发放权限卡（AI 头像卡 / AI 作品封面卡 / AI 工作台花纹卡）</h3>
           <div class="hint">学生用 AI 生成要有对应的卡，每生成一张图扣 1 张卡，扣完要找你领。作品封面和作品图片是同一张（上传社区时生成封面），统一用<b>「AI 作品封面卡」</b>。</div>
           <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap">
             <div style="flex:0 0 220px"><label>卡片种类</label>
@@ -873,7 +877,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
           </div>
           <div class="msg" id="cdMsg"></div>
         </div>
-        <div class="panel"><h3>💰 积分配置</h3>
+        <div class="panel"><h3>积分配置</h3>
           <label>学生默认积分（新导入的名单、新进来的游客，没有旧积分的按这个数发）</label>
           <div class="row">
             <input type="number" id="inpDefCredits" min="0" max="1000" step="1" placeholder="10" style="width:120px">
@@ -906,7 +910,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
 
 <div id="cropModal">
   <div class="crop-card">
-    <h3>✂️ 裁剪校徽</h3>
+    <h3>裁剪校徽</h3>
     <canvas id="cropCanvas" width="480" height="360"></canvas>
     <div class="crop-tip">拖动选框移动 · 拖动四角小方块缩放 · 校徽最终为正方形</div>
     <div class="crop-btns">
@@ -921,7 +925,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
 <script>
 var $ = function (id) { return document.getElementById(id); };
 var TOKEN = '';
-try { TOKEN = localStorage.getItem('adminToken') || ''; } catch (e) {}
+try { TOKEN = localStorage.getItem('v5test.adminToken') || ''; } catch (e) {}
 
 function showCenter(id) {
   ['viewInit', 'viewLogin', 'viewPanel'].forEach(function (v) { $(v).classList.add('hidden'); });
@@ -934,7 +938,7 @@ var IN_PANEL = false;
 function admHeaders() {
   var h = { 'Content-Type': 'application/json' };
   if (TOKEN) h['X-Admin-Token'] = TOKEN;
-  try { var stk = localStorage.getItem('stuToken') || ''; if (stk) h['X-Stu-Token'] = stk; } catch (e) {}
+  try { var stk = localStorage.getItem('v5test.stuToken') || ''; if (stk) h['X-Stu-Token'] = stk; } catch (e) {}
   return h;
 }
 async function api(path, body, needToken) {
@@ -957,7 +961,7 @@ async function api(path, body, needToken) {
   return j;
 }
 function logout() {
-  try { localStorage.removeItem('adminToken'); } catch (e) {}
+  try { localStorage.removeItem('v5test.adminToken'); } catch (e) {}
   TOKEN = '';
   IN_PANEL = false;
   showCenter('viewLogin');
@@ -968,10 +972,10 @@ async function boot() {
   $('frontUrl').textContent = location.origin;
   if (TOKEN) {
     try { var r0 = await fetch('/api/admin/status', { headers: admHeaders() }); var j0 = await r0.json(); if (j0 && j0.ok) { await enterPanel(); return; } } catch (e) {}
-    try { localStorage.removeItem('adminToken'); } catch (e2) {} TOKEN = '';
+    try { localStorage.removeItem('v5test.adminToken'); } catch (e2) {} TOKEN = '';
   }
   try {
-    var stk = localStorage.getItem('stuToken') || '';
+    var stk = localStorage.getItem('v5test.stuToken') || '';
     if (stk) {
       var r1 = await fetch('/api/admin/status', { headers: { 'Content-Type': 'application/json', 'X-Stu-Token': stk } });
       var j1 = await r1.json();
@@ -996,7 +1000,7 @@ $('btnInit').addEventListener('click', async function () {
   this.disabled = true;
   try {
     var r = await api('/api/admin/init', { password: p1 });
-    TOKEN = r.token; try { localStorage.setItem('adminToken', r.token); } catch (e) {}
+    TOKEN = r.token; try { localStorage.setItem('v5test.adminToken', r.token); } catch (e) {}
     await enterPanel();
   } catch (e) { msg($('initMsg'), 'bad', e.message); }
   finally { this.disabled = false; }
@@ -1008,7 +1012,7 @@ $('btnLogin').addEventListener('click', async function () {
   this.disabled = true;
   try {
     var r = await api('/api/admin/login', { password: pwd });
-    TOKEN = r.token; try { localStorage.setItem('adminToken', r.token); } catch (e) {}
+    TOKEN = r.token; try { localStorage.setItem('v5test.adminToken', r.token); } catch (e) {}
     await enterPanel();
   } catch (e) { msg($('loginMsg'), 'bad', e.message); }
   finally { this.disabled = false; }
@@ -1024,6 +1028,7 @@ document.querySelectorAll('#sidenav button').forEach(function (b) {
     document.querySelectorAll('.tabpage').forEach(function (p) { p.classList.remove('on'); });
     $('tab-' + CUR_TAB).classList.add('on');
     if (CUR_TAB === 'inbox') { loadInboxAdm(); MSGC = { students: null, classes: null, groups: null }; if ($('msgClsFilter')) { $('msgClsFilter').dataset.filled = ''; $('msgClsFilter').innerHTML = '<option value="">全部班级</option>'; } msgTargetFill(); msgLoadTasks(); msgLoadSent(); }
+    if (CUR_TAB === 'course') loadSkills();
     if (CUR_TAB === 'model') loadRewardCap();
     if (CUR_TAB === 'students') loadStudents();
     if (CUR_TAB === 'classes') loadClasses();
@@ -1041,6 +1046,7 @@ document.querySelectorAll('#sidenav button').forEach(function (b) {
 async function enterPanel() {
   IN_PANEL = true;
   showCenter('viewPanel');
+  loadSkills();
   await refreshStatus();
   loadStudents();
   try {

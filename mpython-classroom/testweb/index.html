@@ -28,10 +28,17 @@
   .back { position: fixed; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 10px; background: #fff; color: #3a4a6b; font-size: 13px; text-decoration: none; box-shadow: 0 4px 14px rgba(30,64,175,.10); border: 1px solid #e2eaf7; }
   .back:hover { color: #2563eb; border-color: #b9d2fb; }
   .msg { display: none; margin-top: 12px; font-size: 13px; color: #b91c1c; background: #fef2f2; padding: 10px 12px; border-radius: 8px; text-align: center; }
+body{background:radial-gradient(ellipse at 24% 40%,#233e74,#0f203b 75%);gap:5vw}
+.visual{width:min(48vw,605px);color:#fff;text-align:center}.visual canvas{width:100%}.visual h2{font-size:30px}
+.box{background:white;border-radius:26px;padding:28px;box-shadow:0 25px 60px #0b142950}
+.brand img{width:45px;height:45px}.brand h1{font-size:22px}.card{box-shadow:none;padding:4px}
+.who-tabs{background:#e5eff6}.who-tabs button.on{color:#08695b}.go{background:#0a7462}.fld .sub{color:#617286}
+@media(max-width:760px){body{flex-direction:column;gap:6px;padding:15px}.visual{width:235px}.visual h2,.brand img{display:none}.box{padding:18px}}
 </style>
 </head>
-<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">🧪 测试页面 · 验收通过后同步到正式页</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
-<a class="back" href="/test/workbench.html" onclick="try{if(history.length>1){history.back();return false;}}catch(e){}">← 返回</a>
+<body><!--TESTBADGE--><div style="position:fixed;right:10px;bottom:10px;z-index:999999;background:#25435e;color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;opacity:.86;pointer-events:none;box-shadow:0 4px 14px rgba(124,58,237,.35)">测试版</div><!--TESTMODE--><script>(function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};try{if(typeof u==='string'&&u.indexOf('/api/')===0){var h=o.headers||{};if(typeof Headers!=='undefined'&&h instanceof Headers){h.set('x-test-mode','1');}else{h=Object.assign({},h,{'x-test-mode':'1'});}o.headers=h;}}catch(e){}return f.call(window,u,o);};})();</script><!--/TESTMODE--></div><!--/TESTBADGE-->
+<div class="visual"><canvas id="loginArt" aria-label="掌控板 2.0"></canvas><h2>从一句话，到一件作品。</h2></div>
+<script src="art.js"></script><script>BoardArt(document.getElementById('loginArt'))</script>
 <div class="box">
   <div class="brand">
     <img id="logoImg" src="assets/classroom.svg" alt="校徽">
@@ -40,8 +47,8 @@
   </div>
   <div class="card">
     <div class="who-tabs">
-      <button id="tabStu" class="on">👦 学生登录</button>
-      <button id="tabTea">🧑‍🏫 教师登录</button>
+      <button id="tabStu" class="on">学生登录</button>
+      <button id="tabTea">教师登录</button>
     </div>
 
     <!-- 学生 -->
@@ -63,7 +70,7 @@
       <button class="go" id="btnTea">登 录</button>
     </div>
 
-    <div class="msg" id="msg"></div>
+    <div class="msg" id="msg"></div><p style="text-align:center;margin-top:14px"><a href="admin.html" style="color:#136858;text-decoration:none;font-size:14px">教师管理后台 →</a></p>
   </div>
 </div>
 <script>
@@ -125,10 +132,10 @@ function stuGo() {
   fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cls: cls, name: name, pwd: pwd }) })
     .then(function (r) { return r.json(); }).then(function (j) {
       if (j.ok) {
-        localStorage.setItem('stuToken', j.token);
-        localStorage.setItem('stuInfo', JSON.stringify(j.student));
-        try { localStorage.removeItem('adminToken'); } catch (e) {}
-        location.href = '/test/chat.html';
+        localStorage.setItem('v5test.stuToken', j.token);
+        localStorage.setItem('v5test.stuInfo', JSON.stringify(j.student));
+        try { localStorage.removeItem('v5test.adminToken'); } catch (e) {}
+        location.href = '/test/studio.html';
       } else { showMsg(j.error || '登录失败'); $('btnStu').disabled = false; }
     }).catch(function () { showMsg('网络错误，稍后再试'); $('btnStu').disabled = false; });
 }
@@ -151,10 +158,10 @@ function teaGo() {
   fetch('/api/auth/teacher/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, pwd: pwd }) })
     .then(function (r) { return r.json(); }).then(function (j) {
       if (j.ok) {
-        localStorage.setItem('stuToken', j.token);
-        localStorage.setItem('stuInfo', JSON.stringify({ id: j.teacher.id, name: j.teacher.name, isTeacher: true }));
-        if (j.adminToken) localStorage.setItem('adminToken', j.adminToken);
-        location.href = '/test/chat.html';
+        localStorage.setItem('v5test.stuToken', j.token);
+        localStorage.setItem('v5test.stuInfo', JSON.stringify({ id: j.teacher.id, name: j.teacher.name, isTeacher: true }));
+        if (j.adminToken) localStorage.setItem('v5test.adminToken', j.adminToken);
+        location.href = '/test/studio.html';
       } else { showMsg(j.error || '登录失败'); $('btnTea').disabled = false; }
     }).catch(function () { showMsg('网络错误，稍后再试'); $('btnTea').disabled = false; });
 }
@@ -163,10 +170,10 @@ $('tPwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') teaG
 
 /* 已登录直接去编程界面 */
 try {
-  if (localStorage.getItem('stuToken')) {
-    fetch('/api/auth/me', { headers: { 'x-stu-token': localStorage.getItem('stuToken') } })
+  if (localStorage.getItem('v5test.stuToken')) {
+    fetch('/api/auth/me', { headers: { 'x-stu-token': localStorage.getItem('v5test.stuToken') } })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (j && j.ok) location.href = '/test/chat.html'; })
+      .then(function (j) { if (j && j.ok) location.href = '/test/studio.html'; })
       .catch(function () {});
   }
 } catch (e) {}

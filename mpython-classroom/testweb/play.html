@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:12px;background:#122039;color:white}#panel>div:nth-child(2){color:#c6d8ec!important}#panel canvas{max-width:100%}#panel>div{flex-wrap:wrap}</style>
+<div id="panel"></div>
+<script src="sim.js"></script>
+<script>
+let code='';
+SIM.init(document.getElementById('panel'),{getCode:()=>code,onError:error=>parent.postMessage({error},'*')});
+onmessage=e=>{
+  if(e.source!==parent||typeof e.data?.code!=='string')return;
+  code=e.data.code;
+  if(e.data.run)SIM.run(code);
+};
+parent.postMessage({ready:true},'*')
+</script></html>
