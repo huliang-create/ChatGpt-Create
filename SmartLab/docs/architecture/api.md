@@ -21,3 +21,6 @@
 - POST /extensions/tickets 绑定 provider、task、attempt；一次性兑换并返回匿名关联 ID；POST /extensions/events {eventId,provider,taskId,attemptId,artifactType,artifactRef,revision,status,occurredAt} 校验来源、归属、重放及版本顺序。
 - POST /activity/windows 仅授权设备与当前课次，mode、windowId、按键/点击/移动窗口计数、availability；拒绝额外输入内容字段；去重，课堂统计汇总。
 - POST /scenes/{id}/proposals 逐项评估风险；GET /capabilities 只读实际支持能力。
+
+### 扩展参考模型
+smartlab/extensions.py 实现独立内存模拟：issue、redeem、event、revoke_lesson。票据绑定合成身份、任务与 provider，60 秒单次兑换，attempt 有效 300 秒；事件去重、拒绝旧 revision，换课显式撤销。没有 HTTP endpoint，未与真实课堂数据库连接，生产需要正式服务认证、持久化和事务。

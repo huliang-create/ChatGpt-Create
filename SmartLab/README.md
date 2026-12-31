@@ -23,3 +23,5 @@ Python 3.12，无第三方包。从本目录执行：
 - [开发规范](AGENTS.md) / [路线](ROADMAP.md) / [日志](CHANGELOG.md)
 
 仅在 SmartLab 目录内工作。仓库公开；不得提交校徽原件、真实配置、学生名单、文件及凭证。
+
+补充参考模块：smartlab/workflow.py 提交提示纯状态函数；smartlab/extensions.py 独立模拟平台票据/成果事件模型。两者均未连接 Windows 或真实外部平台。

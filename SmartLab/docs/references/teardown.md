@@ -9,3 +9,6 @@
 
 流程转化：教师发布/锁屏→学生收到清晰状态→本机执行或等待→服务端记录回执/证据→教师看未解决异常。正常提交应显示正确版本；格式不符给另存提示，保存失败不改原文件；断网保留工作，换班拒绝旧会话重试。设备锁定异常显示不可测，不能误报没有活动。
 下一轮：在可访问上游的授权环境中记录准确 commit/tag、完整许可证/依赖清单、认证相关文件、提交/文件服务、配置、操作接口及 Windows 构建；建立小型虚拟班试跑。不得以 README 代替源码/实机验证。许可证最终适用范围与分发义务需正式审查。
+
+## LearnSite 二次证据
+更值得深入的是 master 的 [LabLoginApi.ashx](https://gitee.com/nylon26/openlearnsite/blob/master/api/LabLoginApi.ashx) 与 [LabControlApi.ashx](https://gitee.com/nylon26/openlearnsite/blob/master/api/LabControlApi.ashx)：已读 C# 请求分发片段，前者分发班级信息、名单、学生登录与教师控制状态查询；后者分发关闭许可及状态查询。说明存在面向机房的入口，值得优先做适配性试验，不等于稳定或可安全对外开放。实际认证、角色作用域、过期、数据格式、校验与回执尚须固定版本逐函数审查。暂不调用这些接口，不将其暴露给外部 AI。
